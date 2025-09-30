@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Parasitic Diseases Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+   [ { q: "Nematodes are commonly referred to as belonging to which phylum?", options: ["Arthropoda", "Mollusca", "Nematoda", "Platyhelminthes"], answer: 2, explanation: "Nematoda is a diverse phylum that spans over 500,000 species of ‘roundworms’ and is considered to be the second largest phylum in the animal kingdom." }, { q: "Which human nematode is the exception to the rule that all nematodes must spend part of their life cycle outside the human body?", options: ["Onchocerca volvulus", "Wuchereria bancrofti", "Enterobius vermicularis", "Strongyloides stercoralis"], answer: 3, explanation: "Strongyloides stercoralis is the exception to this rule because autoinfection with this worm permits lifelong infections in humans." }, { q: "Onchocerciasis is commonly known by which name, relating to its vector and pathology?", options: ["African eye worm", "River blindness", "Elephantiasis", "Guinea worm disease"], answer: 1, explanation: "Onchoceriasis is also known as ‘river blindness’ and is caused by the filarial nematode, Onchocerca volvulus." }, { q: "What percentage of estimated global Onchocerciasis cases in 2017 originated in 31 countries in sub-Saharan Africa?", options: ["More than 50%", "More than 75%", "More than 99%", "Approximately 90%"], answer: 2, explanation: "More than 99% of cases originate in 31 countries in sub-Saharan Africa." }, { q: "Where are mature Onchocerca volvulus worms and microfilariae often situated on their hosts in Central America?", options: ["Near bony prominences on the trunk", "In the natal cleft", "On the scalp", "In the inguinal region"], answer: 2, explanation: "Mature worms and microfilariae are found in granulomatous dermal nodules (onchocercal nodules), often situated on the scalp of their hosts in Central America." }, { q: "What is the single oral dose range recommended for ivermectin in the treatment of Onchocerciasis?", options: ["50–100 μg/kg", "100–200 μg/kg", "200–400 μg/kg", "400–800 μg/kg"], answer: 1, explanation: "Ivermectin, a microfilaricide, is given orally in a single dose of 100–200 μg/kg." }, { q: "Which drug, targeted against the endobacterium Wolbachia, results in the sterilization of female adult worms in Onchocerciasis?", options: ["Suramin", "Ivermectin", "Moxidectin", "Doxycycline"], answer: 3, explanation: "Doxycycline is targeted against the endobacterium, Wolbachia, which results in sterilisation of female adult worms." }, { q: "What is the name used to describe the late-stage onchodermatitis change of depigmentation, commonly seen bilaterally over the pretibial region, with spotty hypopigmentation and islands of normal-appearing skin?", options: ["Lizard skin", "Sowda", "Hanging groin", "Leopard skin"], answer: 3, explanation: "The name ‘leopard skin’ is used to describe this change of depigmentation, which is most commonly seen bilaterally over the pretibial region." }, { q: "In Central America, acute swelling on the face and cheeks with redness and itching associated with acute phase Onchocerciasis is known as what?", options: ["Mal morado", "Erisipela de la costa", "Sowda", "Robles disease"], answer: 1, explanation: "In Central America, acute swelling on the face and cheeks with redness and itching, known as ‘erisipela de la costa,’ is also a manifestation of this acute phase." }, { q: "Which parasitic nematode species is estimated to infect 100 million people worldwide and is considered the most common of the mansonellosis infections?", options: ["Mansonella ozzardi", "Mansonella streptocerca", "Mansonella perstans", "Loa loa"], answer: 2, explanation: "M. perstans is estimated to infect 100 million people worldwide... It is considered to be the most common of the mansonellosis infections." }, { q: "What is the characteristic appearance of Mansonella streptocerca microfilariae found in skin snips?", options: ["Blunt rounded tail with nuclei extending to the tip", "Thin pointed tails with nuclei not extending to the tip", "Curled tip in a typical ‘shepherd’s crook’ appearance", "Absent sheath, found in the blood"], answer: 2, explanation: "The microfilariae of M. streptocerca are less active than those of onchocerciasis and the microfilarial tip may curl in a typical ‘shepherd’s crook’ appearance." }, { q: "Why must patients being treated for Mansonella ozzardi with ivermectin be assessed for coinfection with Loa loa?", options: ["Ivermectin is ineffective against M. ozzardi if L. loa is present.", "Ivermectin can cause severe reactions in patients co-infected with L. loa.", "Ivermectin kills adult L. loa but sterilizes M. ozzardi.", "M. ozzardi is resistant to ivermectin in L. loa endemic areas."], answer: 1, explanation: "Patients must be assessed for coinfection with Loa loa as ivermectin can cause severe reactions in these individuals." }, { q: "Which causative worm accounts for approximately 90% of Lymphatic filariasis infections?", options: ["Brugia timori", "Brugia malayi", "Loa loa", "Wuchereria bancrofti"], answer: 3, explanation: "W. bancrofti is the most common, accounting for approximately 90% infections." }, { q: "Acute filarial lymphangitis (AFL) in Lymphatic filariasis is caused by what event?", options: ["The initial bite of the mosquito vector", "The death of the adult worm", "The accumulation of microfilariae in the lungs", "Recurrent secondary bacterial infection"], answer: 1, explanation: "Acute filarial lymphangitis (AFL)... is caused by the death of the adult worm either spontaneously or following treatment." }, { q: "When sampling blood for Wuchereria bancrofti microfilariae, during which time period should blood be drawn to account for periodicity?", options: ["Between 10:00 and 12:00 hours", "Between midnight and 02:00 hours", "Between 14:00 and 16:00 hours", "Continuously throughout the day"], answer: 1, explanation: "Blood should be drawn between midnight and 02:00 hours, as microfilariae circulate in highest concentration at night." }, { q: "What is the term for filaria motility observed in vivo via ultrasound with Doppler of the superficial lymphatics in Lymphatic filariasis?", options: ["Filarial shake sign", "Elephantiasis sign", "Filaria dance sign", "Tropical pulmonary eosinophilia"], answer: 2, explanation: "Filaria motility in vivo has been termed the ‘filaria dance sign’." }, { q: "The Albendazole/Diethylcarbamazine (DEC) regimen is contraindicated in regions co-endemic for Onchocerciasis due to the potential for what adverse outcome?", options: ["Severe hepatotoxicity from Albendazole", "Severe inflammatory response from DEC", "Reduced efficacy against W. bancrofti", "Development of drug resistance in O. volvulus"], answer: 1, explanation: "The Albendazole/Diethylcarbamazine regimen is contraindicated in regions with co-endemic onchocerciasis. DEC is contraindicated in patients with onchocerciasis due to potential for severe inflammatory response." }, { q: "Loiasis is caused by which parasitic nematode?", options: ["Brugia malayi", "Loa loa", "Mansonella perstans", "Onchocerca volvulus"], answer: 1, explanation: "Loiasis is a filarial disease caused by the parasitic nematode Loa loa." }, { q: "Which term is synonymous with Loiasis, referring to its characteristic transient swellings?", options: ["African eye worm", "Robles disease", "Fugitive swellings", "River blindness"], answer: 2, explanation: "Synonyms and inclusions for Loiasis include Calabar swellings, Fugitive swellings, Loa loa filariasis, and African eye worm." }, { q: "Adult Loa loa worms can live up to 15–21 years, but their average lifespan is estimated to be approximately how long?", options: ["5 years", "9 years", "12 years", "15 years"], answer: 1, explanation: "Adult worms can live up to 15–21 years, although average lifespan is estimated to be 9 years." }, { q: "Which blood-sucking fly of the genus Chrysops is the vector that transmits Loa loa?", options: ["Blackfly", "Tsetse fly", "Deer fly", "Mosquito"], answer: 2, explanation: "Loa loa, the African eye worm, is transmitted to humans by blood-sucking tabanid flies of the genus Chrysops (deer fly, horse fly and mangrove fly)." }, { q: "Dracunculus medinensis, the causative agent of Guinea worm disease, can grow up to what maximum length?", options: ["5 cm", "10 cm", "50 cm", "1 metre"], answer: 3, explanation: "Dracunculus medinensis... is among the longest nematodes to infect humans, growing up to 1 metre in length." }, { q: "How do humans typically acquire infection with Dracunculus medinensis?", options: ["Through the bite of a blackfly", "Via drinking water containing infected Cyclops spp.", "Through skin penetration by larvae in soil", "By consuming infected fish"], answer: 1, explanation: "Humans are infected via drinking water containing infected Cyclops spp.; the larvae are released and penetrate the intestine." }, { q: "What is the traditional approach for the removal of the Guinea worm?", options: ["Surgical excision under general anesthesia", "A single high dose of metronidazole", "Winding the free end around a matchstick or small stick over several days", "Applying heat to the emerging worm"], answer: 2, explanation: "The more traditional approach is to induce the worm to discharge larvae by applying water or ethyl chloride and to wind the free end around a matchstick or other small stick." }, { q: "Enterobiasis (Enterobius vermicularis) remains the most common helminthic infection in which regions?", options: ["Sub-Saharan Africa", "Western Europe and the USA", "South-East Asia and the Pacific", "Central and South America"], answer: 1, explanation: "It remains the most common helminthic infection in Western Europe and the USA." }, { q: "For Enterobiasis management, what is the achievable cure rate when a second dose of mebendazole or albendazole is repeated after 2 weeks?", options: ["Approximately 75%", "Approximately 90%", "Nearly 100%", "50%"], answer: 2, explanation: "A once-only dose has a high cure rate, although a second repeated dose achieves a cure rate of nearly 100%." }, { q: "The skin manifestation in Ancylostomiasis (Hookworm) caused by larvae penetrating the skin is known as what?", options: ["Löffler syndrome", "Ground itch", "Larva currens", "Creeping eruption"], answer: 1, explanation: "Larvae penetrating the skin cause ground itch: severe pruritus accompanied by redness and often a papular or papulovesicular rash." }, { q: "Which hookworm species is estimated to be responsible for a 10-fold greater blood loss due to wasteful feeding compared to N. americanus?", options: ["Ancylostoma ceylonicum", "Ancylostoma duodenale", "Ancylostoma brasiliense", "Uncinaria stenocephala"], answer: 1, explanation: "Some reports estimate that A. duodenale is responsible for a 10-fold greater blood loss than N. americanus secondary to wasteful feeding." }, { q: "What is the primary factor distinguishing the rash of larva currens (Strongyloides stercoralis) from cutaneous larva migrans?", options: ["The amount of pruritus", "The presence of secondary bacterial infection", "The speed of progression of the larval track", "The anatomical location of the track"], answer: 2, explanation: "The main distinguishing factor between the two diseases is the speed at which the larvae travel. Larva currens is known for its distinct rapidity, with the larval track progressing up to 5–15 cm/h, compared to cutaneous larva migrans progressing only a few millimetres to a few centimetres daily." }, { q: "Shock commonly indicates a complicating Gram-negative septicaemia in which severe parasitic syndrome?", options: ["African Trypanosomiasis chancre", "Hyperinfection Strongyloidiasis", "Visceral Larva Migrans", "Amoebic dysentery"], answer: 1, explanation: "In hyperinfection or disseminated strongyloidiasis... Shock commonly indicates a complicating Gram-negative septicaemia." }, { q: "The dog hookworm (Ancylostoma caninum) is cited as the most common cause of which infection in humans?", options: ["Visceral larva migrans", "Cutaneous larva migrans (creeping eruption)", "Ancylostomiasis", "Strongyloidiasis"], answer: 1, explanation: "The aforementioned are all animal hookworms, of which the dog hookworm is the most common cause of creeping eruption in humans." }, { q: "Why is Cutaneous larva migrans considered a self-limited disease in humans?", options: ["Larvae fail to reproduce in human skin.", "Larvae are killed instantly by the immune system.", "Larvae are unable to burrow through the basement membrane.", "Larvae are quickly removed by topical treatments."], answer: 2, explanation: "The larvae are unable to burrow through the basement membrane and are therefore unable to complete their lifecycle. Thus, the worms die without reproducing and therefore it is a self-limited disease." }, { q: "Which distinctive, though rare, cutaneous manifestation associated with Visceral Larva Migrans is characterized by substantial, tender, subcutaneous nodules that vanish after 1 or 2 weeks?", options: ["Urticarial eruptions", "Generalised pruritus", "Migratory panniculitis", "Hypodermatitis"], answer: 2, explanation: "Migratory panniculitis, although rarely reported, is distinctive and perhaps pathognomonic: substantial, tender, subcutaneous nodules vanish after 1 or 2 weeks." }, { q: "Which organism is the most important source of human infection for Visceral Larva Migrans (Toxocariasis)?", options: ["Toxocara cati", "Toxocara malayensis", "The domestic dog (Toxocara canis)", "Rodents"], answer: 2, explanation: "This infection is caused by Toxocara canis, T. cati and T. malayensis... The domestic dog is thought to be the most important source of human infection." }, { q: "Humans are infected with Gnathostoma spp. (Gnathostomiasis) by ingesting Cyclops in water or by eating inadequately cooked flesh of which hosts?", options: ["Snails, molluscs, or fish", "Copepods, birds, or rodents", "Frogs, snakes, or fish", "Wild cats, dogs, or cattle"], answer: 2, explanation: "Humans are infected either by ingesting Cyclops in water or by eating inadequately cooked flesh of an intermediate host." }, { q: "What is the current recommended first-line drug therapy for Gnathostomiasis when surgical removal is not feasible?", options: ["Suramin", "Diethylcarbamazine", "Albendazole", "Praziquantel"], answer: 2, explanation: "Albendazole in a dose of 400 mg daily or twice daily for 21 days or ivermectin 200 μg/kg for either 1 or 2 days are effective. At present, data is insufficient to determine which regimen is superior, but albendazole is usually tried first." }, { q: "Pulmonary dirofilariasis is caused by which parasitic organism, commonly known as the dog heartworm?", options: ["Dirofilaria repens", "Dirofilaria tenuis", "Dirofilaria urii", "Dirofilaria immitis"], answer: 3, explanation: "Pulmonary dirofilariasis [is] caused by D. immitis, the dog heartworm." }, { q: "The syndrome of fever, purpura, malaise, and enlargement of the liver and spleen 4–8 weeks after skin penetration by cercariae in Schistosomiasis, particularly in S. japonicum infection, is known as what?", options: ["Swimmer’s itch", "Schistosomal dermatitis", "Katayama fever", "Paragenital granuloma"], answer: 2, explanation: "Four to eight weeks after penetration of the skin by cercariae, urticaria may occur. This is particularly severe in S. japonicum infection... The disease is called ‘urticarial fever’ or Katayama disease." }, { q: "What is the recommended treatment of choice for all Schistosome species?", options: ["Ivermectin", "Metronidazole", "Praziquantel", "Albendazole"], answer: 2, explanation: "The treatment of choice for all schistosome species is praziquantel." }, { q: "The pathogenesis of Cercarial dermatitis (swimmer's itch) is believed to result from an allergic reaction secondary to the skin penetration of which parasite stage?", options: ["Miracidia", "Schistosomulae", "Cercariae", "Adult flukes"], answer: 2, explanation: "Cercarial dermatitis results from the waterborne penetration of the skin by free-living cercarial stages of non-human schistosomes. The pathogenesis is believed to result from an allergic reaction secondary to skin penetration of schistosomes." }, { q: "What is the defining characteristic of Diffuse Cutaneous Leishmaniasis (DCL) lesions, such as those caused by L. aethiopica?", options: ["They are rapidly healing ulcers.", "The lesions are nodules that do not ulcerate.", "They always lead to mucocutaneous destruction.", "They are hypopigmented macules."], answer: 1, explanation: "The lesions are nodules that do not ulcerate. Histology shows masses of parasitised, often vacuolated, macrophages, with little or no lymphocytic infiltrate and a normal or attenuated epidermis." }
+  ]
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Systemic Treatment of Melanoma Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{ q: "Which is the critical first step emphasized before choosing appropriate further systemic treatment in advanced melanoma patients?", options: ["Immediate surgical resection of the recurrence", "Starting high-dose chemotherapy", "Tissue sampling for molecular genetic profiling and assessment of specific markers (such as PD-L1)", "Enrollment in a phase I clinical trial"], answer: 2, explanation: "It is critical to emphasize the importance of tissue sampling any recurrences as this is a key step for molecular genetic profiling and for the assessment of specific markers (such as programmed cell death protein 1 (PD-L1)), which are usually required for choosing appropriate further systemic treatment in advanced melanoma patients [1]." },
+{ q: "Talimogene laherparepvec (T-vec), used in oncolytic virus therapy, is a genetically engineered version of which virus?", options: ["Adenovirus", "Herpes simplex virus", "Vaccinia virus", "Poliovirus"], answer: 1, explanation: "Talimogene laherparepvec (T-vec) is a genetically engineered herpes simplex virus [2]." },
+{ q: "Which factor does the attenuated oncolytic virus T-vec produce to initiate local tumour cell destruction and enhance antitumour responses?", options: ["Tumour necrosis factor $\alpha$ (TNF-$\alpha$)", "Interferon $\alpha$ (IFN-$\alpha$)", "Granulocyte–macrophage colony-stimulating factor gene (GM-CSF)", "Interleukin 6 (IL-6)"], answer: 2, explanation: "By producing granulocyte–macrophage colony-stimulating factor gene (GM-CSF), the attenuated oncolytic virus is believed to initiate local tumour cell destruction as well as enhancing local and systemic cellular antitumour responses [2]." },
+{ q: "In melanoma treatment, what is the current primary setting where radiotherapy is evaluated, given the advent of new therapeutic options influencing survival?", options: ["Preventing local recurrences after lymph node dissection", "Monotherapy for localized stage I disease", "Symptomatic metastatic lesions and brain metastasis", "As an alternative to surgical resection for primary tumour control"], answer: 2, explanation: "Radiotherapy is now primarily evaluated in symptomatic metastatic lesions and brain metastasis [3]." },
+{ q: "Electrochemotherapy (ECT) is an anticancer treatment that utilizes electroporation to increase the tumour uptake of which commonly used chemotherapeutic drug?", options: ["Dacarbazine", "Bleomycin", "Melphalan", "Temozolomide"], answer: 1, explanation: "Electrochemotherapy (ECT) uses a small electric current (electroporation) to increase chemotherapeutic drug uptake into the tumour. Bleomycin is commonly used [4]." },
+{ q: "Which statement accurately describes the current role of Interferon $\alpha$ (IFN-$\alpha$) and pegylated IFN-$\alpha$ in melanoma treatment?", options: ["They are considered first-line targeted therapy options", "They are the preferred adjuvant treatments due to superior safety profiles", "They are generally no longer used due to the development of new treatments and numerous severe side effects", "They are restricted to use in patients with brain metastasis"], answer: 2, explanation: "With the development of new treatment options, immunotherapy with IFN-$\alpha$ and peg-IFN-$\alpha$ is generally no longer used for the treatment of melanoma, particularly because high-dose regimens were associated with numerous severe side effects [5]." },
+{ q: "Ipilimumab targets and blocks which immune checkpoint to promote T-cell priming against tumour cells?", options: ["Programmed cell death protein 1 (PD-1)", "Cytotoxic T-lymphocyte-associated antigen 4 (CTLA-4)", "Programmed cell death protein 1 ligand (PD-L1)", "Lymphocyte activation gene 3 (LAG-3)"], answer: 1, explanation: "Ipilimumab is a monoclonal antibody-blocking cytotoxic T-lymphocyte-associated antigen 4 (CTLA-4) promoting T-cell priming against tumour cells [6]." },
+{ q: "Nivolumab and pembrolizumab, which target PD-1 on T cells, play a key role during which specific phase of antigen recognition?", options: ["Initiation phase", "Priming phase", "Effector phase", "Consolidation phase"], answer: 2, explanation: "Nivolumab and pembrolizumab... target PD-1 on T cells and play a key role during the effector phase of antigen recognition [6]." },
+{ q: "Which group of adverse effects typically induced by checkpoint inhibitors includes dermatitis, colitis/diarrhoea, and hypophysitis?", options: ["Cytotoxic drug reactions", "Immune-related adverse effects", "RASopathic conditions", "Endocrinopathic reactions"], answer: 1, explanation: "Checkpoint inhibitors typically induce immune-related adverse effects [5], probably as a direct result of limiting immune tolerance against antigens that belong to the affected person... Side effects follow a fairly specific timeline pattern and include dermatitis, colitis/diarrhoea, autoimmune endocrinopathies such as hypophysitis and hepatitis [7]." },
+{ q: "Which interaction is targeted by Relatlimab when combined with anti-PD-1 antibodies?", options: ["CTLA-4/CD80 or CD86", "PD-1/PD-L1 or PD-L2", "LAG-3/MHC class II", "A2aR/Adenosine"], answer: 2, explanation: "The combination of anti-PD-1 antibodies with relatlimab, targeting lymphocyte activated gene 3 (LAG-3) protein [8]." },
+{ q: "The Mitogen-Activated Protein Kinase (MAPK) pathway consists of which serine/threonine-specific kinases?", options: ["CTLA-4, PD-1, LAG-3, KIR", "RAS, RAF, MEK, ERK", "PI3K, AKT, mTOR, MDM2", "GM-CSF, TNF-$\alpha$, IL-6, IL-10"], answer: 1, explanation: "The MAPK pathway consists of serine/threonine-specific kinases including RAS (rat sarcoma), RAF (rapidly accelerated fibrosarcoma), MEK (mitogen-activated protein kinase kinase) and ERK (extracellular signal-related kinase) [9]." },
+{ q: "Activating mutations in BRAF are found in approximately what percentage of all melanomas?", options: ["5%", "20%", "50%", "75%"], answer: 2, explanation: "The presence of activating mutations in BRAF in about 50% and in NRAS in about 20% of all melanomas offers additional therapeutic opportunities [10]." },
+{ q: "What reduction in cutaneous toxicity is achieved by simultaneous inhibition of BRAF and MEK compared with BRAF inhibition alone?", options: ["Decreased incidence of photosensitivity", "Reduced incidence of pyrexia and fatigue", "Significant reduction in squamous cell carcinomas and keratoacanthomas", "Lower incidence of palmoplantar hyperkeratosis"], answer: 2, explanation: "The addition of MEK inhibition... decreases the cutaneous toxicity seen with single-agent BRAF inhibition [11, 12]. In particular, the incidence of squamous cell carcinomas and keratoacanthomas, classically emerging with single-agent BRAF inhibitors, are significantly reduced with the combination [13-15]." },
+{ q: "Which targeted therapy combination is most commonly associated with pyrexia and fatigue as reported side effects?", options: ["Vemurafenib plus cobimetinib", "Encorafenib plus binimetinib", "Dabrafenib plus trametinib", "Imatinib plus nilotinib"], answer: 2, explanation: "The side effects on the other hand vary, with pyrexia and fatigue being most common with dabrafenib and trametinib [15]." },
+{ q: "Which BRAF/MEK inhibitor combination listed below is dosed at 450 mg QD (once daily) and 45 mg BD (twice daily), respectively?", options: ["Dabrafenib plus trametinib", "Vemurafenib plus cobimetinib", "Encorafenib plus binimetinib", "Vemurafenib plus cobimetinib plus atezolizumab"], answer: 2, explanation: "Encorafenib + binimetinib standard dose is 450 mg (6 × 75 mg tbl) QD + 45 mg (3 × 15 mg tbl) BD [13]." },
+{ q: "In contrast to immunotherapy, what is the general recommendation regarding the administration duration of targeted therapy for metastatic melanoma?", options: ["Discontinued immediately upon partial response", "Administered indefinitely", "Administered for a maximum of 6 months", "Administered intermittently until primary resistance develops"], answer: 1, explanation: "In contrast to immunotherapy, targeted therapy is generally administered indefinitely [16]." },
+{ q: "Mutations in KIT (v-kit Hardy–Zuckerman 4 feline sarcoma viral oncogene homologue) account for approximately 10% of which types of melanoma?", options: ["Nodular and Superficial Spreading melanomas", "Acral and mucosal melanomas", "Uveal melanoma", "Desmoplastic melanoma"], answer: 1, explanation: "A small subset accounting for approximately 10% of acral and mucosal melanomas expresses mutations in KIT [16]." },
+{ q: "Which two chemotherapeutic agents were historically prescribed for melanoma patients with brain metastasis due to their properties allowing them to cross the blood–brain barrier?", options: ["Dacarbazine and Carboplatin", "Temozolomide and Fotemustine", "Paclitaxel and Bleomycin", "Melphalan and Dacarbazine"], answer: 1, explanation: "Other chemotherapeutic agents include temozolomide and fotemustine, which given their properties to cross the blood–brain barrier were often prescribed in patients with brain metastasis [17, 18]." },
+{ q: "In the adjuvant setting for stage III melanoma, why are anti-PD-1 therapy or dabrafenib/trametinib now preferred over high-dose ipilimumab?", options: ["Lower overall cost", "Shorter treatment duration", "Better safety profiles", "Higher 5-year overall survival rates"], answer: 2, explanation: "Due to better safety profiles, anti-PD-1 therapy or dabrafenib and trametinib are the preferred adjuvant treatment options [19]." },
+{ q: "In the CheckMate 238 trial comparing nivolumab with high-dose ipilimumab for resected stage III melanoma, what 4-year OS rate was reported for the nivolumab group?", options: ["54.4%", "65.4%", "77.9%", "51.7%"], answer: 2, explanation: "The 4-year OS for nivolumab was 77.9% (95%CI 73.7–81.5) [20]." },
+{ q: "What are the first line systemic treatment options for unresectable stage III and IV melanoma patients lacking a BRAF mutation?", options: ["High-dose chemotherapy", "Anti-PD-1-based therapies alone or in combination with ipilimumab", "T-vec injections", "BRAF/MEK inhibitors"], answer: 1, explanation: "First line treatment options for unresectable stage III and IV are anti-PD-1-based therapies (nivolumab, pembrolizumab alone or in combination with ipilimumab) [11, 17, 21, 22]." },
+{ q: "For melanoma patients harboring a BRAF mutation, targeted therapy is generally recommended as a second-line option, except in which specific circumstance?", options: ["In patients with uveal melanoma", "In asymptomatic patients", "In patients who have achieved complete response", "In symptomatic patients"], answer: 3, explanation: "For melanoma patients harbouring a BRAF mutation, targeted therapy with BRAF and MEK inhibitors... is recommended as a second line option except in symptomatic patients [11]." },
+{ q: "In advanced melanoma, what 5-year Overall Survival (OS) rate was reported for patients treated with the combined nivolumab and ipilimumab regimen?", options: ["26%", "44%", "52%", "71%"], answer: 2, explanation: "OS rates at 5 years were 52% in the nivolumab plus ipilimumab group, as compared with 26% in the ipilimumab group [15, 23, 24]." },
+{ q: "Which range represents the typical objective response rates for combined targeted therapy (BRAF and MEK inhibitors)?", options: ["10% to 20%", "35% to 60%", "59% to 76%", "80% to 100%"], answer: 2, explanation: "Given this is a selective treatment option, response rates for targeted therapy were higher ranging from 59% to 76% [25]." },
+{ q: "For asymptomatic melanoma patients with brain metastases, which systemic treatment should be favoured whenever possible?", options: ["Stereotactic radiosurgery alone", "Whole brain radiotherapy", "A combination of anti-PD-1 and anti-CTLA-4 antibodies", "BRAF monotherapy"], answer: 2, explanation: "With an overall response rate of 46% in patients with asymptomatic brain metastases as well as a PFS of >50% at 18 months, a combination of anti-PD-1 and anti-CTLA-4 antibodies should be favoured whenever possible [18, 26, 27]." },
+{ q: "Which molecular finding is most characteristic of mucosal melanoma, particularly in genital mucosa?", options: ["High BRAF mutation rate", "KIT mutation", "GNA11/GNAQ mutation", "NRAS mutation"], answer: 1, explanation: "In contrast, KIT is more common in mucosal melanoma, in particular in genital mucosa [12, 28]." },
+{ q: "Metastatic uveal melanoma most typically develops metastasis in which distant site?", options: ["Lungs", "Bone", "Hepatic (liver)", "Brain"], answer: 2, explanation: "Approximately half of the patients develop distant – typically hepatic – metastasis despite local tumour control [29]." },
+{ q: "The combination of nivolumab and ipilimumab demonstrated activity in metastatic uveal melanoma with an Objective Response Rate (ORR) of approximately:", options: ["8%", "18%", "37%", "52%"], answer: 1, explanation: "In a prospective study, 35 patients had a response rate of 18% [30, 31]." },
+{ q: "Which novel agent, recently associated with improved overall survival in metastatic uveal melanoma compared to investigator's choice, resulted in an OS of 21.7 months?", options: ["Nivolumab", "Tebentafusp (IMCgp100)", "Imatinib", "Encorafenib"], answer: 1, explanation: "Practice-changing data influencing the survival of metastatic uveal melanoma patients have been recently released for patients treated with tebentafusp (IMCgp100) (NCT03070392). At a median follow-up of 14.1 months, the OS with tebentafusp was 21.7 months [32, 33]." },
+{ q: "Stopping anti-PD-1 based therapy can be considered in patients achieving complete response only if they have received a minimum duration of:", options: ["3 months", "6 months", "12 months", "24 months"], answer: 1, explanation: "Based on these results and based on a consensus of 32 melanoma experts, stopping treatment in patients achieving complete response who have received at least 6 months of anti-PD-1-based therapy can be considered [34-36]." },
+{ q: "Why is discontinuation of targeted therapy (BRAF/MEK inhibitors) not recommended outside of clinical trial settings, even after a complete response?", options: ["Risk of severe neurological side effects", "Risk of drug-induced photosensitivity", "Risk of high relapse rates (over half of patients) upon cessation", "Risk of developing new primary cancers"], answer: 2, explanation: "Relapse rates in over half of the patients were reported in small cohort studies after stopping BRAF or a combination of BRAF and MEK inhibitors. Therefore, discontinuation of targeted therapy is not recommended outside of clinical trial settings [37-39]." },
+{ q: "Excluding the general category 'Any of the following diseases', what is the most common specific cutaneous diagnosis reported in patients treated with immune-checkpoint inhibitors (ICI), according to the incidence data in Table 144.2?", options: ["Pruritus (4.8%)", "Vitiligo (0.7%)", "Rash and other non-specific eruption (9.0%)", "Actinic keratosis (3.9%)"], answer: 2, explanation: "Based on Table 144.2, Rash and other non-specific eruption has the highest incidence rate at 9.0% [40]." },
+{ q: "What is the primary management strategy recommended for mild to moderate cutaneous side effects caused by immune-checkpoint inhibitors?", options: ["Immediate systemic corticosteroids", "Use of topical corticosteroids", "Treatment discontinuation", "Systemic retinoids"], answer: 1, explanation: "Management primarily involves the use of topical corticosteroids for mild to moderate cutaneous side effects [35]." },
+{ q: "Which BRAF inhibitor monotherapy is known to cause clinically relevant UVA-dependent phototoxicity requiring adequate UV protection?", options: ["Dabrafenib", "Vemurafenib", "Encorafenib", "Trametinib"], answer: 1, explanation: "Vemurafenib causes clinically relevant ultraviolet A (UVA) dependent phototoxicity that requires adequate UV protection [5, 35]." },
+{ q: "MEK inhibitors typically cause which cutaneous side effects within the first 2–6 weeks of treatment?", options: ["Melanocytic proliferations and hyperkeratosis", "Xerosis cutis and papulopustular rashes", "Lichenoid dermatitis and vitiligo", "Acral erythema and vasculitides"], answer: 1, explanation: "MEK inhibitors typically cause xerosis cutis and papulopustular rashes in the first 2–6 weeks of treatment [35]." },
+{ q: "When managing papulopustular rashes induced by MEK inhibitors, what type of topical treatment should be avoided because it may worsen the clinical picture?", options: ["Topical corticosteroids", "Moisturizers", "Topical administration of acne treatment (i.e. benzoyl peroxide)", "Topical retinoids"], answer: 2, explanation: "The topical administration of acne treatment (i.e. benzoyl peroxide) may worsen the clinical picture and should not be prescribed [35]." },
+{ q: "Isolated Limb Perfusion (ILP) involves injecting which anti-cancer agents directly into the blood of the temporarily stopped limb flow?", options: ["Nivolumab and Ipilimumab", "Dabrafenib and Trametinib", "Melphalan and/or tumour necrosis factor $\alpha$ (TNF-$\alpha$)", "Bleomycin and GM-CSF"], answer: 2, explanation: "The flow of blood to and from the limb is temporarily stopped with a tourniquet, and melphalan and/or tumour necrosis factor $\alpha$ (TNF-$\alpha$) are injected directly into the blood of the limb [4]." },
+{ q: "Neoadjuvant systemic treatment for melanoma is defined as treatment for localized disease before which procedure in Stage III patients?", options: ["Radiotherapy", "Lymph node dissection", "Surgical resection", "Electrochemotherapy"], answer: 2, explanation: "Neoadjuvant systemic therapy: treatment for localised disease before surgical resection in stage III [41]." },
+{ q: "In the adjuvant setting for high-risk stage III melanoma patients, what was the estimated 3-year Relapse-Free Survival (RFS) reported for dabrafenib with trametinib compared to placebo?", options: ["58% versus 39%", "75.4% versus 61.0%", "86% versus 77%", "51.7% versus 41.2%"], answer: 0, explanation: "Compared with placebo, this combination showed an improved estimated RFS of 58% versus 39% at 3 years [4, 42]." },
+{ q: "According to Table 144.1, what is the standard dose for Nivolumab when used as monotherapy (excluding the combined regimen)?", options: ["1 mg/kg every 3 weeks IV", "2 mg/kg every 3 weeks IV", "200 mg every 3 weeks IV or 3 mg/kg every 2 weeks IV", "840 mg IV every 2 weeks"], answer: 2, explanation: "Nivolumab standard dose is 3 mg/kg every 2 weeks IV. Pembrolizumab is 2 mg/kg every 3 weeks IV or 200 mg every 3 weeks IV [14]." }
+];
+
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Panniculitis Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+  {
+    q: "What percentage of the normal body weight does subcutaneous fat typically constitute?",
+    options: ["About 5%", "About 10%", "About 20%", "About 30%"],
+    answer: 1,
+    explanation: "Subcutaneous fat, in the normal state, constitutes about 10% of body weight [1]."
+  },
+  {
+    q: "In routine H&E stained sections, how does the mature white adipocyte typically appear?",
+    options: ["Multilocular cell with many mitochondria", "Dense, granular cytoplasm", "Signet-ring appearance with an empty vacuole", "Small cell with a central nucleus"],
+    answer: 2,
+    explanation: "The mature adipocyte has a characteristic signet-ring appearance, because the flat, oval nucleus is displaced to the side by a single, large, intracellular, fat-containing vacuole (appearing empty in H&E) [2-4]."
+  },
+  {
+    q: "The functional unit of subcutaneous fat is defined by what structure?",
+    options: ["The interlobular septum", "The fat lobule (1 cm in diameter)", "The microlobule (1 mm in diameter)", "The overlying deep fascia"],
+    answer: 2,
+    explanation: "Each lobule may be subdivided into 1 mm diameter microlobules, which represent the functional unit of the subcutaneous fat [5]."
+  },
+  {
+    q: "From a pathological perspective, why is diagnosing panniculitis often challenging?",
+    options: ["The subcutaneous tissue has an unlimited range of inflammatory responses.", "Cutaneous lesions typically show a disappointing monotony (reddish nodules) despite varied aetiologies.", "Fat cells are difficult to visualize under the microscope.", "The condition is usually highly specific and rare."],
+    answer: 1,
+    explanation: "Cutaneous lesions of panniculitis usually show a disappointing monotony with completely different diseases involving the subcutaneous tissue showing the same clinical morphology, namely reddish nodules [6]."
+  },
+  {
+    q: "A large-vessel vasculitis involving the vessels of the septa usually causes which type of change in the adjacent fat lobules?",
+    options: ["Extensive necrosis of centrilobular adipocytes", "Dense inflammatory response", "Little or no inflammation", "Diffuse lipomembranous changes"],
+    answer: 2,
+    explanation: "Vasculitis involving large vessels of the septal vessels is usually accompanied by little inflammation of the fat lobules [7]."
+  },
+  {
+    q: "What is the most frequent type of adipocyte necrosis observed, which is non-specific and often seen in late or resolving stages of lobular panniculitides?",
+    options: ["Ischaemic fat necrosis", "Enzymatic fat necrosis", "Hyalinising fat necrosis", "Lipophagic necrosis"],
+    answer: 3,
+    explanation: "The most frequent type of adipocyte necrosis is lipophagic necrosis, which consists of the replacement of necrotic adipocytes by foamy macrophages (lipophages) [8, 9]."
+  },
+  {
+    q: "Which specific type of fat necrosis is characteristically observed in lupus panniculitis and dermatomyositis-associated panniculitis?",
+    options: ["Liquefactive fat necrosis", "Hyalinising fat necrosis", "Basophilic fat necrosis", "Membranous fat necrosis"],
+    answer: 1,
+    explanation: "Hyalinising fat necrosis is characteristically observed in lupus panniculitis and panniculitis associated with dermatomyositis [10]."
+  },
+  {
+    q: "Which pair of terms is considered obsolete and should no longer be used for diagnosing specific variants of lobular panniculitis?",
+    options: ["Erythema induratum and Nodular vasculitis", "Deep morphoea and Eosinophilic fasciitis", "Weber–Christian disease and Rothmann–Makai disease", "Lupus panniculitis and Lupus profundus"],
+    answer: 2,
+    explanation: "Weber–Christian disease... and Rothmann–Makai disease... are now considered obsolete terms that should be no longer used [11, 12]."
+  },
+  {
+    q: "Superficial migratory thrombophlebitis (STP) is characterized histopathologically by the involvement of which vessels?",
+    options: ["Small arteries and arterioles of the fat lobule", "Large veins of the septa in the upper subcutaneous tissue", "Medium-sized arteries of the septa", "Capillaries of the dermal papillae"],
+    answer: 1,
+    explanation: "Histopathologically, cutaneous lesions of STP involve large veins of the septa in the upper subcutaneous tissue [13]."
+  },
+  {
+    q: "The main histopathological differential diagnosis for superficial migratory thrombophlebitis (STP) is cutaneous polyarteritis nodosa (CPN). What is the key histological difference?",
+    options: ["CPN shows a prominent thrombus, whereas STP is primarily inflammatory.", "CPN involves veins, whereas STP involves arteries.", "CPN involves small arteries and arterioles, whereas STP involves large veins.", "CPN shows little inflammation, whereas STP shows dense inflammation."],
+    answer: 2,
+    explanation: "In contrast to STP, cutaneous polyarteritis nodosa is characterised by involvement of the small arteries and arterioles of the subcutaneous septa. The damaged vessel in STP is a vein [14]."
+  },
+  {
+    q: "What characteristic feature gives the involved artery a 'target-like appearance' in cutaneous polyarteritis nodosa (CPN)?",
+    options: ["Segmental occlusion by thrombi", "Prominent internal elastic lamina", "Fibrinoid necrosis of the intima", "Fibrosis of the entire vessel wall"],
+    answer: 2,
+    explanation: "Characteristically, the intima of the involved artery exhibits an eosinophilic ring of fibrinoid necrosis, giving a target-like appearance to the damaged vessel [15]."
+  },
+  {
+    q: "Which chronic septal panniculitis is typically associated with underlying diabetes and is characterized by palisading granulomas surrounding degenerate dermal collagen that often extends deeply into the septa?",
+    options: ["Necrobiotic xanthogranuloma", "Deep morphoea", "Necrobiosis lipoidica", "Subcutaneous granuloma annulare"],
+    answer: 2,
+    explanation: "Necrobiosis lipoidica... is an uncommon skin condition in which degenerated dermal collagen is surrounded by a granulomatous inflammatory response... It may involve the subcutis but does not cause a true panniculitis because the palisading granulomatous process involving the subcutis is always a deep extension of the dermal process [16]."
+  },
+  {
+    q: "The histopathological findings in Deep Morphoea primarily consist of:",
+    options: ["Predominantly lobular infiltrate with hyalinizing necrosis.", "Marked fibrous thickening and sclerosis of the subcutaneous septa.", "Neutrophilic infiltration and enzymatic fat necrosis.", "Palisading granulomas with central mucin deposition."],
+    answer: 1,
+    explanation: "Histopathologically, the lesions [of deep morphoea] show a marked fibrous thickening of the septa of subcutaneous fat [17]."
+  },
+  {
+    q: "In Subcutaneous Granuloma Annulare, the central necrobiotic areas are typically characterized by increased amounts of what substance, giving them a 'blue granuloma' appearance?",
+    options: ["Fibrin deposits", "Degenerate elastic fibers", "Connective tissue mucin", "Cholesterol clefts"],
+    answer: 2,
+    explanation: "The central necrobiotic areas contain increased amounts of connective tissue mucin... Palisading necrobiotic granulomas have been classified into ‘blue’ and ‘red’ granulomas... Blue granulomas, which show a basophilic centre due to mucin deposition... are usually seen in subcutaneous granuloma annulare [18, 19]."
+  },
+  {
+    q: "Rheumatoid nodules (RN) exhibit 'red granulomas' characterized by a central area of degenerate collagen admixed with what component?",
+    options: ["Malignant lymphocytes", "Fibrinoid material", "Basophilic mucin", "Needle-shaped clefts"],
+    answer: 1,
+    explanation: "In later stages, the lesions show a central area of degenerate collagen admixed with fibrinoid material and surrounded by a palisade of elongated mononuclear histiocytes... Red granulomas exhibit an eosinophilic necrobiotic central area due to fibrin deposition and are seen predominantly in rheumatoid nodules [19, 20]."
+  },
+  {
+    q: "What is the most common panniculitis, clinically characterized by tender, non-ulcerating nodules, typically located on the shins, that resolve without scarring or atrophy?",
+    options: ["Erythema induratum of Bazin", "Pancreatic panniculitis", "Lupus panniculitis", "Erythema nodosum"],
+    answer: 3,
+    explanation: "Erythema nodosum is the most common panniculitis. It is clinically characterised by the sudden eruption of several red, tender, non-ulcerating nodules and plaques, typically located on the shins... and resolves spontaneously without ulceration, scarring or atrophy [21, 22]."
+  },
+  {
+    q: "In adults, Erythema Nodosum (EN) occurs how much more frequently in women than in men?",
+    options: ["Approximately equally", "Twofold more frequently", "Three to six times more frequently", "Ten times more frequently"],
+    answer: 2,
+    explanation: "Several studies have demonstrated that erythema nodosum occurs three to six times more frequently in women than in men [23]."
+  },
+  {
+    q: "What is considered the histopathological hallmark of Erythema Nodosum (EN)?",
+    options: ["Neutrophilic vasculitis in septal arteries", "Miescher radial granulomas", "Necrotic adipocytes with saponification", "Lymphoid aggregates with germinal centers"],
+    answer: 1,
+    explanation: "A histopathological hallmark of erythema nodosum is the presence of so-called Miescher radial granulomas [24, 25]."
+  },
+  {
+    q: "What is the primary classification and feature of Erythema Nodosum Leprosum (ENL)?",
+    options: ["Predominantly septal panniculitis without vasculitis", "Predominantly lobular panniculitis with vasculitis involving large vessels of the subcutis", "Septal and lobular infiltrate with Miescher radial granulomas", "Neutrophilic lobular panniculitis with ghost adipocytes"],
+    answer: 1,
+    explanation: "Erythema nodosum leprosum is a predominantly lobular panniculitis with vasculitis involving the large vessels of the subcutis [26]. The vasculitis involves small- to medium-size vessels of the deep dermis and subcutis [27]."
+  },
+  {
+    q: "Erythema Induratum of Bazin (EIB) is a chronic, recurrent disorder characterized by subcutaneous nodules typically located on which area?",
+    options: ["The anterior aspects of the lower legs (shins)", "The upper trunk and arms", "The posterior aspects of the lower legs", "The ankles and feet (acral areas)"],
+    answer: 2,
+    explanation: "Erythema induratum is a chronic, recurrent, reactive disorder characterised by subcutaneous nodules located preferentially on the posterior aspects of the lower legs of adult women [28]."
+  },
+  {
+    q: "In EIB, vasculitis is frequently present. When present, what is the most common vascular involvement noted in large studies?",
+    options: ["Only large arteries of the septa", "Only small venules of the fat lobule", "Large veins and arteries of the septa", "No evidence of vasculitis in most cases"],
+    answer: 1,
+    explanation: "In a recent large study of 101 skin biopsies... vasculitis was... present in 90% of cases [29]. The most common finding (46.5% of cases) was small venules of the fat lobule [136, Box 97.3]."
+  },
+  {
+    q: "Sclerosing panniculitis, also known as lipodermatosclerosis, is a chronic panniculitis associated with what underlying condition?",
+    options: ["Systemic Lupus Erythematosus", "Chronic venous insufficiency", "Alpha-1 antitrypsin deficiency", "Rheumatoid arthritis"],
+    answer: 1,
+    explanation: "Sclerosing panniculitis is a relatively common form of long-term chronic panniculitis associated with chronic venous insufficiency [30]."
+  },
+  {
+    q: "Calcific Uraemic Arteriolopathy (Calciphylaxis) is strongly associated with end-stage chronic kidney disease, particularly in diabetics. What is the key histopathological finding?",
+    options: ["Calcification of small and medium-sized vessel walls", "Granulomas surrounding degenerate dermal collagen", "Intense neutrophilic infiltrate leading to suppuration", "Hyalinising necrosis of fat lobules"],
+    answer: 0,
+    explanation: "The most characteristic histopathological finding in calcific arteriolopathy consists in small and medium-sized vessel calcification [31]."
+  },
+  {
+    q: "Infants are highly susceptible to Cold Panniculitis because neonatal subcutaneous fat has a higher concentration of which type of fatty acid, resulting in a higher melting point?",
+    options: ["Unsaturated fatty acids (oleic acid)", "Long-chain polyunsaturated fatty acids", "Saturated fatty acids (palmitic and stearic acids)", "Essential omega fatty acids"],
+    answer: 2,
+    explanation: "Subcutaneous fat in newborns is rich in saturated fatty acids, particularly palmitic and stearic acids, which have a higher freezing point than unsaturated fatty acids [32]."
+  },
+  {
+    q: "In Cold Panniculitis in adults (equestrian chilblain), which areas are most commonly affected?",
+    options: ["Face and chin", "Palms and soles", "Lateral upper thighs and gluteal region", "Extensor surface of the arms"],
+    answer: 2,
+    explanation: "Adult patients with cold panniculitis are typically obese and predominantly female. The most commonly affected areas are the lateral upper thighs and gluteal region [33]."
+  },
+  {
+    q: "Lupus Panniculitis (LP) is a predominantly lobular panniculitis. What histopathological feature, also seen in deep morphoea and other disorders, is frequently found in the septa or fat lobule periphery in LP?",
+    options: ["Follicular plugging", "Neutrophilic abscesses", "Lymphoid aggregates (sometimes with germinal centers)", "Basophilic fat necrosis"],
+    answer: 2,
+    explanation: "Lymphoid aggregates, sometimes with germinal centre formation, are also frequently seen in the septa or at the periphery of the fat lobules [34]."
+  },
+  {
+    q: "What type of necrosis is characteristic of long-standing lesions of Lupus Panniculitis?",
+    options: ["Liquefactive fat necrosis", "Hyaline necrosis of the fat lobule", "Ischaemic fat necrosis", "Basophilic fat necrosis"],
+    answer: 1,
+    explanation: "Longstanding lesions show hyaline necrosis of the fat lobule with little or no infiltrate and replacement by diffuse eosinophilic glassy remnants of adipocytes [34]."
+  },
+  {
+    q: "The most difficult histopathological differential diagnosis for Lupus Panniculitis is considered to be:",
+    options: ["Erythema nodosum", "Subcutaneous panniculitis-like T-cell lymphoma (SPTCL)", "Cold panniculitis", "Pancreatic panniculitis"],
+    answer: 1,
+    explanation: "The most difficult histopathological differential diagnosis of lupus panniculitis is SPTCL [35]."
+  },
+  {
+    q: "Pancreatic panniculitis is associated with the release of pancreatic enzymes. What term is used to describe the characteristic necrotic adipocytes that lose their nuclei and show granular basophilic material due to calcification?",
+    options: ["Foamy histiocytes", "Ghost adipocytes", "Mummified cells", "Lipophages"],
+    answer: 1,
+    explanation: "Early states of pancreatic panniculitis show... ghost adipocytes resulting from coagulative adipocyte necrosis. These ghost adipocytes lose their nuclei and show a finely granular and basophilic material within their cytoplasm because of calcification [36]."
+  },
+  {
+    q: "Pancreatic panniculitis commonly presents as nodules that may spontaneously ulcerate, draining an oily, brown, sterile and viscous material. This results from which process?",
+    options: ["Coagulative necrosis", "Apocrine secretion", "Enzymatic fat necrosis (liquefactive necrosis)", "Vasculitic damage"],
+    answer: 2,
+    explanation: "Pancreatic panniculitis consists of tender, red or red-brown nodules that may spontaneously ulcerate, draining an oily brown, sterile and viscous material that results from liquefactive necrosis of adipocytes [37]."
+  },
+  {
+    q: "Alpha-1 antitrypsin (AAT) deficiency panniculitis is most severe in individuals homozygous for which specific allele?",
+    options: ["PiM", "PiS", "PiZZ", "PiMS"],
+    answer: 2,
+    explanation: "Alpha-1 antitrypsin deficiency panniculitis is most severe in homozygous PiZZ individuals [38]."
+  },
+  {
+    q: "Which cutaneous feature is highly characteristic of AAT deficiency panniculitis and often complicates its clinical course?",
+    options: ["Non-ulcerating nodules on the shins", "Rapidly spreading malar rash", "Tendency to ulcerate and exude oily material", "Hyperpigmented, depressed plaques"],
+    answer: 2,
+    explanation: "The earliest lesions resemble cellulitis and show a tendency to ulcerate and exude oily material derived from necrotic adipocytes [39]."
+  },
+  {
+    q: "What is the recommended first-line treatment for mild cases of AAT deficiency panniculitis, primarily due to its anticollagenase activity?",
+    options: ["Systemic corticosteroids", "Intravenous α1-antitrypsin replacement therapy", "Dapsone", "Doxycycline or minocycline"],
+    answer: 3,
+    explanation: "The first line of treatment is based on doxycycline or minocycline in a dose of 200 mg daily for at least 3 months, which may be effective in mild cases as tetracyclines have anticollagenase activity [40]."
+  },
+  {
+    q: "Which specific histological feature, besides a neutrophilic lobular panniculitis, is highly suggestive of an infective aetiology?",
+    options: ["Follicular plugging", "Areas of degenerate collagen with mucin", "Foci of basophilic necrosis representing aggregations of bacteria", "Hyaline necrosis of the fat lobule"],
+    answer: 2,
+    explanation: "Foci of basophilic necrosis results from the necrosis of adipocytes intermingled with nuclear dust of neutrophils and granular basophilic material, which represent aggregations of bacteria, and is characteristically seen in cases of infectious panniculitis [11, 41]."
+  },
+  {
+    q: "Which specific substance, when injected, results in a 'Swiss-cheese' appearance in the subcutaneous fat due to cystic spaces surrounded by foreign-body giant cells and intense fibrosis?",
+    options: ["Glatiramer acetate", "Vitamin K1", "Paraffin (mineral oil)", "Pentazocine"],
+    answer: 2,
+    explanation: "Paraffinoma is characterised by a predominantly lobular panniculitis in which the subcutaneous fat exhibits a 'Swiss-cheese' appearance, with cystic spaces of variable size and shape, surrounded by foamy histiocytes and multinucleated giant cells [42, 43]."
+  },
+  {
+    q: "Subcutaneous Sweet Syndrome is a rare variant of acute febrile neutrophilic dermatosis characterized histopathologically by a dense infiltrate composed mainly of:",
+    options: ["Lymphocytes and plasma cells", "Histiocytes with lipophagic activity", "Mature neutrophils involving the fat lobules", "Epithelioid cells forming non-caseating granulomas"],
+    answer: 2,
+    explanation: "Histopathological study of the lesions demonstrates a dense infiltrate of mature neutrophils involving subcutaneous tissue... in most cases the lobular component predominates [44]."
+  },
+  {
+    q: "Subcutaneous Sarcoidosis (Darier–Roussy sarcoid) is characterized by predominantly lobular involvement consisting of:",
+    options: ["Neutrophilic abscesses with liquefactive necrosis.", "Small, non-caseating granulomas composed of epithelioid histiocytes.", "Dense lymphoid aggregates with germinal centers.", "Calcification of small and medium-sized vessels."],
+    answer: 1,
+    explanation: "Histopathologically, subcutaneous sarcoidosis is characterised by non-caseating granulomas involving fat lobules... At low-power magnification, the process appears as a predominantly lobular panniculitis [45]."
+  },
+  {
+    q: "What is the typical histopathological appearance of Subcutaneous Fat Necrosis of the Newborn (SFNN)?",
+    options: ["Dense lymphocytic infiltrate with lymphoid follicles", "Predominantly septal inflammation with radial granulomas", "Lobular panniculitis with radially arranged, doubly refractile, needle-shaped clefts within adipocytes", "Fat necrosis with calcification but sparse inflammation"],
+    answer: 2,
+    explanation: "Subcutaneous fat necrosis of the newborn shows a predominantly lobular panniculitis... Many adipocytes are replaced by cells... that contain doubly refractile, narrow, needle-shaped clefts radially arranged, which represent triglyceride crystallisation within adipocytes [46]."
+  },
+  {
+    q: "Which complication, requiring careful monitoring, occurs in approximately 25% of infants with SFNN?",
+    options: ["Coexistence with sclerema neonatorum", "Septic shock", "Symptomatic hypercalcaemia", "Severe congenital heart block"],
+    answer: 2,
+    explanation: "Approximately 25% of infants with subcutaneous fat necrosis of the newborn present with hypercalcaemia for unknown reasons [47, 48]."
+  },
+  {
+    q: "In Sclerema Neonatorum, what striking contrast is noted histopathologically?",
+    options: ["Minimal inflammation despite severe subcutaneous fat damage", "Prominent vasculitis despite minimal fat necrosis", "Extensive fibrosis with minimal cellularity", "Dense neutrophilic infiltrate sparing the lobules"],
+    answer: 0,
+    explanation: "Histopathologically, there is a striking contrast at low-power magnification between the severe damage in the subcutaneous fat and the sparse inflammatory response [49]."
+  }
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz 5 - Chapter 170 :: Syphilis</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f8fbff, #e8f0f8);
+      color: #333;
+      max-width: 850px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #004085;
+      font-size: 2.2em;
+      margin-bottom: 10px;
+    }
+    .progress {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: bold;
+      color: #333;
+    }
+    .question {
+      margin-bottom: 25px;
+      border-left: 6px solid #007bff;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease-in-out;
+    }
+    .question p {
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+    .options {
+      margin-top: 10px;
+    }
+    .option-label {
+      display: block;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      background: #f5f8fb;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .option-label:hover {
+      background: #e6f0fc;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .explanation {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 0.95em;
+      color: #333;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+    }
+    .score {
+      font-weight: bold;
+      font-size: 1.4em;
+      text-align: center;
+      margin-top: 40px;
+      color: #004085;
+    }
+    .retry-btn {
+      display: block;
+      margin: 25px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Quiz 5 - Chapter 170 :: Syphilis</h1>
+  <div class="progress" id="progress">Progress: 0 / 0</div>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none">Retry Quiz</button>
+
+  <audio id="correctSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_d9bfa56c0e.mp3"></audio>
+  <audio id="wrongSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_ad7bf1217d.mp3"></audio>
+
+  <script>
+    const questions = [
+  {
+    "q": "What is the causative organism of syphilis?",
+    "options": ["Treponema pallidum subspecies pallidum", "Haemophilus ducreyi", "Chlamydia trachomatis", "Neisseria gonorrhoeae"],
+    "answer": 0,
+    "explanation": "Syphilis is caused by the spirochete Treponema pallidum subspecies pallidum. (Page 1)"
+  },
+  {
+    "q": "Which population is disproportionately affected by syphilis in the United States?",
+    "options": ["Men who have sex with men (MSM)", "Postmenopausal women", "Children under 10", "Elderly men"],
+    "answer": 0,
+    "explanation": "In the United States, syphilis disproportionately affects men who have sex with men and African American heterosexual communities. (Page 1)"
+  },
+  {
+    "q": "What is the hallmark lesion of primary syphilis?",
+    "options": ["Gumma", "Chancre", "Condyloma lata", "Mucous patch"],
+    "answer": 1,
+    "explanation": "Primary syphilis is characterized by the appearance of one or more chancres. (Page 4)"
+  },
+  {
+    "q": "Which stage of syphilis is characterized by skin eruptions and generalized lymphadenopathy?",
+    "options": ["Primary", "Secondary", "Latent", "Tertiary"],
+    "answer": 1,
+    "explanation": "Secondary syphilis is characterized by localized or diffuse mucocutaneous lesions, often with generalized lymphadenopathy. (Page 6)"
+  },
+  {
+    "q": "What is the recommended treatment for most types of syphilis?",
+    "options": ["Azithromycin", "Doxycycline", "Benzathine penicillin G", "Ceftriaxone"],
+    "answer": 2,
+    "explanation": "The recommended treatment for most types of syphilis is benzathine penicillin G. (Page 1)"
+  },
+  {
+    "q": "What percentage of MSM with primary and secondary syphilis were also HIV-positive in 2014?",
+    "options": ["25%", "51.2%", "75%", "10%"],
+    "answer": 1,
+    "explanation": "In 2014, 51.2% of cases of reported primary and secondary syphilis among MSM were also HIV-positive. (Page 3)"
+  },
+  {
+    "q": "Which of the following is NOT a characteristic feature of a syphilitic chancre?",
+    "options": ["Painful", "Clean base", "Indurated borders", "Round-to-oval shape"],
+    "answer": 0,
+    "explanation": "The typical chancre is classically painless, though pain can sometimes be reported. (Page 4)"
+  },
+  {
+    "q": "What is the most common cutaneous manifestation of secondary syphilis?",
+    "options": ["Bullae", "Erythematous macules or maculopapules", "Pustules", "Necrotic ulcers"],
+    "answer": 1,
+    "explanation": "Erythematous macules (roseola syphilitica) or maculopapules are commonly present symmetrically on the trunk and extremities in 40% to 70% of cases. (Page 6)"
+  },
+  {
+    "q": "Which test is used both to diagnose syphilis and monitor treatment response?",
+    "options": ["FTA-ABS", "TPPA", "VDRL/RPR", "Darkfield microscopy"],
+    "answer": 2,
+    "explanation": "Nontreponemal tests (VDRL and RPR) are used both to diagnose syphilis and to monitor response to treatment. (Page 18)"
+  },
+  {
+    "q": "What is the typical incubation period for syphilis?",
+    "options": ["1-3 days", "10-90 days (average 3 weeks)", "6 months", "1 year"],
+    "answer": 1,
+    "explanation": "The chancre develops after an incubation period that ranges from 10 to 90 days (average: 3 weeks). (Page 4)"
+  },
+  {
+    "q": "Which of the following is a characteristic feature of congenital syphilis?",
+    "options": ["Hutchinson teeth", "Koplik spots", "Gottron papules", "Nikolsky sign"],
+    "answer": 0,
+    "explanation": "Hutchinson teeth (peg-shaped notched central incisors) are a manifestation of late congenital syphilis. (Page 14)"
+  },
+  {
+    "q": "What percentage of untreated patients with latent syphilis progress to tertiary syphilis?",
+    "options": ["10%", "33%", "66%", "90%"],
+    "answer": 1,
+    "explanation": "Approximately one-third of patients with untreated latent syphilis progress to tertiary syphilis. (Page 10)"
+  },
+  {
+    "q": "Which of the following is NOT part of the Hutchinson triad?",
+    "options": ["Interstitial keratitis", "Eighth nerve deafness", "Hutchinson teeth", "Saber shins"],
+    "answer": 3,
+    "explanation": "The Hutchinson triad refers to Hutchinson teeth, interstitial keratitis, and eighth nerve deafness. Saber shins are a separate manifestation. (Page 14)"
+  },
+  {
+    "q": "What is the most common ophthalmic manifestation of early neurosyphilis?",
+    "options": ["Cataracts", "Uveitis", "Glaucoma", "Retinal detachment"],
+    "answer": 1,
+    "explanation": "Uveitis is the most common ophthalmic manifestation of early neurosyphilis. (Page 13)"
+  },
+  {
+    "q": "Which test is most appropriate for examining oral lesions for syphilis?",
+    "options": ["Darkfield microscopy", "Direct fluorescence antibody test", "PCR", "RPR"],
+    "answer": 1,
+    "explanation": "Darkfield microscopy cannot be used for oral lesions because nonpathogenic treponemes are normally present in the oral cavity. Direct fluorescence antibody testing is preferred. (Page 17)"
+  },
+  {
+    "q": "What is the Jarisch-Herxheimer reaction?",
+    "options": ["Allergic reaction to penicillin", "False-positive serologic test", "Treatment failure", "Febrile reaction after initiating therapy"],
+    "answer": 3,
+    "explanation": "The Jarisch-Herxheimer reaction is a self-limited clinical syndrome consisting of fever, headache, and other symptoms that occurs within the first 24 hours after initiating therapy. (Page 23)"
+  },
+  {
+    "q": "Which cardiovascular complication is most associated with tertiary syphilis?",
+    "options": ["Myocardial infarction", "Syphilitic aortitis", "Pericarditis", "Endocarditis"],
+    "answer": 1,
+    "explanation": "Syphilis typically causes syphilitic aortitis in tertiary syphilis. (Page 12)"
+  },
+  {
+    "q": "What is the recommended follow-up for HIV-infected persons with primary or secondary syphilis?",
+    "options": ["3, 6, 9, 12, and 24 months", "6 and 12 months", "Yearly for 5 years", "No follow-up needed"],
+    "answer": 0,
+    "explanation": "HIV-infected persons with primary or secondary syphilis should have follow-up at 3, 6, 9, 12, and 24 months. (Page 16)"
+  },
+  {
+    "q": "Which of the following is a characteristic histologic finding in secondary syphilis?",
+    "options": ["Neutrophilic infiltrate", "Plasma cell infiltrate", "Eosinophilic infiltrate", "Langerhans cell infiltrate"],
+    "answer": 1,
+    "explanation": "Lesions of secondary syphilis show infiltration by plasma cells in three-fourths of cases. (Page 18)"
+  },
+  {
+    "q": "What is the 'reverse sequence algorithm' for syphilis diagnosis?",
+    "options": ["Starting with darkfield microscopy", "Starting with a treponemal EIA test", "Starting with RPR only", "Starting with CSF examination"],
+    "answer": 1,
+    "explanation": "The reverse sequence algorithm begins with a treponemal EIA test, followed by a nontreponemal test if the EIA is reactive. (Page 21)"
+  },
+  {
+    "q": "Which of the following is NOT a typical feature of condyloma lata?",
+    "options": ["Highly infectious", "Moist, flat-topped plaques", "Found in intertriginous areas", "Painful ulcerations"],
+    "answer": 3,
+    "explanation": "Condyloma lata present as moist, flat, well-demarcated papules or plaques in intertriginous areas and are highly infectious, but are not typically painful. (Page 8)"
+  },
+  {
+    "q": "What is the most sensitive test for primary syphilis?",
+    "options": ["RPR", "VDRL", "FTA-ABS", "Darkfield microscopy"],
+    "answer": 3,
+    "explanation": "Darkfield microscopy is the most sensitive test for primary syphilis, as it can detect organisms before serologic tests become reactive. (Page 17)"
+  },
+  {
+    "q": "Which of the following is a characteristic feature of late benign syphilis?",
+    "options": ["Chancre", "Gumma", "Mucous patch", "Generalized lymphadenopathy"],
+    "answer": 1,
+    "explanation": "The hallmark of late benign syphilis is the gumma, a granulomatous nodular lesion with variable central necrosis. (Page 11)"
+  },
+  {
+    "q": "What is the treatment of choice for neurosyphilis?",
+    "options": ["Oral doxycycline", "Benzathine penicillin G IM", "IV penicillin G", "Azithromycin"],
+    "answer": 2,
+    "explanation": "Neurosyphilis requires IV penicillin G. (Page 16)"
+  },
+  {
+    "q": "Which of the following is NOT a cause of biologic false-positive nontreponemal tests?",
+    "options": ["Pregnancy", "HIV infection", "Leprosy", "Diabetes mellitus"],
+    "answer": 3,
+    "explanation": "Diabetes mellitus is not listed as a cause of biologic false-positive nontreponemal tests. (Page 20)"
+  },
+  {
+    "q": "What percentage of pregnant women with primary syphilis will transmit the infection to their fetus?",
+    "options": ["10%", "40%", "70-100%", "25%"],
+    "answer": 2,
+    "explanation": "The probability of transmission ranges from 70% to 100% in primary syphilis. (Page 13)"
+  },
+  {
+    "q": "Which of the following is characteristic of the rash of secondary syphilis?",
+    "options": ["Involves palms and soles", "Always pruritic", "Spares the face completely", "Appears as bullae"],
+    "answer": 0,
+    "explanation": "The rash of secondary syphilis characteristically involves the palms and soles in nearly 75% of cases. (Page 6)"
+  },
+  {
+    "q": "What is the 'law of Colles' or 'chancre immunity'?",
+    "options": ["Immunity after vaccination", "Immunity after untreated syphilis", "Immunity after treated syphilis", "Immunity after congenital syphilis"],
+    "answer": 1,
+    "explanation": "The law of Colles states that persons with untreated syphilis will not experience another episode of primary syphilis as long they remain untreated. (Page 17)"
+  },
+  {
+    "q": "Which test becomes positive earliest in syphilis infection?",
+    "options": ["RPR", "VDRL", "FTA-ABS", "Darkfield microscopy"],
+    "answer": 3,
+    "explanation": "Darkfield microscopy can detect organisms before serologic tests become reactive. (Page 17)"
+  },
+  {
+    "q": "What is the recommended treatment for penicillin-allergic pregnant women with syphilis?",
+    "options": ["Doxycycline", "Azithromycin", "Penicillin desensitization", "No treatment needed"],
+    "answer": 2,
+    "explanation": "Penicillin-allergic pregnant women must be desensitized and then treated with penicillin. (Page 16)"
+  },
+  {
+    "q": "Which of the following is NOT a typical feature of congenital syphilis?",
+    "options": ["Saber shins", "Hutchinson teeth", "Interstitial keratitis", "Koplik spots"],
+    "answer": 3,
+    "explanation": "Koplik spots are seen in measles, not congenital syphilis. (Page 14)"
+  },
+  {
+    "q": "What is the most common neurologic manifestation of early neurosyphilis?",
+    "options": ["General paresis", "Tabes dorsalis", "Meningitis", "Stroke"],
+    "answer": 2,
+    "explanation": "Early symptomatic neurosyphilis typically manifests as meningitis. (Page 13)"
+  },
+  {
+    "q": "Which of the following is characteristic of the alopecia seen in secondary syphilis?",
+    "options": ["Scarring", "Moth-eaten appearance", "Complete baldness", "Associated with scaling"],
+    "answer": 1,
+    "explanation": "The alopecia of secondary syphilis is described as moth-eaten and is nonscarring. (Page 6)"
+  },
+  {
+    "q": "What is the primary mode of transmission of syphilis in adults?",
+    "options": ["Blood transfusion", "Sexual contact", "Respiratory droplets", "Fecal-oral route"],
+    "answer": 1,
+    "explanation": "Syphilis in adults is almost exclusively sexually acquired. (Page 3)"
+  },
+  {
+    "q": "Which of the following is NOT part of the differential diagnosis for primary syphilis?",
+    "options": ["Herpes simplex", "Chancroid", "Fixed-drug eruption", "Psoriasis"],
+    "answer": 3,
+    "explanation": "Psoriasis is not in the differential diagnosis for primary syphilis. (Page 5)"
+  },
+  {
+    "q": "What is the most common location for extragenital chancres?",
+    "options": ["Feet", "Oropharyngeal cavity", "Axilla", "Conjunctiva"],
+    "answer": 1,
+    "explanation": "Extragenital chancres occur most frequently in the oropharyngeal cavity. (Page 5)"
+  },
+  {
+    "q": "Which of the following tests remains positive for life after syphilis infection?",
+    "options": ["RPR", "VDRL", "FTA-ABS", "Darkfield microscopy"],
+    "answer": 2,
+    "explanation": "Treponemal tests like FTA-ABS usually remain reactive for life after syphilis infection. (Page 20)"
+  },
+  {
+    "q": "What is the recommended treatment for late latent syphilis?",
+    "options": ["Single dose of benzathine penicillin G 2.4 million units IM", "Three doses of benzathine penicillin G 2.4 million units IM at 1-week intervals", "14 days of oral doxycycline", "No treatment needed"],
+    "answer": 1,
+    "explanation": "Late latent syphilis requires three doses of benzathine penicillin G 2.4 million units IM at 1-week intervals. (Page 16)"
+  },
+  {
+    "q": "Which of the following is a characteristic feature of tertiary syphilis?",
+    "options": ["Chancre", "Condyloma lata", "Gumma", "Mucous patch"],
+    "answer": 2,
+    "explanation": "Gummas are characteristic of tertiary syphilis. (Page 11)"
+  },
+  {
+    "q": "What is the most appropriate management for a sexual partner exposed to primary syphilis within the past 90 days?",
+    "options": ["No treatment needed", "Test and treat only if positive", "Presumptive treatment regardless of test results", "Vaccination"],
+    "answer": 2,
+    "explanation": "Sex partners exposed during the 90 days preceding diagnosis should be treated presumptively regardless of test results. (Page 24)"
+  },
+  {
+    "q": "Which of the following is NOT a recommended screening population for syphilis?",
+    "options": ["All pregnant women", "Sexually active MSM", "All hospitalized patients", "Persons with HIV"],
+    "answer": 2,
+    "explanation": "Routine screening of all hospitalized patients is not recommended. (Page 24)"
+  },
+  {
+    "q": "What is the typical serologic response after successful treatment of primary syphilis?",
+    "options": ["Fourfold decline in nontreponemal titer", "Negative treponemal test", "Both tests become negative", "No change in titers"],
+    "answer": 0,
+    "explanation": "Treatment success is generally defined as a fourfold decline in serologic nontreponemal titer. (Page 22)"
+  }
+];
+    let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById('quiz').innerHTML = '';
+      document.getElementById('score').innerText = '';
+      document.getElementById('progress').innerText = `Progress: 0 / ${questions.length}`;
+      document.querySelector('.retry-btn').style.display = 'none';
+
+      questions.forEach((q, i) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+        q.options.forEach((opt, j) => {
+          const optId = `q${i}a${j}`;
+          div.innerHTML += `
+            <div class="options">
+              <input type="radio" name="q${i}" id="${optId}" value="${j}" style="display:none;">
+              <label for="${optId}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+            </div>`;
+        });
+        div.innerHTML += `<div class="explanation" id="explain${i}"></div>`;
+        document.getElementById('quiz').appendChild(div);
+      });
+    }
+
+    function checkAnswer(qIndex, selectedIndex, correctIndex, clickedLabel) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name='q${qIndex}'] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove('correct', 'incorrect');
+        if (idx === correctIndex) label.classList.add('correct');
+        else if (idx === selectedIndex) label.classList.add('incorrect');
+      });
+
+      const explanation = document.getElementById(`explain${qIndex}`);
+      explanation.innerText = questions[qIndex].explanation;
+
+      if (selectedIndex === correctIndex) {
+        score++;
+        document.getElementById('correctSound').play();
+        clickedLabel.parentElement.parentElement.style.transform = 'scale(1.02)';
+      } else {
+        document.getElementById('wrongSound').play();
+        clickedLabel.parentElement.parentElement.style.transform = 'scale(1.02)';
+        setTimeout(() => {
+          clickedLabel.parentElement.parentElement.style.transform = 'scale(1)';
+        }, 150);
+      }
+
+      const answeredCount = answered.filter(Boolean).length;
+      document.getElementById('progress').innerText = `Progress: ${answeredCount} / ${questions.length}`;
+
+      if (answered.every(val => val)) {
+        document.getElementById('score').innerText = `You scored ${score} out of ${questions.length}`;
+        document.querySelector('.retry-btn').style.display = 'block';
+      }
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Genetic Blistering Diseases Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "What is the descriptive term used for inherited skin fragility disorders characterized by blistering following mild mechanical trauma?",
+options: ["Acantholysis", "Dermatitis herpetiformis", "Mechanobullous diseases", "Ichthyosis"],
+answer: 2,
+explanation: "EB comprises a group of genetically determined skin fragility disorders characterised by blistering of the skin and mucosae following mild mechanical trauma. The alternative term therefore is **mechanobullous diseases** [1]."
+},
+{
+q: "According to Pearson’s classification using transmission electron microscopy, which level of tissue cleavage is distinctive for EB Simplex?",
+options: ["Lamina lucida", "Sublamina densa", "Intraepidermal", "Dermal-epidermal junction"],
+answer: 2,
+explanation: "Pearson used transmission electron microscopy to show that the ultrastructural level of tissue cleavage (blister formation) in the skin is distinctive in the three major groups: EB simplex, junctional EB and dystrophic EB. In EB simplex the split is **intraepidermal** [1, 2]."
+},
+{
+q: "What is the level of cleavage (blister formation) seen in Dystrophic EB?",
+options: ["Intraepidermal", "Lamina lucida", "Sublamina densa", "Suprabasal"],
+answer: 2,
+explanation: "In dystrophic EB, the blistering occurs beneath the lamina densa (Dermal) [2-4]."
+},
+{
+q: "Autosomal dominant mutations in which two keratin genes underlie the most common EB subtype, localised EB simplex?",
+options: ["KRT1 and KRT10", "KRT6A and KRT16", "KRT5 and KRT14", "KRT2 and KRT9"],
+answer: 2,
+explanation: "Autosomal dominant mutations in **KRT5 or KRT14** result in disruption to keratin tonofilament assembly and function, and underlie the most common EB subtype, localised EB simplex [5, 6]."
+},
+{
+q: "Autosomal recessive mutations in PLEC (Plectin) can cause EB simplex associated with which extracutaneous feature?",
+options: ["Interstitial lung disease", "Muscular dystrophy", "Nephropathy", "Oesophageal cancer"],
+answer: 1,
+explanation: "Autosomal recessive mutations in **PLEC cause EB simplex associated with muscular dystrophy** [7]. PLEC mutations may also be associated with pyloric atresia [8, 9]."
+},
+{
+q: "Mutations in Kelch-like family member 24 (KLHL24) lead to a truncated protein that promotes excessive ubiquitination and degradation of which keratin?",
+options: ["Keratin 1", "Keratin 10", "Keratin 5", "Keratin 14"],
+answer: 3,
+explanation: "The truncated KLHL24 protein is more stable than wild-type protein and it promotes excessive ubiquitination and degradation of **keratin 14** [10]."
+},
+{
+q: "Severe Junctional EB (previously Herlitz) is the most devastating form of EB, often resulting in affected individuals not surviving beyond which period?",
+options: ["Adolescence", "Childhood", "Infancy", "Early adulthood"],
+answer: 2,
+explanation: "Severe disease (previously known as Herlitz junctional EB) is the most devastating form of EB, often resulting in widespread mucocutaneous fragility and a poor prognosis, with most affected individuals **not surviving beyond infancy** [11, 12]."
+},
+{
+q: "All forms of Dystrophic EB, regardless of autosomal dominant or recessive inheritance, result from mutations in which single gene?",
+options: ["LAMB3", "KRT14", "COL7A1", "PLEC"],
+answer: 2,
+explanation: "All cases of dystrophic EB, irrespective of the genotype, result from mutations in a single gene, **COL7A1**, which encodes type VII collagen [13, 14]."
+},
+{
+q: "Kindler EB results from loss-of-function mutations on both alleles of which gene/protein?",
+options: ["COL17A1 (Type XVII collagen)", "FERMT1 (Kindlin-1)", "DSG1 (Desmoglein-1)", "DST (Dystonin)"],
+answer: 1,
+explanation: "Kindler EB arises due to loss-of-function mutations on both alleles of the **KIND1 gene that encodes kindlin-1**, also known as **FERMT1** [15, 16]."
+},
+{
+q: "As individuals with Kindler EB increase in age, blistering often diminishes and which new feature develops prominently, especially in sun-exposed areas?",
+options: ["Mitten deformity", "Generalized severe mucositis", "Poikiloderma", "Follicular mucinosis"],
+answer: 2,
+explanation: "With increasing age, the blistering often diminishes and new features develop: photosensitivity and **poikiloderma** [17, 18]."
+},
+{
+q: "The most common type of EB, autosomal dominant localised EB simplex, mainly affects which areas?",
+options: ["Trunk and neck", "Scalp and face", "Soles and palms", "Groins and axillae"],
+answer: 2,
+explanation: "Autosomal dominant localised EB simplex is the most common type of EB. The **soles and palms** are mainly affected [19]."
+},
+{
+q: "What is the distinctive clinical feature of Severe EB simplex (Dowling–Meara variant)?",
+options: ["Excessive granulation tissue", "Spontaneous herpetiform or arcuate blistering", "Unilateral skin fragility", "Permanent generalized hypopigmentation"],
+answer: 1,
+explanation: "The distinctive feature of this condition is **spontaneous herpetiform, annular or arcuate blistering on the trunk, limbs and neck** [20]."
+},
+{
+q: "Individuals with autosomal dominant intermediate EB simplex caused by KLHL24 mutations are prone to develop which serious extracutaneous feature?",
+options: ["Chronic colitis", "Nephrotic syndrome", "Cardiac arrhythmias and cardiomyopathy", "Spinal muscular atrophy"],
+answer: 2,
+explanation: "A key clinical point is that individuals with KLHL24 mutations are prone to develop **cardiac arrythmias and cardiomyopathy** which may manifest in teenagers and adults [10, 21, 22]."
+},
+{
+q: "Junctional EB associated with pyloric atresia involves mutations in which two integrin subunit genes?",
+options: ["ITGA6 and ITGB4", "ITGA3 and ITGB1", "COL17A1 and LAMA3", "DSG1 and JUP"],
+answer: 0,
+explanation: "Mutations in **ITGA6 or ITGB4** (that encode the α6 and β4 integrin subunits, respectively) have been shown to result in autosomal recessive junctional EB associated with pyloric atresia [4, 23-25]."
+},
+{
+q: "Which complication, due to excessive granulation tissue, can occur in Laryngo-onycho-cutaneous syndrome (LOC)?",
+options: ["Pyloric atresia", "Laryngeal obstruction and blindness", "Early-onset lymphoma", "End-stage renal disease"],
+answer: 1,
+explanation: "In Laryngo-onycho-cutaneous syndrome, there is prominent skin and mucosal granulation tissue that can lead to delayed wound healing, **laryngeal obstruction and blindness** [26]."
+},
+{
+q: "What is a major complication of Severe Recessive Dystrophic EB (RDEB), typically resulting in death within 5 years of the first malignancy?",
+options: ["Melanoma", "Basal cell carcinoma", "Squamous cell carcinoma", "Liposarcoma"],
+answer: 2,
+explanation: "A more common and clinically very important complication of this form of EB is the development of **squamous cell carcinomas** (SCCs) [27-29]."
+},
+{
+q: "Repeated blistering and progressive scarring in severe RDEB during childhood leads to fusion of adjacent fingers and toes, forming what characteristic deformity?",
+options: ["Club foot", "Acquired ichthyosis", "Macular atrophy", "Mitten hand deformity (pseudosyndactyly)"],
+answer: 3,
+explanation: "During childhood, repeated blistering with progressive scarring leads to fusion (‘pseudosyndactyly’) of adjacent fingers and toes. Digits can undergo progressive contractures and gradually become encased in a cocoon-like covering of thin scar tissue, resembling a **mitten** [30]."
+},
+{
+q: "Acral peeling skin syndrome, often clinically resembling localized EB simplex, is caused by autosomal recessive mutations in which gene?",
+options: ["SPINK5", "TGM5 (Transglutaminase 5)", "CSTA (Cystatin A)", "CAST (Calpastatin)"],
+answer: 1,
+explanation: "Autosomal recessive mutations in **TGM5** have been shown to underlie **acral peeling skin syndrome** [31, 32]."
+},
+{
+q: "Biallelic loss-of-function mutations in DSG1 (Desmoglein-1) lead to severe dermatitis, multiple allergies, and metabolic wasting, an outcome linked to the loss of which function?",
+options: ["Hair growth", "Blood vessel integrity", "Cell adhesion within the epidermis", "Keratin filament assembly"],
+answer: 2,
+explanation: "Biallelic mutations in DSG1 have also been described in individuals with disruption of the skin barrier. Notably, **loss of cell adhesion within the epidermis** led to severe dermatitis, multiple allergies and metabolic wasting [33]."
+},
+{
+q: "Keratolytic winter erythema is caused by tandem duplications in a non-coding genomic region resulting in upregulation of which enzyme?",
+options: ["Cathepsin B", "Calpastatin", "Transglutaminase 5", "Type VII collagen"],
+answer: 0,
+explanation: "The molecular pathology for this peeling skin condition was finally established as tandem duplications in a non-coding genomic region containing an active enhancer element for CTSB, resulting in upregulation of **cathepsin B** in affected individuals [34]."
+},
+{
+q: "Netherton syndrome, a severe autosomal recessive ichthyosis with defective cornification and atopic manifestations, results from biallelic loss-of-function mutations in which gene?",
+options: ["FLG2", "SPINK5 (LEKTI inhibitor)", "DSG1", "KRT1"],
+answer: 1,
+explanation: "Biallelic loss-of-function mutations in **SPINK5** (encoding lympho-epithelial Kazal-type inhibitor, LEKTI) have been shown to result in Netherton syndrome [35]."
+},
+{
+q: "Autosomal recessive mutations in DSP (Desmoplakin) can result in devastating mucocutaneous skin fragility caused by which histological feature?",
+options: ["Granulomatous inflammation", "Elastolysis", "Pan-epidermal acantholysis", "Lamina lucida cleavage"],
+answer: 2,
+explanation: "Some recessive mutations in DSP can result in devastating mucocutaneous skin fragility, with **pan-epidermal acantholysis** [36]."
+},
+{
+q: "Pachyonychia congenita, caused by mutations in keratins 6A, 6B, 6C, 16, and 17, is characterized by which painful feature?",
+options: ["Periorificial erosions", "Focal plantar keratoderma with deep blisters", "Generalized erythroderma", "Chronic colitis"],
+answer: 1,
+explanation: "Affected individuals have a painful and debilitating plantar keratoderma... Painful keratoderma can occur due to **deep blisters forming under the callus** [37]."
+},
+{
+q: "Which gene mutation is proposed to result in a syndromic form of dystrophic EB due to its impact on type VII collagen post-translational modification?",
+options: ["ITGA3", "PLOD3", "DST", "KIND1"],
+answer: 1,
+explanation: "Recessive mutations in **PLOD3** compromise type VII collagen function and lead to skin blistering resembling a form of dystrophic EB, resulting in a **syndromic form of dystrophic EB** [38, 39]."
+},
+{
+q: "Dystrophic EB is clinically characterized by skin fragility, blistering, scarring, and what other feature?",
+options: ["Epidermolytic hyperkeratosis", "Mitten deformity", "Milia formation", "Ichthyosis"],
+answer: 2,
+explanation: "Clinically, dystrophic EB is characterised by skin fragility, blistering, scarring, **nail dystrophy and milia formation** [40]. Milia formation is a nearly constant feature of severe recessive dystrophic EB [41]."
+},
+{
+q: "In Antigen Mapping of a Dystrophic EB blister, where does the antitype IV collagen antibody stain (Type IV collagen marks the lamina densa)?",
+options: ["Blister base", "Blister roof", "Dermis only", "Epidermis only"],
+answer: 1,
+explanation: "If this antibody [anti-type IV collagen] labels the **roof of a blister** then the level of separation must be beneath the lamina densa. Diagnostically, this indicates dystrophic EB [42, 43]."
+},
+{
+q: "A skin biopsy taken for immunofluorescence microscopy (Antigen Mapping) should be immediately immersed in which medium/method?",
+options: ["10% formalin", "Michel’s transport medium or snap frozen", "Glutaraldehyde", "Normal saline"],
+answer: 1,
+explanation: "The samples should be immediately immersed in suitable fixative for electron microscopy or in **Michel’s transport medium for immunofluorescence** [44]. If facilities are available, the skin for immunofluorescence can be snap frozen [44]."
+},
+{
+q: "Although keratinopathic ichthyoses show microscopic evidence of epidermolysis, they are generally classified as forms of ichthyosis rather than primary blistering genodermatoses due to what major pathological consequence?",
+options: ["Follicular mucinosis", "Altered epidermal differentiation and proliferation leading to scaling", "Granulomatous inflammation", "Lack of nail involvement"],
+answer: 1,
+explanation: "The major pathological consequences [of KRT1, KRT10, KRT2 mutations] are **altered epidermal differentiation and proliferation leading to scaling (ichthyosis)** [45]."
+},
+{
+q: "Which specific intracellular finding on electron microscopy can indicate self-improving dystrophic EB (Bullous dermolysis of the newborn)?",
+options: ["Tonofilament clumping", "Reduced hemidesmosomes", "Stellate bodies (dilated perinuclear vacuoles)", "Pan-epidermal acantholysis"],
+answer: 2,
+explanation: "Intracellular stellate bodies can indicate self-improving dystrophic EB. These are described as dilated perinuclear vacuoles with a granular appearance [46, 47]."
+},
+{
+q: "Histological examination in EB simplex may sometimes show vacuolar changes, particularly if which type of section is viewed?",
+options: ["H&E stained sections", "Paraffin-embedded tissue", "Resin-embedded semi-thin sections", "Frozen sections"],
+answer: 2,
+explanation: "Vacuolar changes may sometimes be seen in EB simplex, particularly if **semi-thin resin-embedded sections (0.5 μm thick)** are viewed instead of conventional paraffin-embedded tissue [2, 48]."
+},
+{
+q: "In managing EB simplex, which topical treatment can be used for the hyperhidrosis that often exacerbates blistering?",
+options: ["Topical hydroquinone", "20% aluminium chloride hexahydrate", "Oral retinoids", "Systemic opiates"],
+answer: 1,
+explanation: "Use of **20% aluminium chloride hexahydrate** for the hyperhidrosis that can exacerbate blistering can be used for the treatment of localised EB simplex [49]."
+},
+{
+q: "What is the primary complication in severe RDEB that necessitates highly specialized surgical release, often requiring repeat procedures within a few years?",
+options: ["Oesophageal strictures", "Corneal erosions", "Finger and hand contractures (mitten deformity)", "Squamous cell carcinoma"],
+answer: 2,
+explanation: "The progress of **finger and hand contractures with eventual mitten-type deformity is virtually inevitable**. Surgical release of the contracted fingers is a highly specialised procedure [50]."
+},
+{
+q: "In severe recessive dystrophic EB, which intervention is well tolerated and allows for appropriate nutrition, especially in children?",
+options: ["Oral minocycline", "High-dose systemic glucocorticoids", "Gastrostomy feeding", "Oral tetracycline"],
+answer: 2,
+explanation: "**Feeding through a gastrostomy** allows appropriate nutrition in addition to the administration of supplements... Gastrostomy feeding can be delivered overnight in the home and is well tolerated [51]."
+},
+{
+q: "Which type of iron administration is preferred for treating anemia of chronic disease in RDEB patients, due to muscle wasting and pain from alternative methods?",
+options: ["Oral iron supplements", "Intramuscular iron", "Intravenous administration", "Topical iron application"],
+answer: 2,
+explanation: "Parenteral iron is painful if given intramuscularly, especially where the muscles are thin and wasted, and **intravenous administration is preferred** [52]."
+},
+{
+q: "What is the key advantage of using a skin biopsy with immunofluorescence microscopy compared to Next Generation Sequencing (NGS) in diagnosing severe EB in neonates?",
+options: ["Cheaper overall cost", "Ability to detect new mutations", "Ability to provide a rapid diagnosis (within 2–3 days)", "Higher accuracy rate"],
+answer: 2,
+explanation: "Currently, a skin biopsy can be used to make the diagnosis of most forms of EB **within 2–3 days**. By contrast, NGS may take several weeks or months to complete [53]."
+},
+{
+q: "Gentamicin is being tested as a small molecule therapy for dystrophic and junctional forms of EB involving nonsense mutations because it induces what mechanism?",
+options: ["Reduces inflammation (IL-1β inhibition)", "Inhibits metalloproteinase 7", "Promotes collagen cross-linking", "Readthrough of nonsense mutation-associated RNA decay"],
+answer: 3,
+explanation: "Small molecules... Of current interest is gentamicin (results in **readthrough of nonsense mutation-associated RNA decay**), which is being tested topically, intradermally and intravenously [54]."
+},
+{
+q: "The most dramatic example of successful gene therapy for EB reported in 2017 involved correcting the skin of a boy with intermediate junctional EB using which gene?",
+options: ["COL7A1", "KRT14", "LAMB3", "PLEC"],
+answer: 2,
+explanation: "Ex vivo keratinocyte gene therapy using a **LAMB3 transgene** was used to correct 80% of the skin of a boy with an intermediate form of junctional EB [55]."
+},
+{
+q: "The use of non-sterile cornflour (cornstarch) is sometimes preferred over dressings in EB simplex management for what purpose?",
+options: ["To reduce friction on the trunk", "To reduce itching and pain", "To reduce blisters and improve wound healing", "To provide sun protection"],
+answer: 2,
+explanation: "The use of non-sterile cornflour (cornstarch) can sometimes be preferable in **reducing blisters and improving wound healing** [49]."
+},
+{
+q: "Which acquired autoimmune blistering disease may clinically resemble Dystrophic EB in older children or adults?",
+options: ["Bullous pemphigoid", "Pemphigus vulgaris", "EB acquisita", "Linear IgA disease"],
+answer: 2,
+explanation: "**EB acquisita may resemble dystrophic EB** [56]."
+},
+{
+q: "Autosomal recessive mutations in JUP (Plakoglobin) have been reported in individuals with Naxos disease, a combination of woolly hair, palmo-plantar keratoderma, and what other feature?",
+options: ["Nephropathy", "Cardiomyopathy", "Spinal muscular atrophy", "Chronic colitis"],
+answer: 1,
+explanation: "Autosomal recessive mutations have been reported in individuals with Naxos disease – a combination of woolly hair, palmo-plantar keratoderma and **cardiomyopathy** [57]."
+},
+{
+q: "Which type of treatment has been shown to result in durable long-term complete correction in Junctional EB when targeting keratinocyte holoclone stem cells?",
+options: ["Recombinant protein therapy", "Small molecule therapy", "Ex vivo keratinocyte gene therapy", "Allogeneic mesenchymal stromal cells"],
+answer: 2,
+explanation: "**Ex vivo keratinocyte gene therapy** using a LAMB3 transgene was used to correct 80% of the skin of a boy with an intermediate form of junctional EB... physical functional correction of the skin has been maintained for >5 years [55]."
+},
+{
+q: "What is the major concern for KLHL24 gene pathology in addition to skin fragility?",
+options: ["Oesophageal stricture", "Laryngeal obstruction", "Cardiac arrythmias and cardiomyopathy", "Pyloric atresia"],
+answer: 2,
+explanation: "Individuals with KLHL24 mutations have an increased risk of developing **cardiomyopathy** [10]. The major concern for KLHL24 gene pathology is the associated risk of **cardiac arrythmias and cardiomyopathy** [22]."
+},
+{
+q: "Which protein, found in basal keratinocytes, plays a key role in linking the keratin filament network to hemidesmosomes at the plasma cell membrane?",
+options: ["Laminin-332", "Plectin", "Kindlin-1", "Type VII collagen"],
+answer: 1,
+explanation: "**Plectin**... in basal keratinocytes it plays a key role in linking the **keratin filament network to hemidesmosomes** at the plasma cell membrane [7]."
+},
+{
+q: "What specific dental finding is characteristic of Severe Junctional EB?",
+options: ["Normal enamel and normal dentine", "Hypertrophic gingivitis", "Abnormal enamel formation, but normal dentine", "Early onset severe caries"],
+answer: 2,
+explanation: "The teeth show **abnormal enamel formation, but normal dentine**, and as a result are malformed, pitted and lost prematurely [12]."
+},
+{
+q: "Which two proteins are the major keratins found in basal keratinocytes?",
+options: ["Keratin 1 and 10", "Keratin 5 and 14", "Keratin 6A and 17", "Keratin 2 and 9"],
+answer: 1,
+explanation: "**Keratin 5 and 14** representing the major keratins in basal keratinocytes [6]."
+},
+{
+q: "Patients with recessive dystrophic EB who survive into adulthood commonly experience obstruction resulting from scarring and fibrosis in which organ?",
+options: ["Small intestine", "Larynx", "Oesophagus", "Trachea"],
+answer: 2,
+explanation: "**Oesophageal involvement** is a serious and invariable complication... partial or complete obstruction may result from oesophageal stricture, caused by scarring and fibrosis, or from web formation [58]."
+},
+{
+q: "What is the purpose of using non-opiate-based topical pain management, such as diamorphine, in EB patients?",
+options: ["To reduce infection risk", "To decrease blistering threshold", "To avoid the systemic opiate side effect of exacerbating chronic constipation", "To promote epidermal differentiation"],
+answer: 2,
+explanation: "Systemic opiates are addictive and tend to **exacerbate chronic constipation**, making their long-term use highly undesirable. However, the use of **topical opiates, including diamorphine, may be effective** in the treatment of pain in EB patients, reducing the need for powerful systemic analgesia [59]."
+},
+{
+q: "What characteristic is often observed in the skin of patients with Intermediate Junctional EB (non-Herlitz) that represents a spontaneous correction of one mutant gene copy?",
+options: ["Ichthyosiform scaling", "Revertant mosaicism (natural gene therapy)", "Papillomatosis", "Bullous pemphigoid antigen targeting"],
+answer: 1,
+explanation: "In this type of junctional EB, it is common to observe small patches of skin that do no blister... This phenomenon is called **revertant mosaicism or natural gene therapy**; it represents a spontaneous correction of one copy of the mutant gene [60]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

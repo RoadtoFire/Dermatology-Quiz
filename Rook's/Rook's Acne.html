@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Acne Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{ q: "Acne vulgaris is defined as a chronic inflammatory disease of which specific anatomical unit?", options: ["Eccrine gland", "Apocrine gland", "Pilosebaceous unit", "Dermal sheath"], answer: 2, explanation: "Acne vulgaris is a chronic inflammatory disease of the pilose-baceous unit [1]." },
+{ q: "In a cross-sectional study in Brazil, what percentage range represented the highest reported prevalence of acne among young adults aged 12–25 years?", options: ["50–60%", "75–80%", "85–96%", "98–100%"], answer: 2, explanation: "The highest prevalence of acne occurs in adolescence, affecting approximately 85% of young adults aged 12–25 years, with a cross-sectional study in Brazil reporting prevalence as high as 96% [2]." },
+{ q: "Which are the primary clinical lesions characterizing non-inflammatory acne vulgaris?", options: ["Papules and Pustules", "Nodules and Cysts", "Closed and Open Comedones", "Inflammatory macules and Scarring"], answer: 2, explanation: "The clinical lesions are closed and open comedones and/or papules, pustules, nodules and cysts of varying degrees of inflammation and depth [1]." },
+{ q: "Which sex is generally reported to have a higher prevalence of postadolescent acne?", options: ["Males", "Females", "The prevalence is equal in postadolescence", "Prevalence data is insufficient"], answer: 1, explanation: "A number of studies have shown that adolescent acne is more common in males than females, but that conversely postadolescent acne is more common in females [3, 4]." },
+{ q: "Rising output of which adrenal androgen is cited as the trigger for sebum production by androgen-susceptible follicles in both girls and boys, leading to early acne onset?", options: ["Testosterone", "Estradiol", "Dehydroepiandrosterone (DHEAS)", "Androstenedione"], answer: 2, explanation: "Rising adrenal dehydroepiandrosterone (DHEAS) output is the trigger for sebum production by androgen-susceptible follicles in both girls and boys [5]." },
+{ q: "According to a systematic review utilizing the National Institutes for Health (NIH) definition, what was the pooled prevalence of acne found among women with Polycystic Ovary Syndrome (PCOS)?", options: ["19%", "36%", "50%", "76%"], answer: 3, explanation: "A systematic review of prevalence of acne among PCOS patients found pooled prevalence was 76% using the NIH definition [6]." },
+{ q: "How many of the three clinical features listed in the Rotterdam criteria must be present to diagnose Polycystic Ovary Syndrome (PCOS)?", options: ["One", "Two", "Three", "All features plus two exclusions"], answer: 1, explanation: "PCOS is diagnosed according to the Rotterdam criteria [7] in which two of the following must be present: Overt symptoms of androgen excess, Ovulatory dysfunction, Polycystic ovaries [8, 9]." },
+{ q: "Raised serum level of which hormone, basally or following an ACTH stimulation test, is a diagnostic marker for late-onset congenital adrenal hyperplasia (CAH)?", options: ["Prolactin", "Follicle-stimulating hormone (FSH)", "17α-hydroxyprogesterone (17-OHP)", "Cortisol"], answer: 2, explanation: "Raised serum 17-OHP, basally or following an adrenocorticotropic hormone (ACTH) stimulation test, is a diagnostic marker for late-onset congenital adrenal hyperplasia [10]." },
+{ q: "In the acronym SAPHO syndrome (Synovitis, Acne, Pustulosis, Hyperostosis, Osteitis), which component does the 'H' represent?", options: ["Hidradenitis suppurativa", "Hyperpigmentation", "Hypercortisolism", "Hyperostosis"], answer: 3, explanation: "The acronym SAPHO, first described in 1987, represents a syndrome of pustular dermatoses together with aseptic osteoarticular lesions including synovitis, acne, pustulosis, hyperostosis and osteitis [11]." },
+{ q: "PAPA syndrome (Pyogenic sterile arthritis, Pyoderma gangrenosum, and Acne) is a rare autosomal dominant disorder caused by mutations in the gene encoding which protein?", options: ["PSTPIP1", "TNF-$\alpha$", "IL-1$\beta$", "FGFR2"], answer: 0, explanation: "PAPA... is a rare autosomal dominant autoinflammatory disease caused by mutations in the gene for proline/serine/threonine phosphatase interacting protein 1 (PSTPIP1; also known as CD2BP1) [12]." },
+{ q: "What is a characteristic difference between true acne vulgaris and acneform reactions caused by drugs (drug-induced acne)?", options: ["Drug-induced acne lesions are typically deeper (nodules/cysts).", "True acne vulgaris typically presents acutely.", "Comedones are often absent in drug-induced acneform reactions.", "Drug-induced acne is localized only to the face."], answer: 2, explanation: "Drug-induced acne embraces monomorphic inflammatory lesions with an absence of comedones, often presenting acutely on sites not commonly affected by acne [13]." },
+{ q: "What distinguishes steroid-induced acne from true acne vulgaris, although both inflammatory and comedonal lesions may be present?", options: ["Steroid acne is usually monomorphic.", "Steroid acne only affects the back and chest.", "Steroid acne is non-inflammatory.", "Steroid acne typically features macrocomedones."], answer: 0, explanation: "Steroid acne is usually more monomorphic than true acne vulgaris [14]." },
+{ q: "To prevent an acute flare in patients with macrocomedones before starting oral isotretinoin, which physical procedure is recommended?", options: ["Dermal rolling", "Intralesional steroid injection", "Light cautery or hyfrecation", "CO2 laser resurfacing"], answer: 2, explanation: "If macrocomedones are present, light cautery or hyfrecation should be done prior to starting the isotretinoin [15]." },
+{ q: "Which immunosuppressive drug, commonly used in transplant patients, has been associated with the induction of comedonal lesions 2–3 months after treatment initiation?", options: ["Tacrolimus", "Sirolimus", "Ciclosporin", "Mycophenolate mofetil"], answer: 2, explanation: "Ciclosporin has been associated with induction of comedonal lesions 2–3 months after initiation of treatment and independent of dose [16]." },
+{ q: "Acne induced by which psychotropic drug frequently presents 2–3 months after starting therapy and may present in severe forms such as acne conglobata?", options: ["Sertraline", "Risperidone", "Pimozide", "Lithium"], answer: 3, explanation: "Lithium-induced acne frequently presents 2–3 months after starting therapy and severe forms such as acne conglobata have been described [17]." },
+{ q: "When epidermal growth factor receptor (EGFR) inhibitors cause a follicular acneform eruption, which type of lesion is characteristically absent?", options: ["Follicular papules", "Sterile pustules", "Comedones", "Inflammatory nodules"], answer: 2, explanation: "Comedones are not seen [in EGFR inhibitor-induced follicular acneform eruption] [18]." },
+{ q: "The ongoing debate in acne pathogenesis focuses on whether inflammation precedes which other classical factor?", options: ["Increased sebaceous gland activity", "Microbial hypercolonisation", "Hyperkeratinisation of the follicular duct", "Adaptive immune system activation"], answer: 2, explanation: "Recently, there has been a debate as to whether hyperkeratinisation of the follicular duct precedes the influx of inflammatory cells or vice versa [19, 20]." },
+{ q: "The Gram-positive anaerobic rod *Propionibacterium acnes* (P. acnes) was proposed to be reclassified in 2016 into which novel genus?", options: ["Staphylococcus", "Cutibacterium", "Malassezia", "Corynebacterium"], answer: 1, explanation: "In 2016, Scholz et al. [21] proposed a reclassification of the species within the genus Propionibacterium to the novel genus Cutibacterium [22]." },
+{ q: "Which P. acnes phylotype shows the highest pro-inflammatory potential by upregulating markers like TNF-$\alpha$ and matrix metalloproteinase 13?", options: ["Type I", "Type IA1", "Type II", "Type III"], answer: 3, explanation: "P. acnes type III shows the highest pro-inflammatory potential by upregulating the expression of protease-activated receptor 2, TNF-$\alpha$, matrix metalloproteinase 13 and tissue inhibitor of matrix metalloproteinases [23]." },
+{ q: "Keratinocytes and sebocytes can be activated by *C. acnes* via which specific receptors/molecules, acting as immune cells capable of pathogen recognition?", options: ["Androgen Receptors and Prolactin", "Toll-like receptors (TLRs) and CD14 and CD1 molecules", "FGFR2 and PSTPIP1", "IGF-1 and SHBG"], answer: 1, explanation: "Keratinocytes and sebocytes may act as immune cells capable of pathogen recognition... Both cell types can be activated by P. acnes via Toll-like receptors (TLRs) and CD14 and CD1 molecules [24]." },
+{ q: "Which neuropeptide, which can be elicited by stress, is suggested to promote proliferation and differentiation of sebaceous gland cells?", options: ["Corticotropin-releasing hormone (CRH)", "Vasoactive intestinal polypeptide", "Substance P", "$\beta$-endorphin"], answer: 2, explanation: "Substance P, which can be elicited by stress, may promote the development of cytoplasmic organelles in sebaceous cells, stimulate sebaceous germinative cells and induce significant increases in the area of sebaceous glands [25]." },
+{ q: "Large cohort studies suggest that the risk of acne in a first-degree relative is approximately how many times higher than in relatives of unaffected individuals?", options: ["Two times", "Four to five times", "Ten times", "No significant difference"], answer: 1, explanation: "Large cohort studies show that the risk of acne in a first-degree relative of someone who has had acne is approximately four to five times higher than in relatives of unaffected individuals [26]." },
+{ q: "The mechanism by which high Glycaemic Index (GI)/Glycaemic Load (GL) diet is thought to impact acne involves increasing the signal production of which complex?", options: ["NLRP3 inflammasome", "NF$\kappa$B", "mTORC1", "COX-2"], answer: 2, explanation: "High GI/GL diet is thought to increase mTORC1 signal production. In acne, mTORC1 mediates sebaceous gland hyperproliferation, lipid synthesis and hyperplasia of keratinocytes [27]." },
+{ q: "Acne scarring is more likely if treatment is delayed. What variable correlates directly with scar production due to its persistent nature?", options: ["The density of *C. acnes*", "Sebum excretion rate", "The duration of inflammation", "The patient's age"], answer: 2, explanation: "The duration of inflammation relates to scar production hence a delay in appropriate management is more likely to result in significant scarring [28]." },
+{ q: "Which clinical subtype of comedone is characterized by multiple, very small whiteheads, frequently distributed on the forehead, giving a roughened, gritty feel to the skin?", options: ["Open comedones", "Macrocomedones", "Sandpaper comedones", "Submarine comedones"], answer: 2, explanation: "‘Sandpaper’ comedones consist of multiple, very small whiteheads, frequently distributed on the forehead, which produce a roughened, gritty feel to the skin [29]." },
+{ q: "Acné excoriée (picker’s acne) is a self-inflicted condition seen predominantly in which demographic?", options: ["Prepubertal boys", "Adolescent girls", "Elderly males", "Middle-aged patients with rosacea"], answer: 1, explanation: "Acné excoriée is seen predominantly in adolescent girls although the incidence is increasing in mature females [30]." },
+{ q: "Acne mechanica is caused by trauma or friction. Which type of primary lesion formation results from the mechanical obstruction of the pilosebaceous outlet?", options: ["Papule formation", "Nodule formation", "Abscess formation", "Comedo formation"], answer: 3, explanation: "This term describes acne that occurs at the site of repeated mechanical trauma and/or frictional obstruction of the pilosebaceous outlet resulting in comedo formation [31]." },
+{ q: "Rosacea may be mistaken for inflammatory acne, but typically occurs in an older age group (30–50 years of age) and generally lacks which two key features?", options: ["Flushing and Papules", "Pustules and Erythema", "Comedones and Scarring", "Ocular involvement and Truncal lesions"], answer: 2, explanation: "Rosacea usually occurs in an older age group of patients (30–50 years of age), and lacks comedones or scarring and rarely affects the trunk [32]." },
+{ q: "The mechanism of action for topical retinoids in acne involves the reversal of hypercornification within the follicular canal, which inhibits the development of which precursor lesion?", options: ["Nodule", "Pustule", "Microcomedo", "Cyst"], answer: 2, explanation: "The reversal of hypercornification within the follicular canal as well as the induction of the follicular epithelium helps to ‘unplug’ the follicle. This also inhibits the development of the microcomedo [33]." },
+{ q: "Benzoyl peroxide (BPO) exerts its potent bactericidal and anti-inflammatory activity primarily by releasing which molecules upon decomposition in the sebaceous follicles?", options: ["Carbonic acid", "Free oxygen radicals", "Nitric oxide", "Hydrogen peroxide"], answer: 1, explanation: "Once applied to the skin it decomposes in the sebaceous follicles to release free oxygen radicals with potent bactericidal and anti-inflammatory activity [34]." },
+{ q: "Why are topical antibiotics given a negative recommendation for use as monotherapy in the management of acne according to European S3 guidelines?", options: ["Lack of anti-inflammatory properties", "Excessive cost", "Risk of emerging bacterial resistance", "Lack of comedolytic effect"], answer: 2, explanation: "Their use as monotherapy in acne is not advocated due to the risk of emerging bacterial resistance, so they have received a negative recommendation as monotherapy in the management of acne [35, 36]." },
+{ q: "According to the Global Alliance algorithm (Table 88.19a), what is the first-choice treatment for comedonal acne?", options: ["Topical retinoid", "Azelaic acid", "Oral antibiotic + BPO", "Oral isotretinoin"], answer: 0, explanation: "For Comedonal acne, the First choice treatment recommended is a Topical retinoid [37]." },
+{ q: "The development of drug hypersensitivity syndrome (DHS) occurring within 3 months of treatment initiation, characterized by fever, malaise, and a diffuse exanthematous skin eruption, is a rare but serious adverse effect associated with which antibiotic?", options: ["Erythromycin", "Doxycycline", "Minocycline", "Trimethoprim"], answer: 2, explanation: "Adverse effects with minocycline include drug hypersensitivity syndrome (DHS) occurring within 3 months of treatment initiation [38]." },
+{ q: "Which class of antibiotics must NOT be prescribed concurrently with oral isotretinoin due to the risk of benign intracranial hypertension?", options: ["Macrolides", "Tetracyclines", "Penicillins", "Sulfonamides"], answer: 1, explanation: "Tetracyclines, including doxycycline and minocycline, must not be prescribed with isotretinoin, as both drugs may produce benign intracranial hypertension [39]." },
+{ q: "Estrogens in combined oral contraceptives (COCs) improve acne primarily by influencing which protein in the blood?", options: ["Insulin-like growth factor 1 (IGF-1)", "Tumour necrosis factor $\alpha$ (TNF-$\alpha$)", "Sex hormone-binding globulin (SHBG)", "Progesterone receptor"], answer: 2, explanation: "Oestrogens increase the synthesis of sex hormone-binding globulin (SHBG) leading to increased binding of testosterone and reduced levels of free circulating testosterone [40]." },
+{ q: "To maximize absorption and bioavailability, oral isotretinoin capsules should be taken with:", options: ["Water on an empty stomach", "A meal containing fatty food", "Alcohol to dissolve the capsule", "A glass of milk"], answer: 1, explanation: "Absorption of isotretinoin is markedly affected by the presence of fat and pharmacokinetic studies show that absorption can be doubled by taking isotretinoin with or after a meal compared with the fasting state [41]." },
+{ q: "Which severe acne variant is distinguished by a sudden onset, ulcerative necrotic lesions, and systemic symptoms like fever and arthralgia?", options: ["Acne vulgaris (Grade IV)", "Acne conglobata", "Acne fulminans", "Occupational acne"], answer: 2, explanation: "Acne fulminans was later distinguished from acne conglobata by Plewig and Kligman in 1975; they emphasised the characteristic features of sudden onset and severity of systemic upset as distinct features [42]. Systemic signs and symptoms are present in the majority of patients [43]." },
+{ q: "What is the defining clinical feature of Acne conglobata that involves multiple nodules coalescing beneath the surface?", options: ["Hair tufting", "Linear excoriations", "Polyporous grouped comedones and draining sinus tracts", "Pinpoint hemorrhagic vesicles"], answer: 2, explanation: "Acne conglobata is characterized by multiple and extensive inflammatory papules, tender nodules and abscesses which commonly coalesce to form malodorous draining sinus tracts [44]. Multiple polyporous, grouped comedones are typical [44, 45]." },
+{ q: "In the differential diagnosis of chloracne versus acne vulgaris, which sign is listed as pathognomonic for chloracne?", options: ["Pustules on the back", "Straw-coloured cysts", "Inflammatory papules on the face", "Nodules on the chest"], answer: 1, explanation: "Straw-coloured cysts are pathognomonic for Chloracne [46]." },
+{ q: "Prepubertal acne, defined as commencing before the onset of puberty, may be linked to the reactivation of which adrenal process?", options: ["Adrenarche", "Gonadarche", "Menarche", "Telarche"], answer: 0, explanation: "Adrenarche occurs at the age of 6–7 years in females and 7–8 years in boys... During adrenarche, the secretion of androgens DHEA and DHEAS by the adrenal gland starts to increase, resulting in androgen-mediated sebum production [47, 48]." },
+{ q: "A mid-facial comedonal distribution in prepubertal children is associated with which prognosis?", options: ["Excellent prognosis, clearing rapidly", "Poor prognosis, predicting more severe disease later", "Requires immediate oral isotretinoin", "Unrelated to later severity"], answer: 1, explanation: "A mid-facial comedonal distribution is associated with poor prognosis [49]. The development of mid-facial comedonal acne is considered a predictor of acne severity [50]." },
+{ q: "The most serious dermatological side effects of ART in HIV patients used to be Stevens–Johnson syndrome/toxic epidermal necrolysis, caused primarily by which drug (Note: This is an extra fact not used in the 40 main questions but from the provided 'Acne' PDF context related to drugs)?", options: ["Zidovudine (AZT, ZDV)", "Nevirapine (NVP)", "Dolutegravir (DTG)", "Maraviroc (MVC)"], answer: 1, explanation: "The most serious dermatological side effects of ART used to be: (i) Stevens–Johnson syndrome/toxic epidermal necrolysis with nevirapine [13]." },
+{ q: "When managing papulopustular rashes induced by MEK inhibitors, what type of topical treatment should be avoided because it may worsen the clinical picture (Note: This is an extra fact not used in the 40 main questions but from the provided 'Acne' PDF context related to drugs)?", options: ["Topical corticosteroids", "Moisturizers", "Topical administration of acne treatment (i.e. benzoyl peroxide)", "Topical retinoids"], answer: 2, explanation: "The topical administration of acne treatment (i.e. benzoyl peroxide) may worsen the clinical picture and should not be prescribed [51]." },
+{ q: "What is the primary management strategy recommended for mild to moderate cutaneous side effects caused by immune-checkpoint inhibitors (Note: This is an extra fact not used in the 40 main questions but from the provided 'Acne' PDF context related to drugs)?", options: ["Immediate systemic corticosteroids", "Use of topical corticosteroids", "Treatment discontinuation", "Systemic retinoids"], answer: 1, explanation: "Management primarily involves the use of topical corticosteroids for mild to moderate cutaneous side effects [52]." },
+{ q: "Which antiandrogen, licensed for acne in most European countries but not in the USA, is available in a COC formulation to ameliorate acne?", options: ["Spironolactone", "Drosperinone", "Cyproterone acetate (CPA)", "Finasteride"], answer: 2, explanation: "The antiandrogen CPA is licensed for acne in most European countries, but not in the USA, and directly inhibits the androgen receptor. Co-cyprindiol (Dianette and Estelle-35) is an oral contraceptive that ameliorates acne [53]." }
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

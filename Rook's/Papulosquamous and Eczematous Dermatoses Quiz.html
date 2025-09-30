@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Papulosquamous and Eczematous Dermatoses Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = [
+  {
+    q: "What is the typical size of lesions in small plaque parapsoriasis?",
+    options: ["<5 cm diameter", "5-10 cm diameter", ">10 cm diameter", "Variable sizes"],
+    answer: 0,
+    explanation: "Small plaque parapsoriasis typically presents as round to oval patches <5 cm in diameter, except for digitate dermatosis lesions which may be larger."
+  },
+  {
+    q: "Which histological feature is characteristic of granular parakeratosis?",
+    options: ["Pautrier microabscesses", "Basophilic keratohyaline granules in parakeratotic stratum corneum", "Neutrophilic infiltrate", "Acantholysis"],
+    answer: 1,
+    explanation: "Granular parakeratosis shows retained basophilic keratohyalin granules within areas of parakeratosis in the stratum corneum."
+  },
+  {
+    q: "What is the most common initial treatment for pityriasis rosea?",
+    options: ["Systemic retinoids", "UVB phototherapy", "Patient reassurance and observation", "Topical antifungals"],
+    answer: 2,
+    explanation: "Since pityriasis rosea is self-limited and often asymptomatic, patient education and reassurance are primary management approaches."
+  },
+  {
+    q: "Which virus has been most associated with PLEVA development?",
+    options: ["Epstein-Barr virus", "Varicella-zoster virus", "HIV", "Parvovirus B19"],
+    answer: 1,
+    explanation: "Varicella-zoster virus has shown evidence of association with PLEVA development in retrospective analyses."
+  },
+  {
+    q: "What distinctive histologic pattern is seen in pityriasis rubra pilaris?",
+    options: ["Checkboard parakeratosis", "Lichenoid infiltrate", "Subcorneal pustules", "Granulomatous inflammation"],
+    answer: 0,
+    explanation: "PRP shows alternating vertical and horizontal ortho- and parakeratosis creating a 'checkerboard pattern'."
+  },
+  {
+    q: "Which condition is most strongly associated with CARD14 mutations?",
+    options: ["Type V pityriasis rubra pilaris", "Small plaque parapsoriasis", "Pityriasis rosea", "Granular parakeratosis"],
+    answer: 0,
+    explanation: "Type V (atypical juvenile) PRP is frequently due to gain-of-function mutations in CARD14."
+  },
+  {
+    q: "What is the mortality rate reported for febrile ulceronecrotic Mucha-Habermann disease?",
+    options: ["<1%", "Up to 15%", "25-30%", ">50%"],
+    answer: 1,
+    explanation: "FUMHD has a reported associated mortality rate of up to 15%."
+  },
+  {
+    q: "Which feature helps differentiate pityriasis rubra pilaris from psoriasis?",
+    options: ["Nail pitting", "Keratotic follicular papules", "Erythroderma", "Scalp scaling"],
+    answer: 1,
+    explanation: "Keratotic follicular papules with a 'nutmeg grater' appearance and islands of sparing are characteristic of PRP but not psoriasis."
+  },
+  {
+    q: "What demographic is most commonly affected by granular parakeratosis?",
+    options: ["Infants", "Adolescent males", "Middle-aged women", "Elderly men"],
+    answer: 2,
+    explanation: "Granular parakeratosis occurs most commonly in middle-aged women."
+  },
+  {
+    q: "Which therapeutic option has evidence-based support level (1) for pityriasis lichenoides?",
+    options: ["Oral antihistamines", "UVB phototherapy", "Topical calcineurin inhibitors", "Methotrexate"],
+    answer: 1,
+    explanation: "UVB phototherapy has level (1) evidence (prospective controlled trial) for pityriasis lichenoides treatment."
+  },
+  {
+    q: "What is the characteristic distribution pattern of lesions in pityriasis rosea?",
+    options: ["Dermatomal", "Blaschkoid", "Along Langer cleavage lines", "Acral"],
+    answer: 2,
+    explanation: "Pityriasis rosea lesions follow Langer cleavage lines, creating a 'fir tree' pattern on the back."
+  },
+  {
+    q: "Which condition may present with hypopigmented macules as the primary complaint?",
+    options: ["Pityriasis lichenoides chronica", "Small plaque parapsoriasis", "Pityriasis rubra pilaris", "Granular parakeratosis"],
+    answer: 0,
+    explanation: "PLC can present with hypopigmented macules, especially noticeable in darker skin phototypes."
+  },
+  {
+    q: "What is the male-to-female ratio in small plaque parapsoriasis?",
+    options: ["1:1", "1:2", "2:1", "3:1"],
+    answer: 3,
+    explanation: "There is a male predominance in small plaque parapsoriasis with a male:female ratio of ~3:1."
+  },
+  {
+    q: "Which histologic feature is characteristic of pityriasis lichenoides?",
+    options: ["Interface dermatitis", "Subepidermal blistering", "Eosinophilic infiltrate", "Tuberculoid granulomas"],
+    answer: 0,
+    explanation: "Pityriasis lichenoides exhibits a superficial perivascular interface dermatitis with necrotic keratinocytes."
+  },
+  {
+    q: "What is the first-line systemic treatment for pityriasis rubra pilaris?",
+    options: ["Methotrexate", "Systemic corticosteroids", "Retinoids", "Biologics"],
+    answer: 2,
+    explanation: "Systemic retinoids (isotretinoin or acitretin) represent first-line treatment for PRP with >40% response rate."
+  },
+  {
+    q: "Which condition is characterized by 'digitate dermatosis'?",
+    options: ["Pityriasis rosea", "Small plaque parapsoriasis", "Granular parakeratosis", "Pityriasis rubra pilaris"],
+    answer: 1,
+    explanation: "Digitate dermatosis describes elongated finger-like lesions in small plaque parapsoriasis."
+  },
+  {
+    q: "What percentage of PRP type I cases typically resolve within 3 years?",
+    options: ["20%", "40%", "60%", "80%"],
+    answer: 3,
+    explanation: "80% of patients with classic adult (type I) PRP experience clearance within 3 years."
+  },
+  {
+    q: "Which finding helps distinguish secondary syphilis from pityriasis rosea?",
+    options: ["Herald patch", "Collarette scale", "Plasma cells on histology", "Langer line distribution"],
+    answer: 2,
+    explanation: "Histologic presence of plasma cells favors secondary syphilis over pityriasis rosea."
+  },
+  {
+    q: "What is the proposed pathogenic mechanism in granular parakeratosis?",
+    options: ["Autoantibody production", "Defective filaggrin metabolism", "Vasculitis", "Fungal infection"],
+    answer: 1,
+    explanation: "Granular parakeratosis may involve defective processing of profilaggrin to filaggrin, leading to retained keratohyalin granules."
+  },
+  {
+    q: "Which condition shows an association with benzalkonium chloride exposure?",
+    options: ["Pityriasis rotunda", "Infantile granular parakeratosis", "Pityriasis lichenoides", "Small plaque parapsoriasis"],
+    answer: 1,
+    explanation: "Infantile granular parakeratosis has been linked to benzalkonium chloride in laundry rinse aids."
+  },
+  {
+    q: "What is the peak incidence age for pityriasis rosea?",
+    options: ["<2 years", "10-35 years", "40-50 years", ">60 years"],
+    answer: 1,
+    explanation: "Most pityriasis rosea cases occur between ages 10-35 years, with peak incidence during adolescence."
+  },
+  {
+    q: "Which finding suggests progression risk in large plaque parapsoriasis?",
+    options: ["CD4+ T-cell predominance", "Clinical features indistinguishable from early mycosis fungoides", "Presence of haloed lymphocytes", "Association with HLA-B27"],
+    answer: 1,
+    explanation: "Large plaque parapsoriasis is considered by many experts to be early-stage mycosis fungoides due to overlapping clinical/histologic features."
+  },
+  {
+    q: "What is the most common location for granular parakeratosis?",
+    options: ["Palms and soles", "Axillae", "Scalp", "Oral mucosa"],
+    answer: 1,
+    explanation: "The axilla is the most common site for granular parakeratosis, followed by other intertriginous areas."
+  },
+  {
+    q: "Which treatment has shown efficacy in pityriasis rosea pruritus according to Cochrane review?",
+    options: ["Oral acyclovir", "Oral erythromycin", "Topical steroids", "UVB phototherapy"],
+    answer: 1,
+    explanation: "A Cochrane review found oral erythromycin decreases pruritus in pityriasis rosea."
+  },
+  {
+    q: "What distinguishes pityriasis rotunda histologically?",
+    options: ["Features of ichthyosis vulgaris", "Granulomatous inflammation", "Lymphocytic vasculitis", "Pseudoepitheliomatous hyperplasia"],
+    answer: 0,
+    explanation: "Pityriasis rotunda shows absent/diminished granular layer and hyperkeratosis without parakeratosis, resembling ichthyosis vulgaris."
+  },
+  {
+    q: "Which cytokine inhibitors have been used for pityriasis lichenoides?",
+    options: ["IL-17 inhibitors", "TNF inhibitors", "IL-4 inhibitors", "JAK inhibitors"],
+    answer: 1,
+    explanation: "TNF inhibitors have been reported effective for pityriasis lichenoides in some cases."
+  },
+  {
+    q: "What percentage of small plaque parapsoriasis cases progress to mycosis fungoides?",
+    options: ["<1%", "5-10%", "20-30%", ">50%"],
+    answer: 0,
+    explanation: "Progression to MF is very rare in small plaque parapsoriasis, with <20 reported cases."
+  },
+  {
+    q: "Which clinical feature is characteristic of pityriasis rosea?",
+    options: ["Herald patch", "Palmar keratoderma", "Follicular plugs", "Mucosal ulcers"],
+    answer: 0,
+    explanation: "A herald patch precedes the generalized eruption in >50% of pityriasis rosea cases."
+  },
+  {
+    q: "What is the primary T-cell subset in small plaque parapsoriasis infiltrate?",
+    options: ["CD4+ T cells", "CD8+ T cells", "γδ T cells", "Regulatory T cells"],
+    answer: 0,
+    explanation: "Small plaque parapsoriasis features infiltrates composed primarily of CD4+ T cells."
+  },
+  {
+    q: "Which PRP type is associated with HIV infection?",
+    options: ["Type II", "Type IV", "Type V", "Type VI"],
+    answer: 3,
+    explanation: "Type VI PRP is the HIV-associated form that often responds poorly to conventional therapy."
+  },
+  {
+    q: "What seasonal variation is reported for pityriasis rosea?",
+    options: ["Winter peaks", "Spring/fall peaks", "Summer peaks", "No seasonal pattern"],
+    answer: 1,
+    explanation: "Pityriasis rosea shows modest seasonal variation with peaks in spring and fall in some regions."
+  },
+  {
+    q: "Which histologic feature helps distinguish PRP from psoriasis?",
+    options: ["Acantholysis", "Neutrophilic microabscesses", "Regular acanthosis", "Thinned granular layer"],
+    answer: 0,
+    explanation: "Acantholysis and focal acantholytic dyskeratosis may be seen in PRP but not in psoriasis."
+  },
+  {
+    q: "What is the typical treatment approach for small plaque parapsoriasis?",
+    options: ["Aggressive chemotherapy", "Topical corticosteroids and UVB", "Systemic immunosuppressants", "No treatment needed"],
+    answer: 1,
+    explanation: "Standard therapy includes topical corticosteroids and narrowband UVB phototherapy."
+  },
+  {
+    q: "Which condition may present with 'islands of sparing'?",
+    options: ["Pityriasis rubra pilaris", "Pityriasis rosea", "Granular parakeratosis", "Pityriasis lichenoides"],
+    answer: 0,
+    explanation: "PRP features distinctive islands of sparing within confluent orange-red plaques."
+  },
+  {
+    q: "What distinguishes FUMHD from typical PLEVA?",
+    options: ["Mucosal involvement", "Systemic symptoms", "Larger lesions", "All of the above"],
+    answer: 3,
+    explanation: "FUMHD involves large necrotic skin lesions with systemic symptoms and possible mucosal/visceral involvement."
+  },
+  {
+    q: "Which medication class is associated with pityriasis rosea-like eruptions?",
+    options: ["ACE inhibitors", "Retinoids", "Biologics", "All of the above"],
+    answer: 3,
+    explanation: "ACE inhibitors, retinoids, biologics and multiple other drugs can cause pityriasis rosea-like eruptions."
+  },
+  {
+    q: "What geographic population is most affected by pityriasis rotunda?",
+    options: ["Scandinavians", "Far East and Mediterranean", "Native Americans", "Pacific Islanders"],
+    answer: 1,
+    explanation: "Pityriasis rotunda is common in Far East (Japan/China) and Mediterranean populations."
+  },
+  {
+    q: "Which feature suggests mycosis fungoides in pityriasis lichenoides?",
+    options: ["Interface dermatitis", "CD30+ lymphocytes", "Aberrant T-cell phenotype", "Perivascular infiltrate"],
+    answer: 2,
+    explanation: "Patients with aberrant T-cell phenotype should be evaluated for possible mycosis fungoides."
+  },
+  {
+    q: "What is the most common clinical form of pityriasis rubra pilaris?",
+    options: ["Type I (classic adult)", "Type III (classic juvenile)", "Type IV (circumscribed)", "Type V (atypical juvenile)"],
+    answer: 0,
+    explanation: "Type I (classic adult) PRP accounts for 55% of cases and is the most common form."
+  },
+  {
+    q: "Which treatment is appropriate for granular parakeratosis?",
+    options: ["Oral antifungals", "Topical retinoids", "Systemic corticosteroids", "Intralesional steroids"],
+    answer: 1,
+    explanation: "Topical tretinoin cream may provide modest improvement for granular parakeratosis."
+  },
+  {
+    q: "What is the key diagnostic method for small plaque parapsoriasis?",
+    options: ["Serologic testing", "Clinicopathologic correlation", "Genetic testing", "Direct immunofluorescence"],
+    answer: 1,
+    explanation: "Diagnosis requires clinicopathologic correlation as other tests have minimal value."
+  },
+  {
+    q: "Which feature is characteristic of pityriasis rotunda lesions?",
+    options: ["Annular configuration", "Vesiculation", "Painful nodules", "Honey-colored crusts"],
+    answer: 0,
+    explanation: "Pityriasis rotunda presents with large circular/polycyclic lesions with fine scale."
+  },
+  {
+    q: "What is the proposed etiology of pityriasis rosea?",
+    options: ["Bacterial infection", "Viral reactivation", "Autoimmune disorder", "Unknown"],
+    answer: 3,
+    explanation: "The precise cause remains elusive, though viral etiology (HHV-6/7) has been proposed."
+  },
+  {
+    q: "Which nail change favors psoriasis over PRP?",
+    options: ["Yellow-brown discoloration", "Subungual debris", "Oil-drop changes", "Beau's lines"],
+    answer: 2,
+    explanation: "Oil-drop changes, small pits, and marginal onycholysis favor psoriasis over PRP."
+  },
+  {
+    q: "What is the primary management for large plaque parapsoriasis?",
+    options: ["Same as early mycosis fungoides", "No treatment needed", "Systemic antibiotics", "Surgical excision"],
+    answer: 0,
+    explanation: "Treatment options are the same as for early mycosis fungoides due to disease overlap."
+  },
+  {
+    q: "Which condition may show follicular hyperkeratosis on histology?",
+    options: ["Pityriasis rubra pilaris", "Pityriasis rosea", "Granular parakeratosis", "Small plaque parapsoriasis"],
+    answer: 0,
+    explanation: "PRP histology shows dilated follicles filled with keratin plugs and parakeratosis at follicular shoulders."
+  },
+  {
+    q: "What is the risk associated with pityriasis rosea during pregnancy?",
+    options: ["Fetal malformations", "Preterm delivery", "Spontaneous abortion", "Gestational diabetes"],
+    answer: 2,
+    explanation: "Active HHV-6 infection in pityriasis rosea during early pregnancy may be associated with spontaneous abortion."
+  },
+  {
+    q: "Which therapy is listed for both parapsoriasis forms in Table 9.2?",
+    options: ["Topical bexarotene", "PUVA phototherapy", "Topical nitrogen mustard", "Oral chemotherapy"],
+    answer: 1,
+    explanation: "PUVA phototherapy is indicated for both small and large plaque parapsoriasis/early MF."
+  },
+  {
+    q: "What percentage of PRP cases show response to systemic retinoids?",
+    options: [">40%", "<10%", "25-30%", "75-80%"],
+    answer: 0,
+    explanation: "Systemic retinoids show an excellent response in >40% of PRP patients."
+  },
+  {
+    q: "Which condition may present with geometric plaques in infants?",
+    options: ["Pityriasis lichenoides", "Granular parakeratosis", "Pityriasis rosea", "Small plaque parapsoriasis"],
+    answer: 1,
+    explanation: "Infantile granular parakeratosis may present with erythematous geometric plaques under diaper pressure points."
+  }
+];
+
+
+    let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>

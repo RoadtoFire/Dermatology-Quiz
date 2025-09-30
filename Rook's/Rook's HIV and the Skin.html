@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's HIV and the Skin Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{ q: "Human immunodeficiency virus (HIV) infection is acquired through which primary route(s)?", options: ["Sexual contact and from blood or blood products", "Vertically from an infected mother during pregnancy, birth or breastfeeding", "Through casual contact, such as sharing utensils or touching contaminated surfaces", "Both A and B"], answer: 3, explanation: "Human immunodeficiency virus (HIV) infection is acquired sexually, from blood or blood products, or vertically from an infected mother during pregnancy, birth or breastfeeding." [1] },
+{ q: "Which immunocompetent cells are primarily infected by the Human immunodeficiency virus (HIV)?", options: ["B cells and plasma cells", "CD8+ T cells and Neutrophils", "CD4+ T cells and macrophages", "Natural Killer cells and Mast cells"], answer: 2, explanation: "The virus infects immunocompetent cells including CD4+ T cells and macrophages." [1] },
+{ q: "HIV is structurally classified as a:", options: ["Double-stranded DNA virus", "Single-stranded RNA virus", "Retrovirus with a DNA genome integrated into the cytoplasm", "Double-stranded RNA virus"], answer: 1, explanation: "HIV is a single-stranded RNA virus." [2] },
+{ q: "The incidence and severity of several common cutaneous diseases in HIV patients (such as mollusca, herpes simplex, and seborrhoeic dermatitis) correlates with the absolute numbers of which cell type?", options: ["CD8+ T cells", "CD4+ T cells", "Langerhans cells", "Plasma cells"], answer: 1, explanation: "The incidence and severity of several common cutaneous diseases (such as mollusca, herpes simplex and seborrhoeic dermatitis) are increased in patients with HIV and this correlates in many instances with the absolute numbers of CD4+ T cells." [3] },
+{ q: "Approximately what percentage of patients develop a non-specific, symptomatic illness 1–6 weeks after exposure during acute primary HIV infection?", options: ["Less than 10%", "25–40%", "50–65%", "Up to 90%"], answer: 3, explanation: "Acute primary HIV infection may be clinically silent but up to 90% of patients develop a non-specific, symptomatic illness 1–6 weeks after exposure that lasts a few days to several months but usually less than a fortnight." [4] },
+{ q: "What percentage of people with symptomatic HIV seroconversion develop a rash?", options: ["Less than 10%", "Around 25%", "Up to 75%", "Nearly 100%"], answer: 2, explanation: "A rash is found in up to 75% of people with symptomatic seroconversion." [5] },
+{ q: "A symmetrical, maculopapular, red exanthem is a principal dermatological manifestation of HIV seroconversion, notably occurring on which areas?", options: ["Face, chest, and back", "Palms, soles, and face", "Genitals and perianal region", "Scalp and neck"], answer: 1, explanation: "A symmetrical, maculopapular, red exanthem, notably of the face, palms and soles, occurs." [5] },
+{ q: "Candidosis of which of the following organs is explicitly listed as an indicator condition in the case definition of AIDS in adults?", options: ["Stomach", "Oesophagus", "Small intestine", "Colon"], answer: 1, explanation: "Candidosis of the oesophagus, trachea, bronchi or lungs is an indicator condition in the case definition of AIDS in adults." [6] },
+{ q: "Kaposi sarcoma (KS) is listed as an indicator condition in the case definition of AIDS for patients younger than:", options: ["40 years", "50 years", "60 years", "70 years"], answer: 2, explanation: "Kaposi sarcoma in patients younger than 60 years (or older than 60 years) is an indicator condition in the case definition of AIDS in adults." [7] },
+{ q: "Which laboratory measurement is cited as a powerful predictor of the subsequent risk of progression to AIDS and death when measured early in infection, particularly when combined with CD4 T-cell count?", options: ["Quantitative viral load (Plasma HIV RNA)", "Complete Blood Count (CBC)", "IgE levels", "Cytomegalovirus (CMV) titre"], answer: 0, explanation: "A single measurement of plasma RNA viral load early in infection is a powerful predictor of the subsequent risk of progression to AIDS and death. The combined measurement of CD4 T-cell count and viral load is an extremely accurate method for assessing the prognosis of infected patients." [8] },
+{ q: "A CD4 T-cell count below which level is diagnostic of AIDS?", options: ["<50 × 10⁶/L", "<100 × 10⁶/L", "<200 × 10⁶/L", "<350 × 10⁶/L"], answer: 2, explanation: "A CD4 T-cell count of <200 × 10⁶/L is diagnostic of AIDS." [9] },
+{ q: "The prevalence of pruritic conditions (xerosis, ichthyosis, prurigo) in people living with HIV (PLWH) may be as high as:", options: ["10%", "20%", "40%", "60%"], answer: 2, explanation: "The prevalence of pruritic conditions (xerosis, ichthyosis, prurigo) in PLWH may be as high as 40% and more common in African Americans than white populations." [10] },
+{ q: "Which common dermatosis is found in 20–85% of patients with HIV, compared with only 1–3% of the general population?", options: ["Atopic eczema", "Psoriasis", "Seborrhoeic dermatitis", "Granuloma annulare"], answer: 2, explanation: "Only 1–3% of the general population has seborrhoeic dermatitis compared with 20–85% of patients with HIV." [11] },
+{ q: "What paradoxical observation exists regarding Psoriasis in HIV infection?", options: ["It responds poorly to topical steroids but excels under phototherapy", "It typically affects only flexural surfaces, unlike classic psoriasis", "It involves a Th1 cytokine profile but is associated with a systemic disease (HIV) that manifests a Th2 profile and T-cell depletion", "It is caused by a fungal infection that thrives in immunosuppression"], answer: 2, explanation: "The apparent paradox is that a skin disease that involves activated T cells with a Th1 cytokine profile and responds to treatments that decrease T-cell counts should be associated with a systemic disease that manifests a Th2 cytokine profile and progressive T-cell depletion." [12] },
+{ q: "Which synthetic retinoid, along with its predecessor etretinate, has been cited as one of the most useful therapies for severe reactive arthritis and psoriasis in HIV infection?", options: ["Isotretinoin", "Acitretin", "Tazarotene", "Bexarotene"], answer: 1, explanation: "The synthetic retinoid etretinate and its successor acitretin have been the most useful therapies for severe reactive arthritis and psoriasis in HIV infection, often alongside phototherapy." [13] },
+{ q: "Eosinophilic folliculitis typically occurs at which CD4 T-cell count range, identifying patients at immediate risk of developing opportunistic infections?", options: ["<50 × 10⁶/L", "100–150 × 10⁶/L", "250–300 × 10⁶/L", "500–750 × 10⁶/L"], answer: 2, explanation: "It occurs at CD4 T-cell counts of 250–300 × 10⁶/L, identifying patients at immediate risk of developing opportunistic infections." [14] },
+{ q: "Pruritic Papular Eruption (PPE) is globally very common in HIV, particularly prevalent in which geographic regions?", options: ["Western Europe and North America", "South America and Australia", "Africa, India and South-East Asia", "Russia and Eastern Europe"], answer: 2, explanation: "Pruritic papular eruption is globally a very common (if not the most common) cutaneous manifestation of HIV... It is most prevalent in Africa, India and South-East Asia." [15] },
+{ q: "What is the likely pathomechanism underlying Pruritic Papular Eruption (PPE) in HIV?", options: ["Allergic reaction to antiretroviral drugs", "Insect bite hypersensitivity", "Autoimmune vasculitis", "Direct HIV infection of the papules"], answer: 1, explanation: "Insect bite hypersensitivity, as in papular urticaria, is the likely pathomechanism [4, 7–9]. The majority (e.g. 84% of Ugandan patients) have histology characteristic of arthropod bites and patients blame mosquitoes." [15] },
+{ q: "Hyperpigmentation of the skin, nails, and mucosae in HIV-positive patients is commonly explained by the use of which drug?", options: ["Nevirapine (NVP)", "Zidovudine (AZT, ZDV)", "Dolutegravir (DTG)", "Enfuvirtide (ENF)"], answer: 1, explanation: "Explanations include the use of drugs such as zidovudine (AZT, ZDV), hydroxyurea and indinavir." [16] },
+{ q: "The most serious dermatological side effects of ART used to be Stevens–Johnson syndrome/toxic epidermal necrolysis caused primarily by which drug?", options: ["Zidovudine (AZT, ZDV)", "Nevirapine (NVP)", "Dolutegravir (DTG)", "Maraviroc (MVC)"], answer: 1, explanation: "The most serious dermatological side effects of ART used to be: (i) Stevens–Johnson syndrome/toxic epidermal necrolysis with nevirapine (less commonly, efavirenz)..." [17] },
+{ q: "Screening for which specific genetic marker has considerably reduced the incidence of abacavir hypersensitivity syndrome?", options: ["HLA-A*0201", "HLA-B*5701", "HLA-DRB1*0401", "HLA-Cw0602"], answer: 1, explanation: "HLA-B*5701 testing has considerably reduced the abacavir hypersensitivity syndrome (previous incidence about 8%)." [17] },
+{ q: "Lipodystrophy caused by ART typically involves which two opposing phenomena?", options: ["Hyperpigmentation and xerosis", "Lichenoid eruption and vasculitis", "Fat loss (lipoatrophy) and fat accumulation (lipohypertrophy)", "Pyogenic granuloma and paronychia"], answer: 2, explanation: "Fat loss (lipoatrophy) from the naso-labial folds, cheeks and extremities occurs, with fat accumulation (lipohypertrophy) in the abdominal and dorsocervical (buffalo hump) and mammary regions." [18] },
+{ q: "Which organism is listed as the commonest isolate in skin and soft tissue infections in HIV patients, followed by Pseudomonas species and Escherichia coli?", options: ["Streptococcus pyogenes", "Staphylococcus aureus", "Mycobacterium avium-intracellulare", "Bartonella henselae"], answer: 1, explanation: "Staphylococcus aureus (including meticillin-resistant S. aureus (MRSA)), Pseudomonas species, Escherichia coli and Streptococcus pyogenes are the commonest isolates in that order." [19] },
+{ q: "Bacillary angiomatosis, which presents with purple vascular lesions resembling Kaposi sarcoma, is caused by which Gram-negative organism?", options: ["Mycobacterium tuberculosis", "Pseudomonas aeruginosa", "Bartonella henselae", "Talaromyces marneffei"], answer: 2, explanation: "Bacillary angiomatosis... is caused by the Gram-negative cat-scratch disease organism Bartonella (previously Rochalimaea) henselae affecting the skin." [20] },
+{ q: "Which two classic dermatological manifestations of syphilis may present atypically in HIV infection, confounding recognition?", options: ["Gumma and tertiary nodular syphilis", "Primary chancre and papulosquamous eruption of secondary syphilis", "Alopecia areata and psoriasiform plaques", "Lues maligna and keratoderma"], answer: 1, explanation: "Syphilis... may present atypically in HIV infection, confounding clinical recognition of the classic dermatological manifestations of primary chancre, papulosquamous eruption of secondary syphilis and gumma." [21] },
+{ q: "Due to the association between VZV reactivation and HIV infection, it has been recommended that anyone under what age presenting with VZV should be tested for HIV?", options: ["30", "40", "50", "60"], answer: 2, explanation: "One recommendation is that anyone under 50 presenting with VZV be tested for HIV." [22] },
+{ q: "When Cytomegalovirus (CMV) affects the skin in HIV patients (CD4 count typically below 50 × 10⁶/L), the mortality can be about what percentage in 6 months?", options: ["20%", "50%", "85%", "100%"], answer: 2, explanation: "When CMV affects the skin, the mortality can be about 85% in 6 months." [23] },
+{ q: "Which Human Papillomavirus (HPV) types are most frequently identified in ano-genital warts (condylomata acuminata) in HIV patients?", options: ["HPV-16 and HPV-18", "HPV-6 and HPV-11", "HPV-5 and HPV-8", "HPV-2 and HPV-4"], answer: 1, explanation: "Human papillomavirus 6 (HPV-6) and HPV-11 (not associated with malignant potential) have been identified as the types most frequently found." [24] },
+{ q: "Which molluscipoxvirus subtype causes 60% of infections in HIV patients, in contrast to virtually all pediatric infections caused by MCV-1?", options: ["MCV-1", "MCV-2", "MCV-3", "MCV-4"], answer: 1, explanation: "Virtually all paediatric infections are caused by MCV-1, yet in HIV patients MCV-2 causes 60% of the infections." [25] },
+{ q: "Oral candidosis predicts AIDS in a median of how many years, making it an indication for prophylaxis and ART initiation?", options: ["6 months", "1 year", "2 years", "5 years"], answer: 2, explanation: "Oral candidosis predicts AIDS in a median of 2 years and so is an indication for the institution of prophylaxis for Pneumocystis jiroveci and ART." [26] },
+{ q: "Onychomycosis occurs approximately how many times more often in HIV-infected patients compared to the general population?", options: ["Two times", "Four times", "Ten times", "No significant difference"], answer: 1, explanation: "Onychomycosis in HIV-infected patients can occur in 15–40%, that is four times more often than in the general population." [27] },
+{ q: "In endemic areas like Latin America, skin involvement occurs in what range of disseminated histoplasmosis cases?", options: ["<10%", "15–30%", "38–85%", "90–100%"], answer: 2, explanation: "Disseminated histoplasmosis may produce skin involvement in up to 10% of patients in the USA but in between 38% and 85% of Latin American cases." [28] },
+{ q: "Cryptococcal skin involvement should be suspected when papulonodular necrotising skin lesions present with central umbilication, mimicking which viral infection?", options: ["Kaposi sarcoma", "Herpes simplex", "Molluscum contagiosum", "Actinic keratosis"], answer: 2, explanation: "In HIV/AIDS, cryptococcal skin involvement should be suspected when papulonodular necrotising skin lesions with central umbilication, like molluscum contagiosum, are encountered in the context of neurological or pulmonary disease." [29] },
+{ q: "Flesh-colored follicular papules seen in Talaromyces marneffei infection (penicilliosis) evoke a differential diagnosis that includes which benign skin tumors?", options: ["Melanoma and SCC", "Pyogenic granuloma and acroangiodermatitis", "Syringoma, steatocystoma multiplex and trichoepithelioma", "Basal cell carcinoma and neurofibromatosis"], answer: 2, explanation: "Skin lesions range from flesh-coloured follicular papules with or without central umbilication, nodules and acne-like lesions evoking a differential diagnosis of syringoma, steatocystoma multiplex and trichoepithelioma." [30] },
+{ q: "In HIV-infected patients with scabies, which body area is often involved, which is highly unusual in non-HIV-infected adults?", options: ["The skin of the head and neck", "The back of the trunk", "The groin and abdomen", "Elbows and knees"], answer: 0, explanation: "Scabies... may have unusual clinical features... for example the skin of the head and neck is often involved, which is highly unusual in non-HIV-infected adults." [31] },
+{ q: "Kaposi sarcoma (KS) is caused by infection with which oncovirus?", options: ["Human Papillomavirus (HPV)", "Human T-lymphotropic virus type 1 (HTLV-1)", "Kaposi sarcoma herpesvirus (KSHV, HHV-8)", "Cytomegalovirus (CMV, HHV-6)"], answer: 2, explanation: "KS is caused by infection with the oncovirus HHV-8 (KS herpesvirus (KSHV))." [32] },
+{ q: "HIV/AIDS patients have an increased risk (2–5-fold) of developing which category of cancer, considered a Non-AIDS-Defining Cancer (NADC)?", options: ["Kaposi sarcoma", "Non-melanoma skin cancer (NMSC)", "Primary effusion lymphoma", "Invasive cervical cancer"], answer: 1, explanation: "HIV/AIDS patients have a 2–5-fold risk of developing a non-melanoma skin cancer (NMSC)." [33] },
+{ q: "Compared to renal transplant patients, the ratio of Squamous Cell Carcinoma (SCC) to Basal Cell Carcinoma (BCC) in HIV-infected individuals is approximately:", options: ["1 : 1", "1 : 7", "3 : 1", "5 : 1"], answer: 1, explanation: "The ratio of SCC to basal cell carcinoma (BCC) in HIV-infected individuals is 1 : 7, compared with 1.8 : 1 in renal transplant patients." [33] },
+{ q: "If untreated, what percentage of patients presenting with hairy leukoplakia developed AIDS within 2–3 years, highlighting its prognostic significance?", options: ["10%", "25%", "50%", "75%"], answer: 3, explanation: "Hairy leukoplakia... is particularly important because it is an early specific sign of HIV infection, with the sinister implication that if untreated 75% of patients developed AIDS within 2–3 years." [34] },
+{ q: "Which oral side effect is thought to be a common consequence of protease inhibitors, such as indinavir, ritonavir, and saquinavir?", options: ["Oral thrush", "Cheilitis", "Angular stomatitis", "Hairy leukoplakia"], answer: 1, explanation: "Cheilitis... is thought to be a common consequence of protease inhibitors but is mainly associated with indinavir (IDV, IND), ritonavir (RTV, RIT, /r) and saquinavir (SQV, SAQ)." [35] },
+{ q: "Acquired trichomegaly of the eyelashes may be a marker of advanced infection in which disease?", options: ["Syphilis", "Varicella-zoster virus infection", "HIV infection", "Psoriasis"], answer: 2, explanation: "Acquired trichomegaly of the eyelashes may be a marker of advanced HIV infection." [36] },
+{ q: "Approximately what proportion of all Immune Reconstitution Inflammatory Syndrome/Associated Disease (IRIS/IRAD) events are dermatological?", options: ["10%", "25%", "Half", "Three-quarters"], answer: 2, explanation: "Approximately half of all IRIS/IRD/IRAD events are dermatological." [37, 38] },
+{ q: "Which of the following is NOT one of the classes of antiretroviral drugs listed in the source material?", options: ["Fusion inhibitors", "Non-NRTIs (Non-nucleoside reverse transcriptase inhibitors)", "Integrase inhibitors", "DNA Polymerase Modulators"], answer: 3, explanation: "Antiretroviral drugs are listed by class in Table 31.5, including NRTIs, Non-NRTIs, Protease inhibitors, Fusion inhibitors, Entry inhibitors, Integrase inhibitors, and Pharmacokinetic enhancers. DNA Polymerase Modulators is not listed as a class." [39] },
+{ q: "What is the typical ratio of CD4/CD8 T-cells observed in the peripheral blood during acute primary HIV infection?", options: ["Elevated CD4/CD8 ratio", "Normal CD4/CD8 ratio", "Inverted CD4/CD8 ratio", "Highly variable, non-specific ratio"], answer: 2, explanation: "There may be lymphopenia (usually a modest fall in CD4 count, a mild rise in CD8 count and an inverted CD4/CD8 ratio) and thrombocytopenia and a biochemical hepatitis or cholestatic biochemical profile." [40] },
+{ q: "Which condition is characterized by an itchy, generalised eruption of patches, plaques or erythroderma, clinically suggestive of mycosis fungoides, but usually responds to ART and shows a polyclonal CD8+ T-cell infiltrate on biopsy?", options: ["Psoriasis", "Atypical cutaneous lymphoproliferative disorder (ACLD)", "Eosinophilic folliculitis", "Reactive arthritis"], answer: 1, explanation: "The rare HIV-associated atypical cutaneous lymphoproliferative disorder (ACLD) is an itchy, generalised eruption of patches, plaques or erythroderma, and is clinically suggestive of mycosis fungoides or Sézary syndrome. A polyclonal CD8+ T-cell infiltrate on biopsy is seen: the condition usually responds to ART." [41] },
+{ q: "Which chemotherapy agent, used in Kaposi sarcoma, may be associated with pustular psoriasiform reactions?", options: ["Vinca alkaloids", "Bleomycin", "Pegylated doxorubicin", "Interferon-alpha"], answer: 2, explanation: "Pustular psoriasiform reactions to pegylated doxorubicin (used for KS) have been seen." [42] },
+{ q: "Oral and anal hyperpigmentation are signs of low CD4 counts, specifically below which threshold?", options: ["<50 × 10⁶/L", "<100 × 10⁶/L", "<200 × 10⁶/L", "<350 × 10⁶/L"], answer: 2, explanation: "Oral and anal hyperpigmentation are signs of low CD4 counts (<200 × 10⁶/L) and have been proposed as indicators for the initiation of ART in resource-poor settings." [16] },
+{ q: "Which drug is known to cause clinically relevant ultraviolet A (UVA) dependent phototoxicity?", options: ["Zidovudine (AZT, ZDV)", "Vemurafenib (Note: Not an ARV)", "Indinavir (IDV, IND)", "Saquinavir (SQV, SAQ)"], answer: 3, explanation: "Saquinavir (SQV, SAQ) [and efavirenz] is listed as a cause of photosensitivity and photoallergic dermatitis." [43] },
+{ q: "During the HIV life cycle, which viral component is responsible for converting viral RNA into a DNA copy?", options: ["Protease", "Integrase", "Reverse transcriptase", "Envelope protein gp41"], answer: 2, explanation: "The virus encodes for a unique enzyme, reverse transcriptase, that is responsible for converting viral RNA into a DNA copy, which is then incorporated in the host genome." [44] },
+{ q: "Stopping anti-HIV treatment is complicated by the fact that the virus is incorporated into which type of cell, making eradication difficult?", options: ["Short-lived, rapidly dividing cells", "Long-lived cells that generally divide very occasionally", "Endothelial cells", "Keratinocytes"], answer: 1, explanation: "This hypothesis has turned out to be unrealistic, perhaps most importantly because HIV is also incorporated into long-lived cells that generally divide very occasionally." [45] }
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

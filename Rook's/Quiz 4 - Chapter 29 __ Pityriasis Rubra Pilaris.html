@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz 4 - Chapter 29 :: Pityriasis Rubra Pilaris</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f8fbff, #e8f0f8);
+      color: #333;
+      max-width: 850px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #004085;
+      font-size: 2.2em;
+      margin-bottom: 10px;
+    }
+    .progress {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: bold;
+      color: #333;
+    }
+    .question {
+      margin-bottom: 25px;
+      border-left: 6px solid #007bff;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease-in-out;
+    }
+    .question p {
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+    .options {
+      margin-top: 10px;
+    }
+    .option-label {
+      display: block;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      background: #f5f8fb;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .option-label:hover {
+      background: #e6f0fc;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .explanation {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 0.95em;
+      color: #333;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+    }
+    .score {
+      font-weight: bold;
+      font-size: 1.4em;
+      text-align: center;
+      margin-top: 40px;
+      color: #004085;
+    }
+    .retry-btn {
+      display: block;
+      margin: 25px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Quiz 4 - Chapter 29 :: Pityriasis Rubra Pilaris</h1>
+  <div class="progress" id="progress">Progress: 0 / 0</div>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none">Retry Quiz</button>
+
+  <audio id="correctSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_d9bfa56c0e.mp3"></audio>
+  <audio id="wrongSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_ad7bf1217d.mp3"></audio>
+
+  <script>
+    const questions = [
+    
+  {
+    "q": "Which subtype of pityriasis rubra pilaris (PRP) is the most common?",
+    "options": ["Type I", "Type II", "Type III", "Type IV"],
+    "answer": 0,
+    "explanation": "Type I (classic adult) is the most common subtype, occurring in more than 50% of all cases. (Page 1)"
+  },
+  {
+    "q": "What is a diagnostic hallmark of PRP?",
+    "options": ["Munro microabscesses", "Islands of unaffected skin ('nappes claires')", "Pustules on palms and soles", "Silvery-white scales"],
+    "answer": 1,
+    "explanation": "A diagnostic hallmark of PRP is the presence of sharply demarcated islands of unaffected skin ('nappes claires'). (Page 1)"
+  },
+  {
+    "q": "Which genetic mutation is associated with familial PRP?",
+    "options": ["CARD14 gain-of-function", "FLG null mutation", "IL36RN mutation", "STAT3 gain-of-function"],
+    "answer": 0,
+    "explanation": "The hereditary form of PRP is linked to CARD14 gain-of-function mutations. (Page 1)"
+  },
+  {
+    "q": "What is the typical duration of classic adult type I PRP?",
+    "options": ["1-2 months", "3 years", "10 years", "Lifelong"],
+    "answer": 1,
+    "explanation": "Classic adult type I PRP frequently resolves within 3 years. (Page 6)"
+  },
+  {
+    "q": "Which PRP subtype is characterized by scleroderma-like features?",
+    "options": ["Type II", "Type III", "Type IV", "Type V"],
+    "answer": 3,
+    "explanation": "Type V (atypical juvenile) may present with scleroderma-like features affecting hands and feet. (Page 1)"
+  },
+  {
+    "q": "What is the first-line systemic treatment for PRP?",
+    "options": ["Methotrexate", "Oral retinoids", "TNF-α inhibitors", "Phototherapy"],
+    "answer": 1,
+    "explanation": "Oral retinoids generally serve as the first-line therapy in patients with PRP. (Page 6)"
+  },
+  {
+    "q": "Which cytokine pathway is prominently involved in PRP pathogenesis?",
+    "options": ["IL-4/IL-13", "IL-12/IL-23", "IL-5", "IL-10"],
+    "answer": 1,
+    "explanation": "PRP shows upregulation of IL-12/IL-23 pathway and TH17 cytokines. (Page 5)"
+  },
+  {
+    "q": "What nail changes are commonly seen in PRP?",
+    "options": ["Pitting", "Onycholysis", "Nail plate thickening", "Beau's lines"],
+    "answer": 2,
+    "explanation": "Nail changes include nail plate thickening, splinter hemorrhages, and subungual hyperkeratosis. (Page 1)"
+  },
+  {
+    "q": "Which PRP subtype is most likely to resemble localized psoriasis?",
+    "options": ["Type I", "Type III", "Type IV", "Type VI"],
+    "answer": 2,
+    "explanation": "Type IV (circumscribed juvenile) presents with well-demarcated plaques on elbows and knees resembling psoriasis. (Page 1)"
+  },
+  {
+    "q": "What histologic feature helps differentiate PRP from psoriasis?",
+    "options": ["Munro microabscesses", "Alternating parakeratosis and orthokeratosis", "Thinned granular layer", "Spongiform pustules"],
+    "answer": 1,
+    "explanation": "PRP shows alternating horizontal and vertical parakeratosis and orthokeratosis (checkerboard pattern). (Page 5)"
+  },
+  {
+    "q": "Which PRP subtype shows the best response to antiretroviral therapy?",
+    "options": ["Type I", "Type III", "Type V", "Type VI"],
+    "answer": 3,
+    "explanation": "Type VI (HIV-associated) may improve with HIV viral load suppression. (Page 4)"
+  },
+  {
+    "q": "What is the male-to-female ratio in PRP?",
+    "options": ["1:2", "1:1", "2:1", "3:1"],
+    "answer": 1,
+    "explanation": "The disease occurs with an equal male-to-female ratio. (Page 1)"
+  },
+  {
+    "q": "Which of the following is NOT a typical feature of PRP?",
+    "options": ["Follicular hyperkeratosis", "Waxy palmoplantar keratoderma", "Salmon-colored plaques", "Pustules"],
+    "answer": 3,
+    "explanation": "Pustules are not characteristic of PRP but may be seen in psoriasis. (Page 5)"
+  },
+  {
+    "q": "What percentage of PRP cases are familial?",
+    "options": ["1%", "6.5%", "25%", "50%"],
+    "answer": 1,
+    "explanation": "Approximately 6.5% of PRP cases are familial. (Page 1)"
+  },
+  {
+    "q": "Which biologic targets IL-12/IL-23p40 and has shown efficacy in PRP?",
+    "options": ["Adalimumab", "Ustekinumab", "Secukinumab", "Dupilumab"],
+    "answer": 1,
+    "explanation": "Ustekinumab (anti-IL-12/IL-23p40) has been effective in several PRP cases. (Page 6)"
+  },
+  {
+    "q": "What is a characteristic facial complication of PRP?",
+    "options": ["Ectropion", "Ptosis", "Lagophthalmos", "Blepharitis"],
+    "answer": 0,
+    "explanation": "Ectropion frequently develops in patients with uniform facial involvement. (Page 1)"
+  },
+  {
+    "q": "Which PRP subtype has the longest duration (>20 years)?",
+    "options": ["Type I", "Type II", "Type IV", "Type V"],
+    "answer": 1,
+    "explanation": "Type II (atypical adult) has a long duration of more than 20 years. (Page 1)"
+  },
+  {
+    "q": "What is the remission rate for type IV PRP at 3 years?",
+    "options": ["10%", "32%", "50%", "75%"],
+    "answer": 1,
+    "explanation": "The 3-year remission rate for type IV PRP is 32%. (Page 1)"
+  },
+  {
+    "q": "Which of the following is a first-line topical treatment for PRP?",
+    "options": ["High-potency steroids", "Vitamin D3 analogs", "Tacrolimus", "Coal tar"],
+    "answer": 1,
+    "explanation": "Vitamin D3 analogs are successfully used for PRP treatment. (Page 6)"
+  },
+  {
+    "q": "What is the main concern when using oral retinoids in pediatric PRP?",
+    "options": ["Hepatotoxicity", "Premature epiphyseal closure", "Renal impairment", "Neurotoxicity"],
+    "answer": 1,
+    "explanation": "Oral retinoids can induce premature closure of epiphyses in children. (Page 6)"
+  },
+  {
+    "q": "Which PRP type typically manifests in prepubertal children?",
+    "options": ["Type I", "Type III", "Type IV", "Type VI"],
+    "answer": 2,
+    "explanation": "Type IV (circumscribed juvenile) usually manifests in prepubertal children. (Page 1)"
+  },
+  {
+    "q": "What is the characteristic color of PRP plaques?",
+    "options": ["Violaceous", "Salmon-orange", "Hyperpigmented", "Hypopigmented"],
+    "answer": 1,
+    "explanation": "PRP presents with yellow-orange to salmon-colored scaling dermatitis. (Page 1)"
+  },
+  {
+    "q": "Which treatment combination is referred to as RE-PUVA?",
+    "options": ["Retinoids + PUVA", "Methotrexate + PUVA", "Retinoids + UVB", "Methotrexate + UVB"],
+    "answer": 0,
+    "explanation": "RE-PUVA refers to retinoids combined with PUVA therapy. (Page 6)"
+  },
+  {
+    "q": "What percentage of sporadic PRP cases showed CARD14 mutations in one study?",
+    "options": ["5%", "12.5%", "25%", "50%"],
+    "answer": 1,
+    "explanation": "A study identified 12.5% of sporadic PRP patients as having CARD14 mutations. (Page 5)"
+  },
+  {
+    "q": "Which of the following is NOT a recommended second-line systemic treatment for PRP?",
+    "options": ["TNF-α antagonists", "Apremilast", "Cyclosporine", "Oral antibiotics"],
+    "answer": 3,
+    "explanation": "Oral antibiotics are not listed as a treatment option for PRP. (Page 6)"
+  },
+  {
+    "q": "What is the typical age of onset for classic juvenile type III PRP?",
+    "options": ["Birth to 1 year", "5-10 years", "10-15 years", "15-20 years"],
+    "answer": 1,
+    "explanation": "Type III PRP usually appears between ages 5-10 years. (Page 1)"
+  },
+  {
+    "q": "Which of the following is associated with HIV-associated PRP?",
+    "options": ["Acne conglobata", "Vitiligo", "Alopecia areata", "Pemphigus"],
+    "answer": 0,
+    "explanation": "HIV-associated PRP may present with acne conglobata, hidradenitis suppurativa, and lichen spinulosus. (Page 1)"
+  },
+  {
+    "q": "What signaling pathway is activated by CARD14 mutations?",
+    "options": ["JAK-STAT", "NF-κB", "Wnt/β-catenin", "MAPK"],
+    "answer": 1,
+    "explanation": "CARD14 activates nuclear factor-κB signaling. (Page 5)"
+  },
+  {
+    "q": "Which of the following may aggravate PRP?",
+    "options": ["UV light", "Cold temperatures", "High humidity", "Water exposure"],
+    "answer": 0,
+    "explanation": "PRP can be aggravated by UV light, requiring phototesting before UV treatment. (Page 6)"
+  },
+  {
+    "q": "What is the approximate prevalence of PRP among new dermatology patients in Great Britain?",
+    "options": ["1 in 500", "1 in 5000", "1 in 50,000", "1 in 500,000"],
+    "answer": 1,
+    "explanation": "PRP accounts for approximately 1 in 5000 new dermatology patients in Great Britain. (Page 1)"
+  },
+  {
+    "q": "Which cytokine is NOT typically elevated in PRP lesions?",
+    "options": ["IL-17A", "IL-22", "IL-12", "IL-4"],
+    "answer": 3,
+    "explanation": "TH2 cytokine IL-4 is not prominently mentioned in PRP pathogenesis. (Page 5)"
+  },
+  {
+    "q": "What is the characteristic palmoplantar finding in PRP?",
+    "options": ["Pustules", "Waxy keratoderma", "Painful fissures", "Vesicles"],
+    "answer": 1,
+    "explanation": "Patients often develop a waxy, diffuse, yellowish keratoderma of palms and soles. (Page 1)"
+  },
+  {
+    "q": "Which PRP type is most likely to show improvement with retinoids but relapse when stopped?",
+    "options": ["Type I", "Type III", "Type V", "Type VI"],
+    "answer": 2,
+    "explanation": "Type V (atypical juvenile) improves with retinoids but tends to relapse when stopped. (Page 1)"
+  },
+  {
+    "q": "What is the most important differential diagnosis for PRP?",
+    "options": ["Atopic dermatitis", "Psoriasis", "Lichen planus", "Tinea corporis"],
+    "answer": 1,
+    "explanation": "Psoriasis poses a major diagnostic challenge in differentiating from PRP. (Page 1)"
+  },
+  {
+    "q": "Which of the following is a characteristic histologic feature of PRP?",
+    "options": ["Spongiosis", "Follicular plugging", "Neutrophilic infiltrate", "Basal cell vacuolization"],
+    "answer": 1,
+    "explanation": "PRP shows follicular hyperkeratosis and plugging histologically. (Page 5)"
+  },
+  {
+    "q": "What is the typical cephalocaudal progression seen in which PRP type?",
+    "options": ["Type I", "Type II", "Type IV", "Type VI"],
+    "answer": 0,
+    "explanation": "Type I PRP shows cephalocaudal progression from head/neck downward. (Page 1)"
+  },
+  {
+    "q": "Which treatment option has low evidence for use in PRP?",
+    "options": ["Systemic retinoids", "Methotrexate", "Cyclosporine", "Phototherapy"],
+    "answer": 2,
+    "explanation": "Evidence for cyclosporine use in PRP is low. (Page 6)"
+  },
+  {
+    "q": "What percentage of PRP cases are type II (atypical adult)?",
+    "options": ["5%", "10%", "25%", "50%"],
+    "answer": 0,
+    "explanation": "Type II affects about 5% of PRP patients. (Page 1)"
+  },
+  {
+    "q": "Which of the following is NOT associated with PRP?",
+    "options": ["Follicular hyperkeratosis", "Erythroderma", "Palmoplantar keratoderma", "Mucosal involvement"],
+    "answer": 3,
+    "explanation": "Mucosal involvement is not a typical feature of PRP. (Page 1)"
+  },
+  {
+    "q": "What is the proposed mechanism of fumaric acid esters in PRP treatment?",
+    "options": ["Antibiotic effect", "Immunomodulation", "Vasoconstriction", "Keratin dissolution"],
+    "answer": 1,
+    "explanation": "Fumaric acid esters have immunomodulatory effects, though their exact mechanism in PRP is unclear. (Page 6)"
+  },
+  {
+    "q": "Which PRP type is most likely to clear within 1-2 years?",
+    "options": ["Type I", "Type III", "Type V", "Type VI"],
+    "answer": 1,
+    "explanation": "Classic juvenile type III commonly resolves within 1-2 years. (Page 6)"
+  }
+    ];
+    let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById('quiz').innerHTML = '';
+      document.getElementById('score').innerText = '';
+      document.getElementById('progress').innerText = `Progress: 0 / ${questions.length}`;
+      document.querySelector('.retry-btn').style.display = 'none';
+
+      questions.forEach((q, i) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+        q.options.forEach((opt, j) => {
+          const optId = `q${i}a${j}`;
+          div.innerHTML += `
+            <div class="options">
+              <input type="radio" name="q${i}" id="${optId}" value="${j}" style="display:none;">
+              <label for="${optId}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+            </div>`;
+        });
+        div.innerHTML += `<div class="explanation" id="explain${i}"></div>`;
+        document.getElementById('quiz').appendChild(div);
+      });
+    }
+
+    function checkAnswer(qIndex, selectedIndex, correctIndex, clickedLabel) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name='q${qIndex}'] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove('correct', 'incorrect');
+        if (idx === correctIndex) label.classList.add('correct');
+        else if (idx === selectedIndex) label.classList.add('incorrect');
+      });
+
+      const explanation = document.getElementById(`explain${qIndex}`);
+      explanation.innerText = questions[qIndex].explanation;
+
+      if (selectedIndex === correctIndex) {
+        score++;
+        document.getElementById('correctSound').play();
+        clickedLabel.parentElement.parentElement.style.transform = 'scale(1.02)';
+      } else {
+        document.getElementById('wrongSound').play();
+        clickedLabel.parentElement.parentElement.style.transform = 'scale(1.02)';
+        setTimeout(() => {
+          clickedLabel.parentElement.parentElement.style.transform = 'scale(1)';
+        }, 150);
+      }
+
+      const answeredCount = answered.filter(Boolean).length;
+      document.getElementById('progress').innerText = `Progress: ${answeredCount} / ${questions.length}`;
+
+      if (answered.every(val => val)) {
+        document.getElementById('score').innerText = `You scored ${score} out of ${questions.length}`;
+        document.querySelector('.retry-btn').style.display = 'block';
+      }
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
+

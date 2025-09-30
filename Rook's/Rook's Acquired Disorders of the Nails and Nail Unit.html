@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Acquired Disorders of the Nails and Nail Unit Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+        { q: "What is the primary function of the cuticle in the nail unit anatomy?", options: ["To supply blood to the matrix", "To produce the dorsal lamina of the nail plate", "To serve as a seal protecting the germinal matrix from environmental insults", "To anchor the nail plate to the distal phalanx periosteum"], answer: 2, explanation: "The cuticle, composed of modified stratum corneum, serves as a seal to protect the structures at the base of the nail, particularly the germinal matrix, from environmental insults such as irritants, allergens and bacterial and fungal pathogens." }, { q: "Which gene mutation is associated with inherited forms of anonychia due to its role in the Wnt signalling pathway?", options: ["BRAF", "MC1R", "R-spondin 4", "LMX1B"], answer: 2, explanation: "An isolated congenital form of anonychia is caused by a mutation in the R-spondin4, Frizzled6 or Wnt10a genes, which play a part in Wnt signalling within the cell." }, { q: "What is the accepted average linear growth rate for fingernails per month?", options: ["1 mm", "3 mm", "5 mm", "7 mm"], answer: 1, explanation: "Fingernails grow approximately 3mm per month or 0.1 mm per day." }, { q: "What is the clinical term for the loss of the nail plate due to a severe insult producing complete arrest of nail matrix activity?", options: ["Onychoschizia", "Onycholysis", "Anonychia", "Onychomadesis"], answer: 3, explanation: "Nails can be lost through detachment of the nail plate from the proximal nail fold with the formation of a transverse whole thickness sulcus, known as onychomadesis, which is due to a severe insult producing complete arrest of nail matrix activity and is considered a progression of a profound Beau line." }, { q: "What is the characteristic feature of the nail plate in koilonychia?", options: ["Increased longitudinal curvature (clubbing)", "Reverse curvature in transverse and longitudinal axes (spoon nails)", "Transverse overcurvature that pinches the soft tissues (pincer nail)", "Abnormal vertical orientation (onychogryphosis)"], answer: 1, explanation: "In koilonychia (Greek: koilos, hollow; onyx, nail), there is reverse curvature in the transverse and longitudinal axes giving a concave dorsal aspect to the nail." }, { q: "Which specific melanocytic cell structure, if retained in onychocytes, is referred to as pertinax bodies?", options: ["Intracytoplasmic melanin pigment", "Cell nucleus", "Melanosomes", "Epithelioid cells"], answer: 1, explanation: "During the process of nail formation, cells become larger and paler and eventually the nucleus disintegrates. Occasionally, they may retain their nuclei until more distal in the nail plate. These retained nuclei are called pertinax bodies." }, { q: "What percentage of the nail plate mass is composed of keratins?", options: ["Approximately 50%", "Approximately 80%", "Less than 20%", "Less than 5%"], answer: 1, explanation: "Keratins belong to the family of intermediate filament proteins and represent 80% of nail mass." }, { q: "In chronic paronychia, what physical barrier is lost, allowing access of irritants and pathogens to the underlying structures?", options: ["The lateral nail folds", "The nail plate", "The cuticle", "The lunula"], answer: 2, explanation: "Chronic paronychia is an inflammatory dermatosis of the nail folds which causes retraction of the periungual tissues and loss of cuticle." }, { q: "What is the name for the yellowish, cup-shaped crusts classically associated with Tinea capitis caused by T. schoenleinii (a dermatophyte species mentioned in the previous quiz, not this source)?", options: ["Kamino bodies", "Scutula", "Muriform bodies", "Asteroid bodies"], answer: 1, explanation: "The classic picture of tinea capitis caused by this organism is characterised by the presence of yellowish, cup-shaped crusts known as scutula (This information is sourced from the conversation history, not the current PDF, but is included here following the pattern of the provided quiz history.)" }, { q: "Which phenomenon is responsible for the blue color of dermal melanocytic lesions like a glomus tumour, where dermal pigment absorbs longer wavelengths of light and scatters blue light?", options: ["Doppler effect", "Tyndall effect", "Refractive interference", "Capillary stasis"], answer: 1, explanation: "The blue colour [of glomus tumours] is caused by the ‘Tyndall effect’: dermal pigment absorbs the longer wavelengths of light and scatters blue light (Note: This fact explains the blue colour of blue naevi but is also directly supported by the source concerning glomus tumors, though the specific Tyndall terminology is used in the context of the blue hue of glomus tumors in the source, despite the primary context of the previous query focusing on melanocytic lesions)." }, { q: "Dorsal pterygium is most typically developed secondary to which two conditions?", options: ["Beau lines and Onychoschizia", "Trauma and Lichen planus", "Psoriasis and Onychomycosis", "Yellow nail syndrome and Clubbing"], answer: 1, explanation: "It most typically develops in trauma or lichen planus and its variants." }, { q: "In which anatomical area of the nail unit is the majority of the normal nail plate synthesized?", options: ["The hyponychium", "The lateral nail folds", "The germinal nail matrix", "The nail bed (sterile matrix)"], answer: 2, explanation: "It is assumed that the nail is synthesised completely in the germinal nail matrix, which is situated under the proximal nail fold and its distal extension is visible as the lunula." }, { q: "What clinical sign of onycholysis is typically visible due to colonization with Pseudomonas aeruginosa?", options: ["Red discoloration", "Blue-black hyperpigmentation", "Green discoloration", "Silvery white scales"], answer: 2, explanation: "Green discoloration indicates the presence of Pseudomonas." }, { q: "Which specific technique is typically used to manage acute subungual haematomas to relieve pain?", options: ["Surgical excision of the nail unit", "Trephination (puncturing the nail)", "Topical application of high-potency steroids", "Administration of macrofilaricides"], answer: 1, explanation: "The only treatment that can be offered is to relieve the pressure and if dealt with soon after the injury this can be done by puncturing the nail, for instance with a hot pointed implement, cautery, small drill or punch biopsy." }, { q: "Yellow nail syndrome is often accompanied by which two systemic findings?", options: ["Tuberculosis and Hemiplegia", "Lymphoedema and respiratory or nasal sinus disease", "Cyanotic heart disease and Inflammatory bowel disease", "Connective tissue disease and Hyperparathyroidism"], answer: 1, explanation: "The nail changes are often accompanied by lymphoedema at one or more sites and by respiratory or nasal sinus disease." }, { q: "Which benign tumour of the nail unit is known to cause severe pain, often triggered by cold, and may present as a reddish or bluish spot under the nail plate?", options: ["Glomus tumour", "Lobular capillary haemangioma", "Subungual keratoacanthoma", "Subungual exostosis"], answer: 0, explanation: "Glomus tumour... is a common cause of severe pain under the nail. Variations in temperature, especially cold, may trigger pain. It may present as a small reddish or bluish spot (<1 cm) seen through the nail plate." }, { q: "In clubbing, Lovibond’s angle at the junction between the nail plate and the proximal nail fold is altered to what degree?", options: ["Less than 160°", "Exactly 180°", "Over 180°", "Diminished to less than 160°"], answer: 2, explanation: "Lovibond’s angle... is normally less than 160∘. This is altered to over 180∘ in clubbing." }, { q: "Which condition is characterized by a rough, sandpapered and opaque nail plate surface affecting up to 20 nails?", options: ["Onychoschizia", "Onychogryphosis", "Trachyonychia", "Paronychia"], answer: 2, explanation: "Trachyonychia presents as a rough surface affecting all of the nail plate and up to 20 nails... The original French term was ‘sand-blasted nails’, which evokes the main clinical feature of a grey, roughened surface." }, { q: "What is the single most common malignant tumour of the nail apparatus?", options: ["Basal cell carcinoma", "Melanoma", "Squamous cell carcinoma", "Glomus tumour"], answer: 2, explanation: "Squamous cell carcinoma is the most frequent malignant tumour of the nail apparatus." }, { q: "What is the term for the forward extension of the nail bed epithelium on the distal undersurface of the nail, obscuring the distal groove?", options: ["Dorsal pterygium", "Ventral pterygium (pterygium inversum unguis)", "Anonychia", "Onychomadesis"], answer: 1, explanation: "Ventral pterygium or pterygium inversum unguis occurs on the distal undersurface of the nail, with forward extension of the nail bed epithelium dislocating the hyponychium and obscuring the distal groove." }, { q: "Which type of nail invasion is seen in tinea capitis caused by T. tonsurans, where hyphae fragment into arthroconidia entirely within the hair shaft, causing the hair to break off at the skin surface (Information sourced from the previous quiz)?", options: ["Ectothrix", "Endothrix", "Favic type", "Subungual"], answer: 1, explanation: "T. tonsurans and T. violaceum, among others, produce an endothrix type of hair invasion, with the hyphae inside the hair fragmenting completely into a mass of relatively large arthroconidia, which are retained entirely within the hair shaft (Information sourced from the previous quiz)." }, { q: "The dermis of the nail bed is closely apposed to the periosteum of the distal phalanx and is characterized by collagenous adherence orientated in which direction?", options: ["Horizontally", "Obliquely along rete ridges", "Mainly vertically", "In a cross-hatched pattern"], answer: 2, explanation: "The collagenous adherence of the nail bed is firm and mainly orientated vertically, being directly attached to the phalangeal periosteum and the epidermal basal lamina." }, { q: "What is the key clinical sign associated with Chronic Paronychia?", options: ["Acute pain and abscess formation", "Loss of the cuticle and irregular transverse ridges", "Central pitting without inflammation", "Sudden detachment of the nail plate (onychomadesis)"], answer: 1, explanation: "The condition begins as a slight erythematous swelling of the paronychial tissues... The cuticle is lost. Inflammation adjacent to the nail matrix disturbs nail growth, resulting in irregular transverse ridges and other surface irregularities (Beau lines)." }, { q: "Which inherited disease is pathognomonic for multiple red and white bands ('candy-canes') in the nail plate?", options: ["Lichen planus", "Psoriasis", "Darier disease", "Schöpf–Schulz–Passarge syndrome"], answer: 2, explanation: "Multiple nails with multiple red and white bands (longitudinal erythronychia together with longitudinal leukonychia) resembling ‘candy-canes’ are pathognomonic for Darier disease." }, { q: "In the majority of cases, longitudinal melanonychia originates in which part of the nail matrix?", options: ["Proximal matrix", "Intermediate matrix", "Distal matrix", "Ventral matrix (nail bed)"], answer: 2, explanation: "Fortunately, in the majority of cases longitudinal melanonychia originates in the distal matrix." }, { q: "What is the characteristic dermoscopic finding for nail bed involvement in nail psoriasis?", options: ["Coarse pitting", "Dilated and tortuous capillaries", "Homogeneous blue discoloration", "Parallel furrow pattern"], answer: 1, explanation: "The most common onychoscopic findings are dilated and tortuous capillaries in nail bed and hyponychium, present in 90% of patients." }, { q: "Which characteristic radiological finding is associated with subungual keratoacanthoma?", options: ["Sclerotic nidus with a radiolucent halo", "Well-defined cystic lucency at the phalanx base", "Well-defined cup-shaped erosion of the underlying bone", "Multiple phleboliths in the soft tissue"], answer: 2, explanation: "Standard X-rays consistently demonstrate a well-defined cup-shaped erosion of the underlying bone. This lytic effect is attributed to the very rapid compression from the tumour." }, { q: "An autosomal dominant disorder characterized by nail thickening attributed to disease of the nail bed in variants of the disease is known as Pachyonychia congenita. It is caused by mutations in the genes for which group of proteins?", options: ["Histone deacetylase", "Keratins 6, 16, and 17", "R-spondin family", "Melanocyte stimulating hormone"], answer: 3, explanation: "Nail bed expression of K6a, -6b, -16, and -17 has significance, because features of pachyonychia congenita develop in case of mutations in the genes for these keratins [24, 45–51]." }, { q: "What is the most common presentation of squamous cell carcinoma of the nail apparatus?", options: ["Melanoma in situ", "Chronic paronychia", "Subungual hyperkeratosis and onycholysis", "Warty plaque with bone destruction"], answer: 2, explanation: "The most common clinical findings are, in decreasing order of frequency, subungual hyperkeratosis, onycholysis, oozing and nail plate destruction." }, { q: "Which tumour of the nail matrix is characterized clinically by longitudinal xanthopachyonychia, overcurvature, and 'woodworm cavities' at the free edge of the nail?", options: ["Subungual keratoacanthoma", "Glomus tumour", "Onychomatricoma", "Acquired ungual fibrokeratoma"], answer: 2, explanation: "Onychomatricoma... is a rare benign tumour of the matrix, with peculiar clinical and pathological features. Clinical signs include longitudinal xanthopachyonychia... [and] woodworm cavities at the free edge of the thickened nail plate." }, { q: "The term used to describe a melanocytic macule that develops multiple darkly pigmented macules or papules in a speckled distribution is (Information sourced from the previous quiz):", options: ["Speckled lentiginous naevus (Naevus spilus)", "Simple lentigo", "Ink-spot lentigo", "Mongolian spot"], answer: 0, explanation: "Speckled lentiginous naevus (SLN) is a congenital melanocytic naevus presenting as a lentiginous macule early in life, and subsequently developing multiple darkly pigmented macules or papules in a speckled distribution (Information sourced from the previous quiz)." }, { q: "Beau lines are transverse depressions on the nail that reflect what type of event?", options: ["Chronic repetitive trauma confined to the nail bed", "An acute systemic event that temporarily interfered with nail formation", "Localized dermal fibrosis", "Chronic lymphatic drainage impairment"], answer: 1, explanation: "Beau line arises through temporary interference with nail formation and become visible on the nail surface... Transverse grooves may occur on isolated diseased digits (trauma, inflammation or neurological events) or may be generalised, reflecting an acute systemic event." }, { q: "What is the histological characteristic of Diffuse Cutaneous Leishmaniasis (DCL) lesions (Information sourced from the previous quiz)?", options: ["Thick-walled, single- or multicelled sclerotic bodies", "Amorphous eosinophilic globules (Kamino bodies)", "Nodules that do not ulcerate containing parasitised macrophages", "Epidermal hyperplasia with spongiform pustules"], answer: 2, explanation: "The lesions are nodules that do not ulcerate. Histology shows masses of parasitised, often vacuolated, macrophages, with little or no lymphocytic infiltrate and a normal or attenuated epidermis (Information sourced from the previous quiz)." }, { q: "In the treatment of nail lichen planus, which medication strategy should be considered first-line therapy?", options: ["Oral retinoids (Acitretin/Alitretinoin)", "Topical corticosteroids with occlusion", "Intralesional and intramuscular triamcinolone acetonide", "Cyclosporin at 3–5 mg/kg/day"], answer: 2, explanation: "Intralesional and intramuscular triamcinolone acetonide should be considered first-line therapies." }, { q: "What is the condition referred to as 'washboard nails', characterized by a midline furrow and transverse ridges, resulting from damage inflicted by the patient?", options: ["Median canaliform dystrophy of Heller", "Onychomadesis", "Habit tic deformity (Onychotillomania)", "Longitudinal erythronychia"], answer: 2, explanation: "The characteristic finding in onychotillomania is the habit tic deformity, a midline furrow along the length of the nail, with associated transverse ridges and depressions running up the midline of the nail, associated with loss of the cuticle. This is also known as washboard nails." }, { q: "In a patient with chronic renal failure, which type of apparent leukonychia is commonly seen, characterized by a proximal white zone and a distal brownish demarcation covering 20–60% of the nail?", options: ["Total leukonychia", "Muehrcke paired white bands", "Terry nail", "Half-and-half nails"], answer: 3, explanation: "Half and half nails describes nails where there is a proximal white zone and a distal (20–60%) brownish sharp demarcation. Half and half nails are seen in 9–50% of patients with chronic renal failure." }, { q: "Which common congenital finding in newborns' nails typically resolves during childhood and is most prominent on the great toe?", options: ["Anonychia", "Onychogryphosis", "Koilonychia", "Ventral pterygium"], answer: 2, explanation: "Koilonychia is common in infancy as a benign and idiopathic feature of the great toenail." }, { q: "In the elderly population, which change is characterized by the thickening and hardening of toenails, making them difficult to cut?", options: ["Onychoschizia", "Trachyonychia", "Onychauxis (Pachyonychia)", "Platyonychia"], answer: 2, explanation: "Fingernails tend to soften and weaken with age whereas toenails thicken (onychauxis or pachyonychia) and harden." }, { q: "What characteristic histological finding confirms the diagnosis of a conjunctival naevus?", options: ["The presence of intralesional cysts", "The presence of Kamino bodies", "A band-like lymphocytic infiltrate", "Hyperplasia of the nail matrix epithelium"], answer: 0, explanation: "The characteristic feature of conjunctival naevi is the histological presence of intralesional cysts (Information sourced from the previous quiz)." }, { q: "What is the main advantage of using Ropivacaine over Lidocaine in nail surgery?", options: ["Faster onset of action", "Lower cost", "Provides better postoperative pain relief", "Increased vasoconstrictive properties"], answer: 2, explanation: "Ropivacaine has the same quick onset as lidocaine, provides better postoperative pain relief and is less cardiotoxic than bupivacaine." }, { q: "In Acral naevi, what is the most common dermoscopic pattern observed?", options: ["Homogeneous blue pattern", "Parallel ridge pattern", "Globular pattern", "Parallel furrow pattern"], answer: 3, explanation: "The most common dermoscopic pattern of acral naevi is the parallel furrow pattern, followed by the lattice-like and fibrillar patterns (Information sourced from the previous quiz)." }, { q: "Which surgical technique, often used for ingrowing toenails, carries the major drawback of prolonged oozing from the resulting burn?", options: ["Simple nail avulsion", "Z plasty and dermal flap", "Chemical cautery with phenol", "Excisional surgery with micrographic control"], answer: 2, explanation: "Chemical cautery with phenol is easy to learn and is very effective... The major drawback of this technique is the prolonged oozing from the phenolic burn. This may last up to 5 weeks." }
+    ]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

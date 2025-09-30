@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sexually Transmitted Infections Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = [
+  {
+    q: "Which term has largely replaced 'venereal diseases' to describe infections transmitted primarily through sexual contact?",
+    options: ["Blood-borne diseases", "Sexually transmitted infections (STIs)", "Zoonotic infections", "Opportunistic infections"],
+    answer: 1,
+    explanation: "The term 'sexually transmitted infections' (STIs) or 'sexually transmitted diseases' (STDs) directly reflects recognition that these disorders are caused predominantly by sexual contact."
+  },
+  {
+    q: "Which bacterial organism is responsible for syphilis?",
+    options: ["Neisseria gonorrhoeae", "Treponema pallidum", "Haemophilus ducreyi", "Chlamydia trachomatis"],
+    answer: 1,
+    explanation: "Treponema pallidum, a spirochete, causes syphilis and is transmitted primarily by sexual contact."
+  },
+  {
+    q: "What is the hallmark lesion of primary syphilis?",
+    options: ["Maculopapular rash", "Chancre", "Condyloma lata", "Gummatous ulcer"],
+    answer: 1,
+    explanation: "The primary lesion of syphilis is a painless chancre that appears at the site of inoculation."
+  },
+  {
+    q: "Which stage of syphilis is characterized by condyloma lata?",
+    options: ["Primary syphilis", "Secondary syphilis", "Latent syphilis", "Tertiary syphilis"],
+    answer: 1,
+    explanation: "Secondary syphilis presents with condyloma lata, mucous patches, and systemic features."
+  },
+  {
+    q: "Which test is most sensitive for diagnosing early syphilis?",
+    options: ["Dark-field microscopy", "VDRL", "FTA-ABS", "TP-PA"],
+    answer: 0,
+    explanation: "Dark-field microscopy directly visualizes Treponema pallidum from chancre exudate in primary syphilis."
+  },
+  {
+    q: "Which STI is most frequently reported worldwide?",
+    options: ["Syphilis", "Gonorrhea", "Chlamydia trachomatis infection", "Chancroid"],
+    answer: 2,
+    explanation: "Chlamydia trachomatis infection is the most frequently reported bacterial STI globally."
+  },
+  {
+    q: "Which bacterium causes gonorrhea?",
+    options: ["Neisseria meningitidis", "Neisseria gonorrhoeae", "Chlamydia trachomatis", "Klebsiella granulomatis"],
+    answer: 1,
+    explanation: "Neisseria gonorrhoeae, a gram-negative diplococcus, is the causative agent of gonorrhea."
+  },
+  {
+    q: "What is the preferred treatment for uncomplicated gonorrhea?",
+    options: ["Azithromycin alone", "Ceftriaxone IM plus doxycycline if chlamydia not excluded", "Benzathine penicillin", "Metronidazole"],
+    answer: 1,
+    explanation: "CDC guidelines recommend ceftriaxone plus doxycycline if chlamydia coinfection cannot be excluded."
+  },
+  {
+    q: "Which STI is caused by Haemophilus ducreyi?",
+    options: ["Chancroid", "Syphilis", "Donovanosis", "Herpes simplex virus infection"],
+    answer: 0,
+    explanation: "Chancroid is caused by Haemophilus ducreyi and presents as painful genital ulcers with suppurative lymphadenitis."
+  },
+  {
+    q: "What is the classical clinical feature of lymphogranuloma venereum (LGV)?",
+    options: ["Painful genital chancre", "Painless ulcer followed by painful inguinal lymphadenopathy", "Condyloma acuminata", "Disseminated rash with fever"],
+    answer: 1,
+    explanation: "LGV is caused by Chlamydia trachomatis L1–L3 serovars, starting with a painless ulcer followed by painful lymphadenopathy."
+  },
+  {
+    q: "Which viral STI is associated with recurrent grouped vesicles on an erythematous base?",
+    options: ["Syphilis", "HSV infection", "HPV infection", "Molluscum contagiosum"],
+    answer: 1,
+    explanation: "Herpes simplex virus causes recurrent grouped vesicles that ulcerate on an erythematous base."
+  },
+  {
+    q: "Which serotypes of HPV are most strongly associated with anogenital warts?",
+    options: ["HPV 6 and 11", "HPV 16 and 18", "HPV 1 and 4", "HPV 31 and 33"],
+    answer: 0,
+    explanation: "HPV types 6 and 11 cause the majority of condyloma acuminata (genital warts)."
+  },
+  {
+    q: "Which HPV subtypes are considered high-risk for anogenital malignancy?",
+    options: ["HPV 6 and 11", "HPV 16 and 18", "HPV 1 and 2", "HPV 42 and 44"],
+    answer: 1,
+    explanation: "HPV 16 and 18 are high-risk oncogenic strains associated with cervical and anogenital cancer."
+  },
+  {
+    q: "Which STI can present with a 'cobblestone' appearance of the inguinal region (groove sign)?",
+    options: ["LGV", "Gonorrhea", "Syphilis", "HPV infection"],
+    answer: 0,
+    explanation: "The groove sign due to inguinal ligament depression is characteristic of lymphogranuloma venereum."
+  },
+  {
+    q: "What is the gold standard for diagnosing HSV infection?",
+    options: ["Tzanck smear", "PCR testing", "Viral culture", "Serology"],
+    answer: 1,
+    explanation: "PCR is the most sensitive and specific method for diagnosing HSV infection."
+  },
+  {
+    q: "Which sexually transmitted infection is also known as donovanosis?",
+    options: ["Granuloma inguinale", "Lymphogranuloma venereum", "Chancroid", "Syphilis"],
+    answer: 0,
+    explanation: "Granuloma inguinale (donovanosis) is caused by Klebsiella granulomatis."
+  },
+  {
+    q: "What is the typical microscopic finding in granuloma inguinale?",
+    options: ["Donovan bodies in macrophages", "Multinucleated giant cells", "Eosinophilic inclusion bodies", "Spiral bacteria"],
+    answer: 0,
+    explanation: "Donovan bodies (safety-pin appearing organisms in macrophages) are characteristic of donovanosis."
+  },
+  {
+    q: "Which systemic infection can mimic many STIs and is known as the 'great imitator'?",
+    options: ["HIV", "Syphilis", "Gonorrhea", "HPV"],
+    answer: 1,
+    explanation: "Syphilis is called the 'great imitator' due to its wide range of cutaneous and systemic manifestations."
+  },
+  {
+    q: "What is the first-line treatment for primary, secondary, or early latent syphilis?",
+    options: ["Doxycycline", "Ceftriaxone", "Benzathine penicillin G", "Azithromycin"],
+    answer: 2,
+    explanation: "Benzathine penicillin G IM is the treatment of choice for early syphilis."
+  },
+  {
+    q: "Which STI increases the risk of HIV acquisition the most due to genital ulceration?",
+    options: ["Syphilis", "HSV infection", "Chancroid", "All of the above"],
+    answer: 3,
+    explanation: "All ulcerative STIs increase HIV transmission risk, with syphilis, HSV, and chancroid being key contributors."
+  },
+  {
+    q: "Which complication of untreated gonorrhea is most concerning in women?",
+    options: ["Pelvic inflammatory disease", "Infertility", "Ectopic pregnancy", "All of the above"],
+    answer: 3,
+    explanation: "Untreated gonorrhea can cause PID, leading to infertility and ectopic pregnancy risk."
+  },
+  {
+    q: "Which STI is prevented by the quadrivalent and nonavalent vaccines?",
+    options: ["Syphilis", "HPV infection", "HIV", "Chlamydia"],
+    answer: 1,
+    explanation: "HPV vaccines protect against HPV types responsible for genital warts and cervical cancer."
+  },
+  {
+    q: "The Jarisch–Herxheimer reaction is seen after treatment of which STI?",
+    options: ["Syphilis", "Chancroid", "Gonorrhea", "LGV"],
+    answer: 0,
+    explanation: "Jarisch–Herxheimer reaction occurs after penicillin therapy in syphilis due to massive spirochete lysis."
+  },
+  {
+    q: "Which STI causes a strawberry cervix appearance?",
+    options: ["Trichomoniasis", "Gonorrhea", "Chlamydia", "HSV"],
+    answer: 0,
+    explanation: "Trichomonas vaginalis infection causes punctate hemorrhages, giving a strawberry cervix."
+  },
+  {
+    q: "Which test is considered the gold standard for diagnosing chlamydia?",
+    options: ["NAAT (nucleic acid amplification test)", "Culture on chocolate agar", "ELISA", "Serology"],
+    answer: 0,
+    explanation: "NAAT is the most sensitive and specific test for Chlamydia trachomatis infection."
+  },
+  {
+    q: "Which STI is characterized by painful vesicles that evolve into ulcers?",
+    options: ["Syphilis", "HSV", "HPV", "Chancroid"],
+    answer: 1,
+    explanation: "HSV lesions begin as painful vesicles that rupture into ulcers."
+  },
+  {
+    q: "Which stage of syphilis is associated with gummas and cardiovascular disease?",
+    options: ["Primary", "Secondary", "Latent", "Tertiary"],
+    answer: 3,
+    explanation: "Tertiary syphilis is characterized by gummas, neurosyphilis, and cardiovascular manifestations."
+  },
+  {
+    q: "What is the causative organism of molluscum contagiosum?",
+    options: ["Herpesvirus", "Poxvirus", "Papillomavirus", "Retrovirus"],
+    answer: 1,
+    explanation: "Molluscum contagiosum is caused by a poxvirus and can be sexually transmitted in adults."
+  },
+  {
+    q: "Which diagnostic test is most sensitive for gonorrhea?",
+    options: ["NAAT", "Gram stain", "Culture on Thayer-Martin medium", "Rapid antigen test"],
+    answer: 0,
+    explanation: "NAAT is the most sensitive diagnostic test for gonorrhea."
+  },
+  {
+    q: "What is the typical incubation period of syphilis?",
+    options: ["1–3 days", "1–3 weeks", "1–3 months", "3–6 months"],
+    answer: 1,
+    explanation: "Primary syphilis typically develops after an incubation period of 10–90 days, most commonly around 3 weeks."
+  },
+  {
+    q: "Which STI is associated with Reiter’s syndrome (reactive arthritis)?",
+    options: ["Syphilis", "Chlamydia", "Gonorrhea", "HSV"],
+    answer: 1,
+    explanation: "Chlamydia trachomatis is a common trigger of reactive arthritis (Reiter’s syndrome)."
+  },
+  {
+    q: "Which form of herpes simplex virus is more commonly associated with genital herpes?",
+    options: ["HSV-1", "HSV-2", "Both equally", "Neither"],
+    answer: 1,
+    explanation: "HSV-2 is classically associated with genital herpes, though HSV-1 is increasingly implicated."
+  },
+  {
+    q: "Which diagnostic sign is seen in syphilitic alopecia?",
+    options: ["Exclamation mark hairs", "Moth-eaten patches", "Diffuse thinning", "Scarring alopecia"],
+    answer: 1,
+    explanation: "Secondary syphilis can cause moth-eaten patchy alopecia."
+  },
+  {
+    q: "Which drug is contraindicated in pregnancy for syphilis treatment?",
+    options: ["Penicillin G", "Doxycycline", "Erythromycin", "Azithromycin"],
+    answer: 1,
+    explanation: "Doxycycline is contraindicated in pregnancy; penicillin remains the drug of choice."
+  },
+  {
+    q: "What is the most common site of chancroid ulcers?",
+    options: ["Oral mucosa", "Glans penis or vulva", "Hands", "Anus only"],
+    answer: 1,
+    explanation: "Chancroid ulcers typically occur on the genitalia (glans, vulva) and are painful."
+  },
+  {
+    q: "Which STI is associated with intracellular gram-negative diplococci on Gram stain?",
+    options: ["Chlamydia", "Gonorrhea", "Syphilis", "LGV"],
+    answer: 1,
+    explanation: "Neisseria gonorrhoeae appears as intracellular gram-negative diplococci in PMNs."
+  },
+  {
+    q: "Which opportunistic infection is often seen in HIV patients as a sexually transmissible dermatosis?",
+    options: ["Molluscum contagiosum", "Psoriasis", "Vitiligo", "Acne"],
+    answer: 0,
+    explanation: "Molluscum contagiosum is common in immunosuppressed HIV patients and can spread sexually."
+  },
+  {
+    q: "What is the recommended treatment for trichomoniasis?",
+    options: ["Azithromycin", "Metronidazole or tinidazole", "Ceftriaxone", "Penicillin"],
+    answer: 1,
+    explanation: "Metronidazole or tinidazole is used to treat trichomoniasis."
+  },
+  {
+    q: "Which STI is associated with painless genital ulcers?",
+    options: ["Syphilis", "Chancroid", "HSV", "LGV"],
+    answer: 0,
+    explanation: "Primary syphilis presents with a painless chancre, while chancroid and HSV cause painful ulcers."
+  },
+  {
+    q: "Which organism causes bacterial vaginosis, sometimes sexually associated?",
+    options: ["Gardnerella vaginalis", "Trichomonas vaginalis", "Candida albicans", "Chlamydia trachomatis"],
+    answer: 0,
+    explanation: "Bacterial vaginosis is associated with Gardnerella vaginalis, though not strictly an STI."
+  },
+  {
+    q: "What is the recommended management for sexual partners of patients with syphilis?",
+    options: ["No treatment unless symptomatic", "Empiric treatment with benzathine penicillin", "Screening only", "Follow-up serology only"],
+    answer: 1,
+    explanation: "Sexual partners of patients with syphilis should receive empiric benzathine penicillin treatment."
+  },
+  {
+    q: "Which STI is prevented by safe sexual practices and HPV vaccination?",
+    options: ["Genital warts", "Syphilis", "HSV infection", "Chancroid"],
+    answer: 0,
+    explanation: "HPV vaccination significantly reduces the risk of genital warts."
+  },
+  {
+    q: "Which diagnostic test shows multinucleated giant cells for HSV?",
+    options: ["Tzanck smear", "Gram stain", "Culture on Sabouraud agar", "NAAT"],
+    answer: 0,
+    explanation: "Tzanck smear may show multinucleated giant cells in HSV infection, though PCR is more sensitive."
+  },
+  {
+    q: "Which STI can present with mucous patches in the oral cavity?",
+    options: ["Syphilis", "Gonorrhea", "HPV", "HSV"],
+    answer: 0,
+    explanation: "Secondary syphilis can cause mucous patches in the mouth."
+  },
+  {
+    q: "Which antibiotic resistance is a major public health issue in gonorrhea?",
+    options: ["Penicillin resistance", "Fluoroquinolone resistance", "Cephalosporin resistance", "All of the above"],
+    answer: 3,
+    explanation: "Neisseria gonorrhoeae has developed resistance to multiple antibiotic classes, posing treatment challenges."
+  },
+  {
+    q: "Which STI causes rhagades (fissures at mouth angles) in congenital infection?",
+    options: ["Congenital syphilis", "Neonatal HSV", "Congenital HIV", "Chlamydia"],
+    answer: 0,
+    explanation: "Congenital syphilis presents with rhagades, Hutchinson’s teeth, and interstitial keratitis."
+  },
+  {
+    q: "Which test remains reactive for life after syphilis infection?",
+    options: ["VDRL", "RPR", "FTA-ABS", "None"],
+    answer: 2,
+    explanation: "Treponemal tests such as FTA-ABS remain reactive for life, unlike non-treponemal tests (VDRL, RPR)."
+  }
+]
+;
+
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

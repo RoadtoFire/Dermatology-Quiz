@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sexually Transmitted Infections Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = [
+  {
+    q: "Which term has largely replaced 'venereal diseases' to describe infections transmitted primarily through sexual contact?",
+    options: ["Blood-borne diseases", "Sexually transmitted infections (STIs)", "Zoonotic infections", "Opportunistic infections"],
+    answer: 1,
+    explanation: "The term 'sexually transmitted infections' (STIs) or 'sexually transmitted diseases' (STDs) directly reflects recognition that these disorders are caused predominantly by sexual contact."
+  },
+  {
+    q: "What is the causative agent of syphilis?",
+    options: ["Neisseria gonorrhoeae", "Haemophilus ducreyi", "Treponema pallidum", "Chlamydia trachomatis"],
+    answer: 2,
+    explanation: "Syphilis is a sexually acquired, chronic infection caused by Treponema pallidum."
+  },
+  {
+    q: "Which historical study of untreated syphilis was deemed highly unethical due to withholding penicillin treatment?",
+    options: ["Oslo Study", "Framingham Study", "Tuskegee Study", "Helsinki Study"],
+    answer: 2,
+    explanation: "The Tuskegee Study withheld penicillin treatment without consent, leading to increased mortality and significant social implications."
+  },
+  {
+    q: "What is the MOST sensitive method for diagnosing primary syphilis?",
+    options: ["RPR test", "VDRL test", "Darkfield microscopy", "PCR detection of T. pallidum DNA"],
+    answer: 3,
+    explanation: "Detection of T. pallidum DNA via PCR from a chancre swab is the most sensitive and specific method for primary syphilis diagnosis."
+  },
+  {
+    q: "Which group accounts for nearly 60% of primary and secondary syphilis cases in the US?",
+    options: ["Intravenous drug users", "Men who have sex with men (MSM)", "Healthcare workers", "Adolescent females"],
+    answer: 1,
+    explanation: "MSM represent the highest risk group, accounting for nearly 60% of primary and secondary syphilis cases in the US."
+  },
+  {
+    q: "What characteristic movement helps identify T. pallidum in darkfield microscopy?",
+    options: ["Gliding motion", "Corkscrew rotation", "Random vibration", "Linear darting"],
+    answer: 1,
+    explanation: "Treponemes are recognized by their characteristic corkscrew shape and deliberate forward/backward movement with rotation."
+  },
+  {
+    q: "Which stage of syphilis is characterized by generalized non-pruritic papulosquamous eruptions?",
+    options: ["Primary", "Secondary", "Latent", "Tertiary"],
+    answer: 1,
+    explanation: "Secondary syphilis features a generalized non-pruritic papulosquamous eruption in 80% of patients."
+  },
+  {
+    q: "What is the treatment of choice for ALL stages of syphilis?",
+    options: ["Azithromycin", "Doxycycline", "Penicillin G", "Ceftriaxone"],
+    answer: 2,
+    explanation: "Penicillin G remains the treatment of choice for all stages of syphilis due to its treponemicidal activity."
+  },
+  {
+    q: "Which triad characterizes late congenital syphilis?",
+    options: ["Fever-Rash-Lymphadenopathy", "Hutchinson teeth-Interstitial keratitis-Neural deafness", "Saber shins-Saddle nose-Frontal bossing", "Rhagades-Clutton joints-Higouménakis sign"],
+    answer: 1,
+    explanation: "Hutchinson triad (Hutchinson teeth, interstitial keratitis, and neural deafness) is characteristic of late congenital syphilis."
+  },
+  {
+    q: "What is the PRIMARY reason syphilis increases HIV transmission risk?",
+    options: ["Viral mutation enhancement", "Antibody cross-reactivity", "Genital ulcer disruption of epithelial barrier", "Shared transmission vectors"],
+    answer: 2,
+    explanation: "Genital ulcers disrupt the epithelial barrier, allowing easier HIV access to target cells in mucosal tissues."
+  },
+  {
+    q: "Which test measures antibodies against cardiolipin?",
+    options: ["FTA-ABS", "TPHA", "RPR", "MHA-TP"],
+    answer: 2,
+    explanation: "RPR (Rapid Plasma Reagin) and VDRL tests detect antibodies against cardiolipin, a phospholipid released from damaged cells."
+  },
+  {
+    q: "What is the MOST common reportable STI in high-income countries?",
+    options: ["Syphilis", "Gonorrhea", "Chancroid", "Lymphogranuloma venereum"],
+    answer: 1,
+    explanation: "Gonorrhea is identified as the most common reportable STI in high-income countries."
+  },
+  {
+    q: "Which bacterium causes gonorrhea?",
+    options: ["Klebsiella granulomatis", "Haemophilus ducreyi", "Neisseria gonorrhoeae", "Chlamydia trachomatis"],
+    answer: 2,
+    explanation: "Gonorrhea is caused by Neisseria gonorrhoeae, a Gram-negative diplococcus."
+  },
+  {
+    q: "What is the recommended first-line treatment for uncomplicated gonorrhea according to CDC guidelines?",
+    options: ["Penicillin G", "Azithromycin alone", "Ciprofloxacin", "Ceftriaxone 500mg IM"],
+    answer: 3,
+    explanation: "CDC recommends a single 500mg intramuscular dose of ceftriaxone for uncomplicated gonococcal infections."
+  },
+  {
+    q: "Which complication occurs in 10%-20% of women with untreated gonococcal infection?",
+    options: ["Hepatitis", "Pelvic inflammatory disease", "Meningitis", "Endocarditis"],
+    answer: 1,
+    explanation: "Acute salpingitis or pelvic inflammatory disease occurs in 10%-20% of infected women due to ascension of microorganisms."
+  },
+  {
+    q: "What characterizes the arthritis-dermatosis syndrome in disseminated gonococcal infection?",
+    options: ["Painless nodules", "Hemorrhagic pustules", "Targetoid plaques", "Ulcerative lesions"],
+    answer: 1,
+    explanation: "Disseminated gonococcal infection typically presents with fever, joint pain, and a paucilesional eruption of hemorrhagic pustules."
+  },
+  {
+    q: "Which diagnostic method is recommended for antibiotic susceptibility testing in gonorrhea?",
+    options: ["Gram stain", "PCR", "Bacterial culture", "Serology"],
+    answer: 2,
+    explanation: "Bacterial culture allows for antimicrobial resistance testing, crucial given rising antibiotic resistance in N. gonorrhoeae."
+  },
+  {
+    q: "What causes chancroid?",
+    options: ["Treponema pallidum", "Haemophilus ducreyi", "Klebsiella granulomatis", "Chlamydia trachomatis"],
+    answer: 1,
+    explanation: "Chancroid is caused by Haemophilus ducreyi, a Gram-negative facultative anaerobic bacterium."
+  },
+  {
+    q: "Which feature is characteristic of chancroid ulcers?",
+    options: ["Indurated base", "Painless nature", "Undermined edges", "Multiple vesicles"],
+    answer: 2,
+    explanation: "Chancroid ulcers typically have soft, undermined edges with a purulent base and are painful."
+  },
+  {
+    q: "What is the recommended single-dose treatment for chancroid?",
+    options: ["Azithromycin 1g PO", "Penicillin G 2.4MU IM", "Doxycycline 100mg", "Metronidazole 2g"],
+    answer: 0,
+    explanation: "Azithromycin 1g orally as a single dose is a recommended treatment regimen for chancroid."
+  },
+  {
+    q: "Which STI is caused by Chlamydia trachomatis serovars L1-L3?",
+    options: ["Chancroid", "Donovanosis", "Lymphogranuloma venereum", "Granuloma inguinale"],
+    answer: 2,
+    explanation: "Lymphogranuloma venereum is caused by specific Chlamydia trachomatis serovars L1-L3."
+  },
+  {
+    q: "What is the hallmark clinical feature of LGV's secondary stage?",
+    options: ["Genital ulcers", "Painful unilateral lymphadenopathy", "Mucous patches", "Palmar rash"],
+    answer: 1,
+    explanation: "The secondary stage of LGV is characterized by unilateral lymphadenopathy that may form buboes with overlying erythema."
+  },
+  {
+    q: "Which treatment is recommended for lymphogranuloma venereum?",
+    options: ["Single-dose ceftriaxone", "Doxycycline 100mg BID for 3 weeks", "Azithromycin 1g weekly x 3", "Penicillin G for 10 days"],
+    answer: 1,
+    explanation: "Doxycycline 100mg orally twice daily for 3 weeks is the recommended treatment for LGV."
+  },
+  {
+    q: "What is the causative agent of donovanosis?",
+    options: ["Haemophilus ducreyi", "Klebsiella granulomatis", "Chlamydia trachomatis", "Calymmatobacterium granulomatis"],
+    answer: 1,
+    explanation: "Donovanosis is caused by Klebsiella granulomatis (formerly Calymmatobacterium granulomatis)."
+  },
+  {
+    q: "How are Donovan bodies best identified diagnostically?",
+    options: ["Blood cultures", "Gram stain of exudate", "Giemsa-stained smears", "Serologic tests"],
+    answer: 2,
+    explanation: "Donovan bodies within macrophages are best demonstrated in Giemsa, Wright, or Leishman-stained smears from lesion scrapings."
+  },
+  {
+    q: "Which treatment is recommended for donovanosis?",
+    options: ["Intravenous acyclovir", "Oral azithromycin", "Topical permethrin", "Intramuscular penicillin"],
+    answer: 1,
+    explanation: "Azithromycin (1g weekly or 500mg daily) is recommended for donovanosis treatment until lesions heal."
+  },
+  {
+    q: "What is the primary site of gonococcal infection in women?",
+    options: ["Urethra", "Bartholin glands", "Endocervical canal", "Vaginal wall"],
+    answer: 2,
+    explanation: "The endocervical canal is the primary site of gonococcal infection in women."
+  },
+  {
+    q: "Which diagnostic finding is pathognomonic for secondary syphilis?",
+    options: ["Gram-negative diplococci", "Donovan bodies", "Plasma cell infiltrate on histology", "Intracellular inclusion bodies"],
+    answer: 2,
+    explanation: "Histopathology of secondary syphilis typically shows a dermal infiltrate with abundant plasma cells."
+  },
+  {
+    q: "What is the Jarisch-Herxheimer reaction?",
+    options: ["Serum sickness from antibiotics", "Acute febrile reaction to syphilis treatment", "Anaphylaxis to penicillin", "Drug-induced lupus"],
+    answer: 1,
+    explanation: "The Jarisch-Herxheimer reaction features acute fever, headache, and myalgias upon treatment of early syphilis."
+  },
+  {
+    q: "Which organism causes ophthalmia neonatorum?",
+    options: ["Treponema pallidum", "Neisseria gonorrhoeae", "Chlamydia trachomatis", "Haemophilus ducreyi"],
+    answer: 1,
+    explanation: "Neisseria gonorrhoeae causes ophthalmia neonatorum through perinatal transmission during delivery."
+  },
+  {
+    q: "What percentage of untreated syphilis patients develop neurosyphilis?",
+    options: ["1-2%", "5-10%", "25-30%", "60-70%"],
+    answer: 1,
+    explanation: "Approximately 10% of men and 5% of women with untreated syphilis develop neurosyphilis according to historical studies."
+  },
+  {
+    q: "Which test is essential for neurosyphilis diagnosis?",
+    options: ["Skin biopsy", "CSF analysis", "CT scan", "EEG"],
+    answer: 1,
+    explanation: "CSF examination showing pleocytosis, elevated protein, and reactive serology is essential for neurosyphilis diagnosis."
+  },
+  {
+    q: "What characterizes condylomata lata in secondary syphilis?",
+    options: ["Dry scaly plaques", "Painful vesicles", "Moist hypertrophic papules", "Hemorrhagic bullae"],
+    answer: 2,
+    explanation: "Condylomata lata appear as moist, hypertrophic papules in anogenital areas due to local treponemal proliferation."
+  },
+  {
+    q: "Which population has shown increasing rates of LGV in Western countries since 2003?",
+    options: ["Pregnant women", "Adolescent females", "MSM with HIV coinfection", "Intravenous drug users"],
+    answer: 2,
+    explanation: "Outbreaks of LGV proctocolitis have primarily affected MSM in Western countries, many with HIV coinfection."
+  },
+  {
+    q: "What is the key histologic feature of tertiary syphilis?",
+    options: ["Tuberculoid granulomas", "Eosinophilic infiltrate", "Pautrier microabscesses", "Langerhans cell proliferation"],
+    answer: 0,
+    explanation: "Tertiary syphilis shows tuberculoid granulomas with or without caseation necrosis and plasma cells."
+  },
+  {
+    q: "Which STI is associated with 'beefy red' ulcers?",
+    options: ["Chancroid", "LGV", "Donovanosis", "Primary syphilis"],
+    answer: 2,
+    explanation: "Donovanosis ulcers are characteristically highly vascular with a 'beefy red' appearance and tendency to bleed."
+  },
+  {
+    q: "What is the most common manifestation of congenital syphilis in newborns?",
+    options: ["Hutchinson teeth", "Interstitial keratitis", "Skin lesions resembling secondary syphilis", "Saber shins"],
+    answer: 2,
+    explanation: "Infants with early congenital syphilis typically present with skin lesions similar to acquired secondary syphilis."
+  },
+  {
+    q: "Which test remains positive for life after treponemal infection?",
+    options: ["RPR", "VDRL", "FTA-ABS", "Darkfield microscopy"],
+    answer: 2,
+    explanation: "Treponemal tests (FTA-ABS, TPHA) typically remain positive for life, unlike non-treponemal tests (RPR/VDRL)."
+  },
+  {
+    q: "What is the main advantage of NAATs for gonorrhea diagnosis?",
+    options: ["Antibiotic sensitivity testing", "Lower cost", "Higher sensitivity for extragenital sites", "Rapid resistance detection"],
+    answer: 2,
+    explanation: "NAATs have higher sensitivity than culture for extragenital sites and asymptomatic infections."
+  },
+  {
+    q: "Which STI causes Fitz-Hugh-Curtis syndrome?",
+    options: ["Syphilis", "Gonorrhea", "Chancroid", "Donovanosis"],
+    answer: 1,
+    explanation: "Perihepatitis (Fitz-Hugh-Curtis syndrome) is a complication of gonococcal or chlamydial pelvic inflammatory disease."
+  },
+  {
+    q: "What is the incubation period for chancroid?",
+    options: ["3-10 days", "10-90 days", "2-12 weeks", "6-12 months"],
+    answer: 0,
+    explanation: "Chancroid typically has an incubation period of 3-10 days."
+  },
+  {
+    q: "Which pathogen causes 'ulcus molle'?",
+    options: ["Treponema pallidum", "Haemophilus ducreyi", "Klebsiella granulomatis", "Chlamydia trachomatis"],
+    answer: 1,
+    explanation: "Ulcus molle (soft chancre) is an alternative name for chancroid caused by Haemophilus ducreyi."
+  },
+  {
+    q: "What is the recommended follow-up for syphilis treatment monitoring?",
+    options: ["RPR/VDRL titers at 1,2,3,6 months", "Annual chest X-ray", "Monthly CSF analysis", "PCR testing quarterly"],
+    answer: 0,
+    explanation: "Non-treponemal tests (RPR/VDRL) should be monitored at 1,2,3, and 6 months post-treatment to assess response."
+  },
+  {
+    q: "Which manifestation is part of the Hutchinson triad?",
+    options: ["Saddle nose", "Interstitial keratitis", "Higouménakis sign", "Rhagades"],
+    answer: 1,
+    explanation: "Interstitial keratitis is a component of the Hutchinson triad in congenital syphilis."
+  },
+  {
+    q: "What is the primary transmission route for donovanosis?",
+    options: ["Blood transfusion", "Sexual contact", "Respiratory droplets", "Fecal-oral"],
+    answer: 1,
+    explanation: "Though not exclusively sexual, donovanosis is primarily transmitted through sexual contact."
+  },
+  {
+    q: "Which antibiotic should be avoided in pregnant women with chancroid?",
+    options: ["Azithromycin", "Erythromycin", "Ceftriaxone", "Ciprofloxacin"],
+    answer: 3,
+    explanation: "Ciprofloxacin is contraindicated in pregnant and lactating women with chancroid."
+  },
+  {
+    q: "What is the characteristic histologic finding in lymphogranuloma venereum?",
+    options: ["Stellate abscesses", "Gummatous necrosis", "Pseudomembranes", "Spirochete clusters"],
+    answer: 0,
+    explanation: "LGV lymph nodes characteristically show stellate abscesses on histopathology."
+  },
+  {
+    q: "Which factor has contributed to the resurgence of STIs in high-income countries?",
+    options: ["Antiretroviral therapy and PrEP for HIV", "Universal vaccination programs", "Improved sanitation", "Antibiotic overuse"],
+    answer: 0,
+    explanation: "The introduction of antiretroviral therapy and pre-exposure prophylaxis (PrEP) for HIV has been associated with increased STI rates."
+  }
+];
+
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

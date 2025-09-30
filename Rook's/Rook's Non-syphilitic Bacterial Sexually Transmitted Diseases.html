@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Non-syphilitic Bacterial Sexually Transmitted Diseases Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+  {
+    q: "Gonorrhoea is a bacterial infection caused by *Neisseria gonorrhoeae*. After which infection is it the second most common bacterial sexually transmitted infection (STI) in the UK and other developed countries?",
+    options: ["Syphilis", "Lymphogranuloma venereum", "Genital Chlamydia infection", "Mycoplasma genitalium infection"],
+    answer: 2,
+    explanation: "Gonorrhoea is, after genital *Chlamydia trachomatis* infection, the second most common bacterial sexually transmitted infection (STI) in the UK and other developed countries [1]."
+  },
+  {
+    q: "According to 2016 WHO estimates, what was the approximate global incidence rate of gonorrhoea in males per 1000 population?",
+    options: ["10 per 1000 males", "15 per 1000 males", "26 per 1000 males", "40 per 1000 males"],
+    answer: 2,
+    explanation: "In 2016, the World Health Organization (WHO) estimated global incidence rates of 20 per 1000 females and 26 per 1000 males [2]."
+  },
+  {
+    q: "In the UK, which age group had the highest rates of gonorrhoea diagnoses among males in 2019?",
+    options: ["16–19 years", "20–34 years", "35–49 years", "50–60 years"],
+    answer: 1,
+    explanation: "Currently in the UK, rates are highest in males aged 20–34 years and females aged 16–19 years [5, Figure 30.2]."
+  },
+  {
+    q: "What percentage range of gonorrhoea cases are estimated to progress to disseminated gonococcal infection (DGI) via haematogenous spread from the mucous membranes?",
+    options: ["<0.1%", "0.5–3%", "5–10%", "15–20%"],
+    answer: 1,
+    explanation: "It has been estimated that in 0.5–3% of cases, haematogenous spread from the mucous membranes can lead to disseminated gonococcal infection [3]."
+  },
+  {
+    q: "Which host factor is listed as predisposing to disseminated gonococcal infection?",
+    options: ["Hypertension", "Systemic lupus erythematosus", "Diabetes mellitus", "Male sex"],
+    answer: 1,
+    explanation: "Host factors predisposing to disseminated gonococcal infection include: Female sex, Men who have sex with men (MSM), Pregnancy, Menstruation, **Systemic lupus erythematosus**, Complement deficiency, Intravenous drug use, and HIV infection [4]."
+  },
+  {
+    q: "What is the typical incubation period for symptomatic gonorrhoea after sexual contact with an infectious person?",
+    options: ["Within 24 hours", "1–5 days", "7–14 days", "3–4 weeks"],
+    answer: 1,
+    explanation: "In symptomatic cases, the incubation period is generally short, and symptoms typically have their onset **1–5 days after sexual contact** with an infectious person [5]."
+  },
+  {
+    q: "Which characteristic best describes the acute urethritis presentation of gonorrhoea in men?",
+    options: ["Scant, clear discharge with minimal dysuria", "Rapid onset of dysuria accompanied by a purulent discharge", "Insidious onset of bloody discharge", "No discharge, only testicular pain"],
+    answer: 1,
+    explanation: "The common presentation in men is with acute urethritis... There is rapid onset of **dysuria accompanied by a purulent discharge**, which is often profuse [11, Figure 30.3]."
+  },
+  {
+    q: "Which anatomical feature is typically associated with a periurethral abscess complication of gonorrhoea in males?",
+    options: ["Tubo-ovarian abscess", "Saxophone penis deformity", "Hydrosalpinx", "Periappendicitis"],
+    answer: 1,
+    explanation: "Periurethral abscess may occur in either sex and leads to fistula formation and subsequent urethral stricture. In males, it may cause a **saxophone penis deformity** [16, Figure 30.9]."
+  },
+  {
+    q: "Fitz-Hugh–Curtis syndrome, associated with gonorrhoea and chlamydia infections, presents with symptoms that mimic which acute condition?",
+    options: ["Acute appendicitis", "Acute cholecystitis", "Acute pancreatitis", "Acute diverticulitis"],
+    answer: 1,
+    explanation: "Acute perihepatitis (Fitz-Hugh–Curtis syndrome) may occur... It presents as fever and right upper quadrant pain and tenderness that **mimics acute cholecystitis** [6, 7]."
+  },
+  {
+    q: "The classic presentation of disseminated gonococcal infection (DGI) is the dermatitis–arthritis syndrome. What is the characteristic initial appearance of the skin lesions?",
+    options: ["Large, non-tender bullae", "Fixed, hyperpigmented plaques", "Small, tender, initially maculopapular lesions", "Urticarial wheals"],
+    answer: 2,
+    explanation: "The skin lesions are small, tender and initially **maculopapular**... A central vesicle or pustule appears, and haemorrhage and necrosis commonly ensue [19, Figure 30.11]."
+  },
+  {
+    q: "In DGI, which clinical feature often accompanies the skin lesions, particularly in the early stages?",
+    options: ["Migratory polyarthralgia or tenosynovitis", "Severe headache and neck stiffness", "Jaundice", "High-grade continuous fever"],
+    answer: 0,
+    explanation: "Joint or tendon pain is the most common accompanying feature. **Tenosynovitis often affects the hands and fingers.** It may be accompanied by a migratory polyarthralgia [8, 9]."
+  },
+  {
+    q: "What is the sensitivity range for diagnosing gonorrhoea using Gram-stained smears in men with a urethral discharge?",
+    options: ["10–30%", "50–70%", "90–95%", "100%"],
+    answer: 2,
+    explanation: "A rapid presumptive diagnosis can be made by the identification of Gram-negative intracellular diplococci... which is most useful in men with a urethral discharge where **sensitivity is 90–95%** [10]."
+  },
+  {
+    q: "Why does culture remain the 'gold standard' for diagnosing gonorrhoea, despite the availability of more sensitive NAATs?",
+    options: ["Culture is faster than NAATs", "Culture is cheaper than NAATs", "Culture allows differentiation from commensal *Neisseria* species", "Culture allows the testing of isolates for antimicrobial sensitivities"],
+    answer: 3,
+    explanation: "Culture remains the gold standard for diagnosing gonorrhoea. Importantly, culture is close to 100% specific and **allows the testing of isolates for antimicrobial sensitivities** [11]."
+  },
+  {
+    q: "What is the recommended first-line monotherapy for uncomplicated gonorrhoea infection when antimicrobial sensitivity is unknown?",
+    options: ["Azithromycin 2 g PO single dose", "Doxycycline 100 mg PO twice daily for 7 days", "Ciprofloxacin 500 mg PO single dose", "Ceftriaxone 1 g IM single dose"],
+    answer: 3,
+    explanation: "Monotherapy with either **ceftriaxone 1 g IM** (where antimicrobial sensitivity is unknown) or with oral ciprofloxacin (if the causative isolate is known to be sensitive), is now first line therapy [12, 13]."
+  },
+  {
+    q: "Which specific antibiotic combination is listed as a second-line option for uncomplicated gonorrhoea but is noted to **not clear pharyngeal gonorrhoea**?",
+    options: ["Cefixime + azithromycin", "Spectinomycin + azithromycin", "Gentamycin + azithromycin", "Ciprofloxacin + doxycycline"],
+    answer: 1,
+    explanation: "Second line treatment options include: Spectinomycin 2 g IM + azithromycin 2 g PO (**spectinomycin does not clear pharyngeal gonorrhoea**) [13]."
+  },
+  {
+    q: "Genital Chlamydia infection is caused by which *Chlamydia trachomatis* serovars?",
+    options: ["Serovars A–C", "Serovars D–K", "Serovars L1–L3", "All serovars"],
+    answer: 1,
+    explanation: "*C. trachomatis* serovars A–C are responsible for ocular trachoma, while **Genital *C. trachomatis* D–K strain infections** are considered the world’s most common sexually transmitted bacterial pathogens [14, 15]."
+  },
+  {
+    q: "What is the most significant risk factor identified for genital chlamydia infection?",
+    options: ["Ethnicity", "Prior history of HIV", "Age under 25 years old", "Intravenous drug use"],
+    answer: 2,
+    explanation: "**Age is the most significant risk factor for genital chlamydia**, with the highest rates being found in those under 25 years old [16]."
+  },
+  {
+    q: "What percentage of women with *C. trachomatis* infection may report no symptoms (asymptomatic infection)?",
+    options: ["10%", "30%", "Up to 90%", "100%"],
+    answer: 2,
+    explanation: "**Asymptomatic infection occurs in up to 90% of women** and more than 50% of men [17]."
+  },
+  {
+    q: "Which statement accurately describes the two forms of *Chlamydia trachomatis* in its unique developmental cycle?",
+    options: ["The Extracellular Body (ECB) is replicative, and the Intracellular Body (ICB) is infectious.", "The Elementary Body (EB) is extracellular and infectious, and the Reticulate Body (RB) is intracellular and replicative.", "The Rickettsia Body (RB) is infectious, and the Elementary Body (EB) is dormant.", "Both forms are metabolically active and replicate extracellularly."],
+    answer: 1,
+    explanation: "They exhibit a unique, two-stage developmental cycle with two forms: An extracellular, infectious **elementary body (EB)** and An intracellular, replicative **reticulate body (RB)** [18]."
+  },
+  {
+    q: "In women with Chlamydia infection, what is a typical sign noted on examination of the cervix?",
+    options: ["Follicular cervicitis", "Large, rubbery lymphadenopathy", "Violaceous mucosal lesions", "Exuberant granulomatous tissue"],
+    answer: 0,
+    explanation: "Typically, in such patients there are signs of mucopurulent cervicitis and/or contact bleeding, and they may show **follicular cervicitis** [43, Figure 30.21]."
+  },
+  {
+    q: "Which complication of Chlamydia infection is characterized by fibrinous 'violin-string' adhesions of the liver capsule seen at laparoscopy?",
+    options: ["Acute chorioamnionitis", "Chronic pelvic pain", "Reactive arthritis", "Fitz-Hugh–Curtis syndrome"],
+    answer: 3,
+    explanation: "**Fitz-Hugh–Curtis syndrome** presents as upper right-sided abdominal pain caused by perihepatitis. Fibrinous 'violin-string' adhesions can be seen at laparoscopy [46, Figure 30.24]."
+  },
+  {
+    q: "What are the common mucocutaneous manifestations associated with sexually acquired reactive arthritis (SARA) caused by *C. trachomatis*?",
+    options: ["Erythema nodosum and pyoderma gangrenosum", "Keratoderma blenorrhagica and circinate balanitis", "Palpable purpura and livedo reticularis", "Malar rash and discoid lesions"],
+    answer: 1,
+    explanation: "Mucocutaneous manifestations [of SARA] include **circinate balanitis** and **keratoderma blenorrhagica** [48, Figure 30.26, Figure 30.27]."
+  },
+  {
+    q: "What is the current recommended diagnostic test for routine screening and diagnosis of genital Chlamydia infection?",
+    options: ["Cell culture", "Microscopy of inclusion bodies", "Serological tests (EIA)", "Nucleic acid amplification tests (NAATs)"],
+    answer: 3,
+    explanation: "**NAATs are now the only recommended diagnostic tests for Chlamydia** [19, 20]."
+  },
+  {
+    q: "What is the first-line treatment regimen recommended for uncomplicated uro-genital *Chlamydia trachomatis* infection (D–K strains)?",
+    options: ["Azithromycin 1 g PO single dose", "Doxycycline 100 mg twice daily for 7 days", "Ciprofloxacin 500 mg PO twice daily for 3 days", "Spectinomycin 2 g IM single dose"],
+    answer: 1,
+    explanation: "The first line treatment for uncomplicated uro-genital and pharyngeal infection is **Doxycycline 100 mg twice daily for 7 days** [21]."
+  },
+  {
+    q: "Doxycycline is contraindicated for Chlamydia treatment in pregnant women. Which alternative antibiotic regimen is listed as a possibility for pregnancy and breastfeeding?",
+    options: ["Ofloxacin 400 mg once daily for 7 days", "Erythromycin 500 mg four times daily for 7 days", "Metronidazole 400 mg PO twice daily for 14 days", "Ceftriaxone 500 mg IM single dose"],
+    answer: 1,
+    explanation: "In pregnant women, doxycycline is contraindicated [22]. Alternative regimens include **Erythromycin 500 mg four times daily for 7 days** or Azithromycin followed by a lower dose [21]."
+  },
+  {
+    q: "Lymphogranuloma venereum (LGV) is caused by which *Chlamydia trachomatis* serovars?",
+    options: ["A–C", "D–K", "L1–L3", "L15"],
+    answer: 2,
+    explanation: "Lymphogranuloma venereum is a sexually transmitted infection caused by one of three serovars (**L1–L3**) of the obligate intracellular bacterium *Chlamydia trachomatis* [23, 24]."
+  },
+  {
+    q: "Since 2003, how has the presentation of LGV typically changed in developed countries, particularly among men who have sex with men (MSM)?",
+    options: ["Presenting as classic inguinal buboes (bubonic form)", "Presenting primarily as asymptomatic urethritis", "Presenting with proctitis/proctocolitis syndrome", "Presenting with diffuse skin lesions and arthralgia"],
+    answer: 2,
+    explanation: "Since 2003, it has re-emerged as a significant disease in MSM... **Most cases in the UK present with a proctitis/proctocolitis syndrome** [25, 26]."
+  },
+  {
+    q: "In the secondary stage of LGV, what specific physical sign is considered pathognomonic, though it occurs in only about 20% of cases?",
+    options: ["The 'thumbprint sign'", "The 'groove sign'", "The 'saddle nose deformity'", "The 'safety-pin appearance'"],
+    answer: 1,
+    explanation: "About one-third of patients may have the characteristic '**groove sign**' – a groove-like depression caused by femoral and inguinal lymph node enlargement above and below the inguinal ligament [71, Figure 30.34]."
+  },
+  {
+    q: "The tertiary stage of LGV, following chronic untreated infection, can lead to chronic granulomatous disfiguring fibrosis and scarring of the vulva known as:",
+    options: ["Keratoderma blenorrhagica", "Esthiomene", "Condylomata lata", "Phagadenic ulceration"],
+    answer: 1,
+    explanation: "Women may develop oedema (elephantiasis) of the vulva with the formation of polypoid growths, fistulae, ulceration and chronic granulomatous disfiguring fibrosis and scarring of the vulva with **esthiomene** [27]."
+  },
+  {
+    q: "What is the primary diagnostic method of choice for confirming LGV infection, specifically detecting L serovars of *C. trachomatis*?",
+    options: ["Serology using complement fixation tests", "Microscopy of bubo aspirates", "Detection of *C. trachomatis* nucleic acid using NAATs and confirmation by LGV-specific PCR", "The obsolete Frei test"],
+    answer: 2,
+    explanation: "The diagnostic method of choice is detecting *C. trachomatis* nucleic acid using NAATs and confirmation by **real-time PCR assays for LGV-specific DNA** [28]."
+  },
+  {
+    q: "What is the recommended duration of first-line doxycycline treatment for Lymphogranuloma Venereum (LGV)?",
+    options: ["7 days", "10 days", "14 days", "21 days"],
+    answer: 3,
+    explanation: "Prolonged courses of antibiotics (at least 3 weeks) are required. First line treatment is **Doxycycline 100 mg PO twice daily for 21 days** [29, 30]."
+  },
+  {
+    q: "Chancroid is a genital ulcer disease (GUD) caused by which bacterium?",
+    options: ["*Klebsiella granulomatis*", "*Haemophilus ducreyi*", "*Chlamydia trachomatis* (D-K)", "*Neisseria gonorrhoeae*"],
+    answer: 1,
+    explanation: "Chancroid... is a genital ulcer disease (GUD) caused by the bacterium **Haemophilus ducreyi** [31, 32]."
+  },
+  {
+    q: "What is the pathognomonic description of the ulceration characteristic of chancroid?",
+    options: ["Painless, indurated ulcer with a clean base", "Tender, non-indurated ulcer with undermined margins and purulent exudates", "Small, painful, shallow vesicle clusters", "Beefy red, highly vascular granuloma"],
+    answer: 1,
+    explanation: "The pustule undergoes central necrosis and enlarges, forming a pathognomonic, **tender, non-indurated ulcer with undermined margins and grey or yellow, necrotic, purulent exudates** covering the base [33, 34]."
+  },
+  {
+    q: "What microscopic finding, although having low sensitivity and specificity, is classically associated with smears from chancroidal lesions?",
+    options: ["Donovan bodies within mononuclear cells", "Gram-negative intracellular diplococci", "Sheets of *H. ducreyi* in a 'shoal of fish' pattern", "Iodine-stained inclusion bodies in epithelial cells"],
+    answer: 2,
+    explanation: "Direct detection by microscopy of smears from chancroidal lesions typically shows sheets of the organism in a **'shoal of fish' pattern** [35]."
+  },
+  {
+    q: "Which treatment strategy should be avoided for chancroid in HIV-seropositive patients due to increased risk of treatment failure?",
+    options: ["Prolonged courses of antibiotics", "Aspiration of fluctuant buboes", "Testing for co-existent pathogens", "Single-dose treatment regimens"],
+    answer: 3,
+    explanation: "HIV seropositivity is associated with treatment failure and **single-dose regimens should be avoided in coinfected patients** [36]."
+  },
+  {
+    q: "Granuloma inguinale (Donovanosis) is caused by which organism?",
+    options: ["*Haemophilus ducreyi*", "*Klebsiella pneumoniae*", "*Klebsiella granulomatis*", "*Mycoplasma genitalium*"],
+    answer: 2,
+    explanation: "The causative bacterial organism is **Klebsiella granulomatis** (formerly known as *Calymmatobacterium granulomatis*) [37, 38]."
+  },
+  {
+    q: "What is the most common presentation type of Granuloma Inguinale lesions?",
+    options: ["Hypertrophic (raised irregular edge)", "Sclerotic or cicatricial (fibrous or scar tissue)", "Necrotic (offensive-smelling ulcers)", "Ulcerogranulomatous (beefy red ulcers)"],
+    answer: 3,
+    explanation: "**Ulcerogranulomatous** is the most common type with **beefy red ulcers that bleed when touched** [39, 40]."
+  },
+  {
+    q: "What clinical feature is **not** usual in patients with Granuloma Inguinale, unless other ulcer pathogens are present?",
+    options: ["Genital scarring", "Ulcerogranulomatous lesions", "Lymphadenopathy", "Pseudo-elephantiasis"],
+    answer: 2,
+    explanation: "**Lymphadenopathy is not usual** unless there are other ulcer pathogens present, but subcutaneous extension of granulomas may mimic enlarged lymph nodes (pseudobuboes) [40]."
+  },
+  {
+    q: "What is the pathognomonic diagnostic finding for Granuloma Inguinale using Giemsa, Wright, or Leishman stains on tissue fragments?",
+    options: ["The 'shoal of fish' pattern", "Granular deposits of IgG and/or IgM", "Intracellular diplococci", "Donovan bodies showing bipolar staining ('safety-pin appearance')"],
+    answer: 3,
+    explanation: "The diagnosis is generally made by microscopic identification of **Donovan bodies**. These... show **bipolar staining ('safety-pin appearance')** [104, Figure 30.43]."
+  },
+  {
+    q: "Which characteristic makes *Mycoplasma genitalium* inherently resistant to β-lactam antibiotics?",
+    options: ["Its small genome size", "Its ability to perform gliding motility", "Its lack of a peptidoglycan-containing cell wall", "Its classification as an obligate intracellular parasite"],
+    answer: 2,
+    explanation: "*M. genitalium*... does not have any peptidoglycan-containing cell wall and thus is **inherently resistant to β-lactam antibiotics** [41]."
+  },
+  {
+    q: "According to a UK population survey, what percentage of men infected with *Mycoplasma genitalium* were asymptomatic?",
+    options: ["94.4%", "56.2%", "31.4%", "10%"],
+    answer: 0,
+    explanation: "In a UK population survey, **no symptoms were reported by 94.4% of men** and 56.2% of women [42]."
+  },
+  {
+    q: "Which population group has a higher prevalence risk for *Mycoplasma genitalium* infection?",
+    options: ["White ethnicity", "Hispanic ethnicity", "Black ethnicity", "Asian ethnicity"],
+    answer: 2,
+    explanation: "The risk for *M. genitalium* infection is higher in those of **black ethnicity** [43]."
+  },
+  {
+    q: "What is the recommended first-line treatment regimen for uncomplicated *M. genitalium* infection where macrolide resistance status is unknown, according to BASHH guidelines?",
+    options: ["Moxifloxacin 400 mg PO once daily for 10 days", "Doxycycline 100 mg twice daily for 7 days followed by extended azithromycin (1 g single dose, then 500 mg daily for 2 days)", "Pristinamycin 1 g PO four times daily for 10 days", "Single-dose Azithromycin 1 g PO"],
+    answer: 1,
+    explanation: "First line treatment is Doxycycline 100 mg two times daily for 7 days followed by **azithromycin 1 g PO as a single dose, then 500 mg PO once daily for 2 days** (where the organism is known to be macrolide sensitive or where resistance status is unknown) [44]."
+  },
+  {
+    q: "Why is simultaneous testing for genotypic resistance recommended when diagnosing *Mycoplasma genitalium*?",
+    options: ["To determine if the patient has co-infection with HIV.", "To inform treatment, given the high rate of antimicrobial resistance.", "To confirm the diagnosis, as NAATs are often unreliable.", "To facilitate contact tracing and partner notification."],
+    answer: 1,
+    explanation: "NAATs for *M. genitalium* are now commercially available... **Simultaneous testing for genotypic resistance is recommended to inform treatment**, given the high rate of antimicrobial resistance [45, 46]."
+  },
+  {
+    q: "In complicated *Mycoplasma genitalium* infection (PID/epididymo-orchitis), what is the first-line treatment regimen?",
+    options: ["Ceftriaxone 1 g IM single dose", "Doxycycline 100 mg twice daily for 14 days", "Moxifloxacin 400 mg PO once daily for 14 days", "Amoxicillin 500 mg three times daily for 7 days"],
+    answer: 2,
+    explanation: "For complicated infection (PID/epididymo-orchitis), the recommended treatment is **Moxifloxacin 400 mg PO once daily for 14 days** [47]."
+  }
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

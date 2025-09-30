@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Inherited Disorders of Corniﬁcation Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "What is the mode of inheritance for Ichthyosis vulgaris (IV)?",
+options: ["Autosomal dominant", "X-linked recessive", "Autosomal semidominant", "Autosomal recessive"],
+answer: 2,
+explanation: "Ichthyosis vulgaris (IV) is due to mutations in filaggrin (FLG), which are inherited as an **autosomal semidominant trait** [1]."
+},
+{
+q: "Which specific areas of the body are consistently spared from scaling in patients with Ichthyosis vulgaris (IV)?",
+options: ["The extensor surfaces of the extremities", "The trunk", "The groin and larger flexures", "The scalp"],
+answer: 2,
+explanation: "Ichthyosis vulgaris patients present with scaling mainly on the extensor surfaces and trunk, but **the groin and larger flexures are always spared** [2]."
+},
+{
+q: "What enzyme deficiency causes Recessive X-linked ichthyosis (XLI)?",
+options: ["Transglutaminase-1", "Steroid sulphatase", "Cathepsin C", "Acyl-CoA synthetase"],
+answer: 1,
+explanation: "Recessive X-linked ichthyosis is caused by mutations in the STS gene encoding **steroid sulphatase** [3]."
+},
+{
+q: "Which of the following findings is a frequent extracutaneous association with Recessive X-linked ichthyosis (XLI)?",
+options: ["Deep stromal corneal opacity", "Short stature", "Progressive retinitis pigmentosa", "Dilated cardiomyopathy"],
+answer: 0,
+explanation: "**Deep stromal corneal opacity** is a frequent finding if patients undergo an expert ophthalmological examination in XLI, but it usually does not affect visual acuity [4]."
+},
+{
+q: "Which group of disorders is classified as Mendelian disorders of cornification (MeDOCs) and is characterized clinically by hyperkeratosis or visible scaling or both?",
+options: ["Allergic rhinitis", "Ichthyoses and palmoplantar keratodermas", "Epidermolysis bullosa simplex", "Cutaneous T-cell lymphoma"],
+answer: 1,
+explanation: "The majority of keratinisation disorders are nowadays referred to as Mendelian disorders of cornification (MeDOCs) [5]. From a ‘classic dermatological’ perspective, we distinguish today among the many MeDOC **ichthyoses, PPKs (palmoplantar keratodermas) and a remaining group of miscellaneous keratinisation disorders** [6]."
+},
+{
+q: "What transient skin condition do most Autosomal Recessive Congenital Ichthyosis (ARCI) patients (excluding Harlequin ichthyosis) present as at birth?",
+options: ["Ichthyosis Curth–Macklin", "Ichthyosis linearis circumflexa", "Collodion baby", "Epidermolytic naevus"],
+answer: 2,
+explanation: "Except for Harlequin ichthyosis (HI), most ARCI patients present at birth as **‘collodion babies’** [7]."
+},
+{
+q: "Harlequin ichthyosis (HI) is caused by nonsense and/or frameshift mutations in which gene?",
+options: ["STS", "TGM1", "SPINK5", "ABCA12"],
+answer: 3,
+explanation: "Harlequin ichthyosis is caused by peculiar nonsense and/or frameshift mutations in the **ABCA12** gene [8, 9]. ABCA12 transfers lipids essential for epidermal barrier formation [8]."
+},
+{
+q: "What is reported as the major cause of death in neonates with Harlequin ichthyosis (HI)?",
+options: ["Sepsis", "Respiratory problems", "Hepatic failure", "Renal dysfunction"],
+answer: 1,
+explanation: "**Respiratory problems** are the major cause of death in neonates with Harlequin ichthyosis [10]."
+},
+{
+q: "Deficiency of which enzyme, due to peculiar missense mutations, causes Bathing suit ichthyosis (BSI)?",
+options: ["Sterol regulatory element-binding protein", "Transglutaminase 1 (TG1)", "Phosphoglycerate dehydrogenase", "Tyrosine aminotransferase"],
+answer: 1,
+explanation: "Bathing suit ichthyosis was found to be due to peculiar missense mutations in **TGM1** that render the enzyme TG1 temperature sensitive [11]."
+},
+{
+q: "Lamellar ichthyosis (LI) is clinically characterized by what type of hyperkeratosis?",
+options: ["Large, plate-like, dark-brown hyperkeratoses", "Fine, often whitish or grey scales with marked erythroderma", "Small, light grey scales covering extensor surfaces", "Spiny hyperkeratosis (‘hystrix’ like)"],
+answer: 0,
+explanation: "Lamellar ichthyosis (LI) is used to denote a type of ARCI that is characterised by **large, plate-like, dark-brown hyperkeratoses covering the entire body** [12]."
+},
+{
+q: "What term is used to describe Ichthyosis with hypotrichosis (IH) associated in addition with follicular atrophoderma and hypohidrosis?",
+options: ["Ichthyosis linearis circumflexa (ILC)", "Keratosis linearis–ichthyosis congenita–sclerosing keratoderma (KLICK)", "Ichthyosis Curth–Macklin (ICM)", "Congenital ichthyosis–follicular atrophoderma–hypotrichosis–hypohidrosis (IFAH)"],
+answer: 3,
+explanation: "Congenital ichthyosis–follicular atrophoderma–hypotrichosis–hypohidrosis (**IFAH**) refers to a very similar phenotype to Ichthyosis with hypotrichosis (IH), associated in addition with follicular atrophoderma (e.g. follicular pitting on the dorsal aspects of the hands and fingers) [13]."
+},
+{
+q: "What is the characteristic histological finding associated with Keratinopathic ichthyoses (KPIs) caused by mutations in keratin genes (KRT1, KRT10, KRT2)?",
+options: ["Orthohyperkeratosis with diminished granular layer", "Epidermolytic hyperkeratosis (EHK)", "Acanthosis with subcorneal splitting", "Binuclear cells with perinuclear shells"],
+answer: 1,
+explanation: "Mutations in keratin genes like KRT1, KRT10 or KRT2 are usually associated with **epidermolytic hyperkeratosis (EHK) on histology** [14]."
+},
+{
+q: "In Epidermolytic ichthyosis (EI), patients harboring KRT10 mutations typically exhibit which feature regarding palmoplantar involvement?",
+options: ["Massive PPK leading to deep, bleeding fissures", "Spiky diffuse PPK", "Palms and soles are usually spared", "Diffuse yellowish keratoderma"],
+answer: 2,
+explanation: "In patients harboring KRT10 mutations, **the palms and soles are usually spared** [15]."
+},
+{
+q: "Ichthyosis Curth–Macklin (ICM) is characterized clinically by which feature?",
+options: ["Fine scaling and erythroderma", "Extensive spiny hyperkeratosis (‘hystrix’ like)", "Annular polycyclic red scaly plaques", "Large erosions at birth"],
+answer: 1,
+explanation: "The skin of patients with ICM is characterised by **extensive spiny hyperkeratosis (‘hystrix’ like) covering the entire body** and involving the palms and soles [16]."
+},
+{
+q: "Erythrokeratoderma variabilis (EKV) is typically inherited in an autosomal dominant fashion and caused by mutations in which class of genes?",
+options: ["Keratin genes (KRT)", "Transglutaminase genes (TGM)", "Connexin genes (GJB)", "Serine protease inhibitor genes (SERPIN)"],
+answer: 2,
+explanation: "EKV is usually inherited as autosomal dominant, with dominant negative mutations in **GJB3 encoding connexin 31 or GJB4 encoding connexin 30.3** [17]."
+},
+{
+q: "What is the inheritance pattern of Conradi–Hünermann–Happle syndrome (CHHS)?",
+options: ["Autosomal recessive", "X-linked recessive", "Autosomal dominant", "X-linked dominant"],
+answer: 3,
+explanation: "Conradi–Hünermann–Happle syndrome (CHHS) is an ultra-rare **X-linked dominant** skin disorder that usually affects only females and is lethal in males [18]."
+},
+{
+q: "What characteristic skin pattern, following the lines of Blaschko, is established in CHHS within the first year?",
+options: ["Generalized fine scaling and redness", "Linear and swirling patterns of erythroderma and scaling", "Honeycomb keratoderma", "Reticular ichthyosiform erythroderma"],
+answer: 1,
+explanation: "Within the first year, generalized **linear and swirling patterns of erythroderma and scaling, following the lines of Blaschko**, are established in CHHS [19]."
+},
+{
+q: "The hallmark of Congenital hemidysplasia–ichthyosiform naevus–limb defect (CHILD) syndrome is the CHILD naevus, which shows what unique feature?",
+options: ["A psoriasiform histology", "A strikingly unilateral arrangement with strict midline demarcation", "Generalized hyperkeratosis of the trunk", "Prominent facial involvement"],
+answer: 1,
+explanation: "The hallmark of the CHILD syndrome is the CHILD naevus, which shows a strikingly **unilateral arrangement with a strict midline demarcation** [20]."
+},
+{
+q: "What is the triad of clinical features defining Comèl–Netherton syndrome (CNS)?",
+options: ["Collodion membrane, spastic diplegia, and ichthyosis linearis circumflexa", "Congenital ichthyosis, hair shaft anomalies, and severe atopic diathesis", "Follicular ichthyosis, atrichia, and photophobia", "PPK, woolly hair, and dilated cardiomyopathy"],
+answer: 1,
+explanation: "Comèl–Netherton syndrome (CNS) is characterized by the triad of **congenital ichthyosis, hair shaft anomalies and severe atopic diathesis** [21]."
+},
+{
+q: "Which specific hair shaft anomaly confirms the diagnosis of Comèl–Netherton syndrome (CNS)?",
+options: ["Pili torti", "Monilethrix", "Trichorrhexis invaginata (‘bamboo hair’)", "Sparse, unruly hair"],
+answer: 2,
+explanation: "The hair shaft anomaly of **trichorrhexis invaginata (‘bamboo hair’) confirms the diagnosis** [22]."
+},
+{
+q: "Severe dermatitis–multiple allergies–metabolic wasting (SAM) syndrome is caused by loss-of-function mutations in which gene, leading to deficient membrane expression of its product?",
+options: ["SPINK5", "FLG2", "DSG1", "CDSN"],
+answer: 2,
+explanation: "Loss-of-function mutations in **DSG1** encoding **desmoglein 1** cause the SAM syndrome, resulting in deficient membrane expression of desmoglein 1 [23]."
+},
+{
+q: "Refsum disease (RD) is a neuro-cutaneous lipid storage disorder caused by enzyme deficiency, leading to the accumulation of which branched-chain fatty acid?",
+options: ["Cholesterol sulphate", "Phytanic acid", "Very long-chain fatty acids", "Lactic acid"],
+answer: 1,
+explanation: "Refsum disease (RD) involves the accumulation of a storage product identified as a branched-chain 20-carbon fatty acid (**phytanic acid**) in the plasma and tissues [24]."
+},
+{
+q: "What is the key dietary management strategy for Refsum disease (RD)?",
+options: ["High-protein diet", "Supplementation with medium-chain fatty acids", "Exclusion of sources of chlorophyll and animal fat", "Restricting phenylalanine intake"],
+answer: 2,
+explanation: "**Exclusion of sources of chlorophyll** (phytanic acids) and **animal fat** (phytol) in the diet is mandatory in the treatment of RD [25]."
+},
+{
+q: "What are the distinctive ophthalmological findings associated with Sjögren–Larsson syndrome (SLS)?",
+options: ["Progressive corneal vascularisation", "Congenital asymmetrical cataracts", "Glistening white dots surrounding the fovea", "Deep stromal corneal opacity"],
+answer: 2,
+explanation: "Distinctive ophthalmological findings in SLS are so-called **glistening white dots surrounding the fovea** that are due to crystalline inclusions [26]."
+},
+{
+q: "Keratitis–ichthyosis–deafness (KID) syndrome is caused by mutations in GJB2, which encodes which connexin protein?",
+options: ["Connexin 31", "Connexin 30.3", "Connexin 30", "Connexin 26"],
+answer: 3,
+explanation: "KID syndrome and HID syndrome are related to mutations in **GJB2 encoding connexin 26** [27]."
+},
+{
+q: "Adult patients with Keratitis–ichthyosis–deafness (KID) syndrome have an elevated risk for which malignancy, often arising in dysplastic lesions?",
+options: ["Malignant fibrous histiocytoma", "Melanoma", "Squamous cell carcinoma", "Basal cell carcinoma"],
+answer: 2,
+explanation: "In situ and invasive **squamous cell carcinomas** arising within dysplastic lesions have been reported in several KID patients in adult life [28]."
+},
+{
+q: "What specific finding (Jordan anomaly) is pathognomonic in leukocytes for Neutral lipid storage disease with ichthyosis (NLSDI)?",
+options: ["Hypersegmented neutrophils", "Giant melanosomes", "Atypical lymphocytes", "Lipid droplets"],
+answer: 3,
+explanation: "For diagnostic purposes, it is useful to search for **lipid droplets** in leukocytes (Jordan anomaly) in NLSDI [29]."
+},
+{
+q: "Trichothiodystrophy (TTD) is a heterogeneous group of neuro-cutaneous genodermatoses defined by what hair defect?",
+options: ["Monilethrix", "Unruly hair", "Sulphur-deficient brittle hair", "Atrichia"],
+answer: 2,
+explanation: "Trichothiodystrophy is a rare and heterogeneous group of neuro-cutaneous genodermatoses that have in common a hair defect termed TTD or **sulphur-deficient brittle hair** [30]."
+},
+{
+q: "What is the typical pattern observed on polarising microscopy of the hair in Trichothiodystrophy (TTD)?",
+options: ["Wavy contour", "Tiger-tail pattern", "Glomerule-like curls", "Bamboo hair"],
+answer: 1,
+explanation: "On polarising microscopy the typical **‘tiger-tail pattern’** can be noted [31]."
+},
+{
+q: "Ichthyosis–prematurity syndrome (IPS) is caused by recessive mutations in which gene, encoding a fatty acid transporter?",
+options: ["PHGDH", "SLC27A4 (FATP4)", "SNAP29", "ABCA12"],
+answer: 1,
+explanation: "Ichthyosis–prematurity syndrome (IPS) is caused by recessive mutations in the **FATP4** gene [32, 33]."
+},
+{
+q: "Newborns affected by Ichthyosis–prematurity syndrome (IPS) are at risk for potentially life-threatening asphyxia due to what cause?",
+options: ["Severe cardiac failure", "Bronchial obstruction from keratin plugs", "Hypernatraemic dehydration", "Rapid-onset sepsis"],
+answer: 1,
+explanation: "Affected neonates... suffer from transient, potentially life-threating asphyxia, which is the result of reduced lung function and **bronchial obstruction from keratin plugs** [33]."
+},
+{
+q: "What is the most common ichthyosis-associated malignancy reported in patients with Acquired Ichthyoses?",
+options: ["Multiple myeloma", "Cutaneous T-cell lymphoma", "Hodgkin disease", "Oesophageal carcinoma"],
+answer: 2,
+explanation: "The most common ichthyosis-associated malignancy is **Hodgkin disease** [34]."
+},
+{
+q: "What is the key mechanism by which the keratolytic agent Salicylic acid may cause life-threatening poisoning in neonates?",
+options: ["Hyperglycemia", "Hyponatremia", "Salicylism (systemic toxicity)", "Hepatic failure"],
+answer: 2,
+explanation: "**Systemic toxicity or salicylism** develops when blood concentrations of salicylates exceed 35 mg/dL and it is characterised by nausea, vomiting, confusion, stupor, coma and eventually death [35]."
+},
+{
+q: "Which gene, preferentially expressed in palmoplantar skin, is most commonly mutated in Epidermolytic palmoplantar keratoderma (EPPK)?",
+options: ["KRT1", "KRT16", "KRT9", "KRT10"],
+answer: 2,
+explanation: "EPPK is shown to result from rare mutations in KRT1 and more common mutations in **KRT9**, which is preferentially expressed in palmoplantar skin [36]."
+},
+{
+q: "Which painful symptom in Pachyonychia congenita (PC) often profoundly impacts the quality of life?",
+options: ["Periorificial keratosis", "Oral leukokeratosis", "Focal plantar keratoderma with severe pain", "Axillary cysts"],
+answer: 2,
+explanation: "Although hypertrophic nail dystrophy gave rise to the name of PC, the most problematic manifestation of the disease is focal plantar keratoderma with severe and often profoundly incapacitating **pain** [37]."
+},
+{
+q: "Mal de Meleda, a rare autosomal recessive transgredient keratoderma, is caused by mutations in which gene?",
+options: ["KRT9", "SLURP1", "SERPINB7", "AQP5"],
+answer: 1,
+explanation: "Mal de Meleda is caused by biallelic mutations in **SLURP1** (secreted Ly-6/PLAUR related protein 1) [38]."
+},
+{
+q: "Loricrin keratoderma is caused by mutations in the LOR gene, leading to the expression of an abnormal protein that is transported to which cellular location, where it is thought to interfere with cornification?",
+options: ["Endoplasmic Reticulum (ER)", "Cytoplasm", "Nucleus", "Lamellar bodies"],
+answer: 2,
+explanation: "The mutant loricrin protein is transported to the **nucleus**, where it is thought to interfere with the regulation of cornification [39]."
+},
+{
+q: "Vohwinkel syndrome, characterized by mutilating keratoderma and deafness, is related to mutations in which gene?",
+options: ["KRT1", "JUP", "GJB2", "DSP"],
+answer: 2,
+explanation: "In three unrelated pedigrees with ‘classic’ Vohwinkel syndrome, the mutation p.D66H was found in **GJB2** encoding connexin 26 [40]."
+},
+{
+q: "What is the unique feature of Huriez syndrome compared to adermatoglyphia and Basan syndrome, all of which are allelic disorders due to SMARCAD1 mutations?",
+options: ["Presence of blistering", "Diffuse scleroatrophy of the hand", "Hypoplastic nail changes", "Development of squamous cell carcinoma"],
+answer: 3,
+explanation: "Although they share several features, the development of **squamous cell carcinoma** has only been observed in Huriez syndrome [41]."
+},
+{
+q: "Tylosis with oesophageal cancer (Howel-Evans syndrome) is caused by mutations in RHBDF2, encoding a protease that regulates the maturation of which signaling pathway end-product, leading to hyperproliferation?",
+options: ["Epidermal Growth Factor Receptor (EGFR)", "Vascular Endothelial Growth Factor (VEGF)", "Thymic Stromal Lymphopoietin (TSLP)", "IL-17"],
+answer: 0,
+explanation: "Functional data suggest that mutant RHBDF2 increases signaling through **EGFR** resulting in hyperproliferation and dysregulation of wound repair [42]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

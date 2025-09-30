@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz 2 - Shyphilis Chapter - Rook's</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f8fbff, #e8f0f8);
+      color: #333;
+      max-width: 850px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #004085;
+      font-size: 2.2em;
+      margin-bottom: 10px;
+    }
+    .progress {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: bold;
+      color: #333;
+    }
+    .question {
+      margin-bottom: 25px;
+      border-left: 6px solid #007bff;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease-in-out;
+    }
+    .question p {
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+    .options {
+      margin-top: 10px;
+    }
+    .option-label {
+      display: block;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      background: #f5f8fb;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .option-label:hover {
+      background: #e6f0fc;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .explanation {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 0.95em;
+      color: #333;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+    }
+    .score {
+      font-weight: bold;
+      font-size: 1.4em;
+      text-align: center;
+      margin-top: 40px;
+      color: #004085;
+    }
+    .retry-btn {
+      display: block;
+      margin: 25px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Syphilis Knowledge Quiz - Rook's Chapter 29</h1>
+  <div class="progress" id="progress">Progress: 0 / 0</div>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none">Retry Quiz</button>
+
+  <audio id="correctSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_d9bfa56c0e.mp3"></audio>
+  <audio id="wrongSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_ad7bf1217d.mp3"></audio>
+
+  <script>
+    const questions = [
+    {
+        q: "What is the estimated global prevalence of syphilis per 1000 individuals aged 15–49 years according to WHO 2018 data?",
+        options: ["0.11", "0.53", "1.58", "2.30"],
+        answer: 1,
+        explanation: "WHO estimated global syphilis prevalence at 0.53 per 1000 individuals, with regional variation from 0.11 (European region) to 1.58 (African region). (Page 2)"
+    },
+    {
+        q: "Which histological change is fundamental to all stages of syphilis?",
+        options: ["Caseating granulomas", "Perivascular lymphocytic infiltration with endarteritis obliterans", "Eosinophilic necrosis", "Vasculitic aneurysm formation"],
+        answer: 1,
+        explanation: "The fundamental pathological change is perivascular infiltration of lymphocytes/plasma cells accompanied by intimal proliferation (endarteritis obliterans) in arteries and veins. (Page 3)"
+    },
+    {
+        q: "What is the most characteristic feature of a primary syphilitic chancre?",
+        options: ["Painful ulcer with irregular edges", "Soft, exudative lesion with satellite pustules", "Regular-edged, indurated, button-like ulcer", "Vesicular eruption with central umbilication"],
+        answer: 2,
+        explanation: "Primary chancre appears as a regularly edged, hard, button-like ulcer up to 1cm diameter, typically painless unless secondarily infected. (Page 6)"
+    },
+    {
+        q: "Which feature is NOT characteristic of secondary syphilis rashes?",
+        options: ["Coppery red color", "Intense pruritus", "Symmetrical distribution", "Non-scaling macular lesions"],
+        answer: 1,
+        explanation: "Secondary syphilis rashes are characteristically non-itchy (non-pruritic), coppery red, and symmetrical. Pruritus is atypical. (Page 7)"
+    },
+    {
+        q: "What ocular manifestation is most commonly associated with secondary syphilis?",
+        options: ["Cataracts", "Anterior uveitis", "Panuveitis", "Optic neuritis"],
+        answer: 2,
+        explanation: "Panuveitis is a systemic feature of secondary syphilis. Ocular involvement has re-emerged as an important complication, especially in HIV-positive MSM. (Page 10, 15)"
+    },
+    {
+        q: "Which test remains the gold standard for neurosyphilis diagnosis in CSF?",
+        options: ["CSF VDRL", "CSF PCR for T. pallidum", "CSF FTA-ABS", "CSF protein elevation"],
+        answer: 0,
+        explanation: "CSF VDRL is highly specific for neurosyphilis. While PCR and treponemal antibody tests exist, CSF VDRL remains the standard despite potential false negatives. (Page 20)"
+    },
+    {
+        q: "What is the recommended first-line treatment for early syphilis in non-pregnant adults?",
+        options: ["Doxycycline 100mg BD ×14 days", "Benzathine penicillin G 2.4MU IM single dose", "Ceftriaxone 1g IM ×10 days", "Azithromycin 2g single dose"],
+        answer: 1,
+        explanation: "Benzathine penicillin G 2.4MU IM single dose is first-line for early syphilis. Alternatives are reserved for penicillin-allergic patients. (Page 20)"
+    },
+    {
+        q: "Which condition is a known cause of BIOLOGICAL FALSE POSITIVE non-treponemal tests?",
+        options: ["Systemic lupus erythematosus", "Diabetes mellitus", "Chronic kidney disease", "Hypothyroidism"],
+        answer: 0,
+        explanation: "Autoimmune diseases like SLE cause chronic biological false positives (>6 months). Acute BFPs occur in malaria, pregnancy, viral infections. (Page 19-20)"
+    },
+    {
+        q: "What characterizes the Jarisch-Herxheimer reaction?",
+        options: ["Hypotensive crisis 48h post-treatment", "Acute febrile reaction within 24h of treatment", "Generalized urticaria from penicillin allergy", "Psychotic reaction to procaine"],
+        answer: 1,
+        explanation: "It's an acute febrile reaction mediated by cytokines, occurring within 24h of treatment, with headache/myalgia. Differentiated from penicillin allergy. (Page 22)"
+    },
+    {
+        q: "Congenital syphilis transmission risk is highest when maternal infection occurs during:",
+        options: ["First trimester", "Second trimester", "Third trimester", "Any trimester with similar risk"],
+        answer: 3,
+        explanation: "Transmission can occur in ANY trimester, but risk is highest in primary/secondary stages (which often occur early in pregnancy). (Page 23)"
+    },
+    {
+        q: "Which triad is pathognomonic for late congenital syphilis?",
+        options: ["Sabre tibiae, rhagades, saddle nose", "Hutchinson teeth, interstitial keratitis, eighth nerve deafness", "Clutton joints, mulberry molars, hepatosplenomegaly", "Snuffles, pemphigus syphiliticus, osteochondritis"],
+        answer: 1,
+        explanation: "Hutchinson triad (teeth, interstitial keratitis, sensorineural deafness) is characteristic of late congenital syphilis. (Page 26)"
+    },
+    {
+        q: "What is the preferred treatment for congenital syphilis in a neonate?",
+        options: ["Benzathine penicillin G IM ×1 dose", "Ceftriaxone IV ×10 days", "Aqueous penicillin G IV for 10 days", "Azithromycin oral suspension"],
+        answer: 2,
+        explanation: "Aqueous crystalline penicillin G IV for 10 days is first-line. Benzathine penicillin is inadequate for established infection. (Page 28)"
+    },
+    {
+        q: "Which diagnostic method allows immediate confirmation of secondary syphilis?",
+        options: ["RPR serology", "Dark-field microscopy of lesion exudate", "FTA-ABS test", "X-ray of long bones"],
+        answer: 1,
+        explanation: "Dark-field microscopy demonstrates motile treponemes in primary/secondary lesions, providing immediate diagnosis before seroconversion. (Page 18)"
+    },
+    {
+        q: "In neurosyphilis, which CSF finding is HIGHLY specific when positive?",
+        options: ["Elevated protein >1g/L", "Lymphocytic pleocytosis", "Positive VDRL", "Oligoclonal bands"],
+        answer: 2,
+        explanation: "CSF VDRL is highly specific but insensitive. Pleocytosis and elevated protein are sensitive but non-specific. (Page 20)"
+    },
+    {
+        q: "What is the most common early sign of congenital syphilis?",
+        options: ["Sabre tibiae", "Hutchinson teeth", "Snuffles (syphilitic rhinitis)", "Interstitial keratitis"],
+        answer: 2,
+        explanation: "Profuse serous nasal discharge ('snuffles') containing abundant treponemes is the most frequent early sign, appearing in the first 3 months. (Page 23)"
+    },
+    {
+        q: "Which population has seen the steepest rise in syphilis incidence since 2000 in high-income countries?",
+        options: ["Heterosexual adolescents", "Men who have sex with men (MSM)", "Intravenous drug users", "Healthcare workers"],
+        answer: 1,
+        explanation: "Rates rose notably in MSM due to high-risk behaviors post-ART availability, anonymous partnering via apps, and associated HIV co-infection. (Page 3)"
+    },
+    {
+        q: "What radiological sign in early congenital syphilis indicates metaphyseal destruction?",
+        options: ["Codman triangle", "Wimberger sign", "Phemister triad", "Looser zones"],
+        answer: 1,
+        explanation: "Wimberger sign is bilateral symmetric metaphyseal destruction of proximal tibiae. (Page 24)"
+    },
+    {
+        q: "Which penicillin preparation provides effective serum levels for ~2 weeks after single-dose administration?",
+        options: ["Procaine penicillin G", "Benzyl penicillin", "Benzathine penicillin G", "Amoxicillin"],
+        answer: 2,
+        explanation: "Benzathine penicillin G maintains treponemicidal levels for ~2 weeks, making it ideal for early syphilis. Procaine penicillin requires daily dosing. (Page 21)"
+    },
+    {
+        q: "Which test is MOST likely to remain positive for life after syphilis treatment?",
+        options: ["RPR", "VDRL", "TPHA/TPPA", "Dark-field microscopy"],
+        answer: 2,
+        explanation: "Treponemal tests (TPHA/TPPA/FTA-ABS) typically remain positive for life. Non-treponemal tests (RPR/VDRL) usually become negative with treatment. (Page 22)"
+    },
+    {
+        q: "What is the WHO's 2030 target for syphilis incidence reduction?",
+        options: ["50% reduction", "70% reduction", "90% reduction", "Complete elimination"],
+        answer: 2,
+        explanation: "WHO aims for 90% reduction in syphilis and gonorrhea incidence from 2016 baselines by 2030. (Page 1)"
+    },
+    {
+        q: "Which clinical feature suggests PARENCHYMATOUS neurosyphilis?",
+        options: ["Lightning pains", "Argyll Robertson pupils", "General paralysis with dementia", "Cranial nerve palsies"],
+        answer: 2,
+        explanation: "General paralysis (dementia, psychiatric symptoms, tremors) characterizes parenchymatous neurosyphilis (general paresis). (Page 15)"
+    },
+    {
+        q: "Condylomata lata in secondary syphilis are distinguished from condylomata acuminata by:",
+        options: ["Location in genital region", "Association with HPV", "Broad, moist, hypertrophic papules", "Presence of treponemes on microscopy"],
+        answer: 3,
+        explanation: "Condylomata lata are teeming with T. pallidum, appearing as broad, moist, erosive plaques in moist areas (anus/genitals). (Page 10)"
+    },
+    {
+        q: "In latent syphilis diagnosis, what is an ESSENTIAL investigation?",
+        options: ["Chest X-ray", "Lumbar puncture", "MRI brain", "Echocardiogram"],
+        answer: 0,
+        explanation: "Chest X-ray (to rule out cardiovascular syphilis/aortitis) and normal CSF are required to confirm latent syphilis diagnosis. (Page 12)"
+    },
+    {
+        q: "What complication may the Jarisch-Herxheimer reaction cause in pregnant women?",
+        options: ["Gestational diabetes", "Preterm labor/fetal distress", "Placental abruption", "Preeclampsia"],
+        answer: 1,
+        explanation: "The reaction may induce early labor or fetal distress in pregnancy, warranting corticosteroid pre-treatment in late syphilis. (Page 22)"
+    },
+    {
+        q: "Which organism is the causative agent of syphilis?",
+        options: ["Treponema pertenue", "Treponema pallidum subsp. pallidum", "Treponema carateum", "Leptospira interrogans"],
+        answer: 1,
+        explanation: "T. pallidum subsp. pallidum causes syphilis. Other subspecies cause non-venereal treponematoses (yaws, bejel, pinta). (Page 3)"
+    },
+    {
+        q: "Which diagnostic method detects T. pallidum using fluorescein-labeled antibodies?",
+        options: ["Dark-field microscopy", "Warthin-Starry stain", "FTA-ABS test", "PCR amplification"],
+        answer: 2,
+        explanation: "FTA-ABS (Fluorescent Treponemal Antibody Absorption) uses indirect immunofluorescence with fluorescein-labeled anti-human globulin. (Page 19)"
+    },
+    {
+        q: "What is the primary reason macrolides (e.g., azithromycin) are no longer recommended for syphilis?",
+        options: ["High cost", "Emerging resistance", "Poor CNS penetration", "Severe gastrointestinal side effects"],
+        answer: 1,
+        explanation: "Macrolide resistance (especially to azithromycin) has emerged globally, making them unreliable for treatment. (Page 21)"
+    },
+    {
+        q: "Which skin finding characterizes SECONDARY syphilis?",
+        options: ["Gummatous ulcer", "Leukoderma syphiliticum", "Nodular syphilide", "Heubner arteritis"],
+        answer: 1,
+        explanation: "Leukoderma syphiliticum appears as depigmented macules on hyperpigmented background ('necklace of Venus') during resolving secondary rash. (Page 9)"
+    },
+    {
+        q: "In a pregnant woman with penicillin allergy and early syphilis, what is the BEST approach?",
+        options: ["Use doxycycline", "Administer ceftriaxone", "Desensitize and give penicillin", "Prescribe erythromycin"],
+        answer: 2,
+        explanation: "Penicillin is the only proven effective treatment for preventing congenital syphilis. Desensitization is required for allergic patients. (Page 21)"
+    },
+    {
+        q: "What defines 'early latent' syphilis?",
+        options: ["Infection acquired within past year", "Asymptomatic with positive serology <2 years duration", "Positive CSF without symptoms", "Gummatous lesions on imaging"],
+        answer: 1,
+        explanation: "Early latent syphilis is asymptomatic infection acquired within the preceding 1-2 years. Vertical transmission risk persists in early latency. (Page 12)"
+    },
+    {
+        q: "Which test is used for rapid point-of-care syphilis screening?",
+        options: ["VDRL", "TPHA", "RPR card test", "FTA-ABS"],
+        answer: 2,
+        explanation: "Rapid plasma reagin (RPR) card tests are lateral flow assays usable with fingerprick blood, ideal for resource-limited settings. (Page 19)"
+    },
+    {
+        q: "Osteochondritis in congenital syphilis most commonly affects:",
+        options: ["Skull bones", "Vertebral bodies", "Distal femur/proximal tibia", "Carpal/tarsal bones"],
+        answer: 2,
+        explanation: "Osteochondritis typically involves metaphyses of long bones (distal femur, proximal tibia/fibula), causing pseudoparalysis. (Page 24)"
+    },
+    {
+        q: "Which cardiovascular complication is classic for tertiary syphilis?",
+        options: ["Mitral stenosis", "Aortic regurgitation", "Constrictive pericarditis", "Pulmonary hypertension"],
+        answer: 1,
+        explanation: "Aortic regurgitation from dilation of the aortic root is characteristic of cardiovascular syphilis. (Page 14)"
+    },
+    {
+        q: "What percentage of untreated syphilis patients develop serious late manifestations?",
+        options: ["10–15%", "25–30%", "50–60%", "70–80%"],
+        answer: 1,
+        explanation: "Only 25-30% of untreated patients develop late, crippling, or fatal manifestations; most live without serious symptoms. (Page 5)"
+    },
+    {
+        q: "Which test is MOST sensitive for primary syphilis?",
+        options: ["VDRL", "RPR", "FTA-ABS", "Dark-field microscopy"],
+        answer: 3,
+        explanation: "Dark-field microscopy detects treponemes before seroconversion (sensitivity ~80% in primary lesions). FTA-ABS is most sensitive serological test (93%). (Page 18, Table 29.4)"
+    },
+    {
+        q: "What is the pathological hallmark of congenital syphilis?",
+        options: ["Caseating granulomas", "Obliterative endarteritis", "Amyloid deposition", "Diffuse neutrophilic infiltrates"],
+        answer: 1,
+        explanation: "Congenital syphilis shows obliterative endarteritis with mononuclear/plasma cell infiltration, intimal hyperplasia, and endothelial swelling. (Page 23)"
+    },
+    {
+        q: "Which factor has contributed MOST to the decline of late syphilis in high-income countries?",
+        options: ["Penicillin use", "Syphilis vaccination", "Improved sanitation", "Behavioral interventions"],
+        answer: 0,
+        explanation: "Widespread penicillin use (including inadvertent treatment for other conditions) drastically reduced late syphilis incidence. (Page 12)"
+    },
+    {
+        q: "In neurosyphilis treatment, why is probenecid added to penicillin regimens?",
+        options: ["Prevent allergic reactions", "Enhance CSF penetration", "Reduce renal excretion", "Synergistic treponemicidal effect"],
+        answer: 1,
+        explanation: "Probenecid inhibits renal tubular secretion of penicillin, prolonging serum levels and enhancing CNS penetration. (Page 20)"
+    },
+    {
+        q: "Which finding in an infant suggests congenital syphilis rather than passive antibody transfer?",
+        options: ["Positive RPR at birth", "RPR titer 4x higher than mother's", "Positive FTA-ABS at 3 months", "Elevated CSF protein"],
+        answer: 3,
+        explanation: "CSF abnormalities (pleocytosis, elevated protein, positive VDRL) indicate neurosyphilis. RPR titers >4x maternal levels also suggest infection. (Page 27)"
+    },
+    {
+    q: "What is the characteristic histopathological feature of syphilitic gummas in late syphilis?",
+    options: [
+        "Caseating necrosis with Langhans giant cells",
+        "Granulation tissue with epithelioid cells and necrotic areas",
+        "Fibrinoid necrosis of vessel walls",
+        "Non-specific chronic inflammation with fibrosis"
+    ],
+    answer: 1,
+    explanation: "Gummas in late syphilis show granulation tissue formation with histiocytes, fibroblasts and epithelioid cells, with pronounced endarteritis obliterans and necrotic areas. Spirochetes are rarely demonstrable in these lesions. (Page 14)"
+}
+];
+    let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById('quiz').innerHTML = '';
+      document.getElementById('score').innerText = '';
+      document.getElementById('progress').innerText = `Progress: 0 / ${questions.length}`;
+      document.querySelector('.retry-btn').style.display = 'none';
+
+      questions.forEach((q, i) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+        q.options.forEach((opt, j) => {
+          const optId = `q${i}a${j}`;
+          div.innerHTML += `
+            <div class="options">
+              <input type="radio" name="q${i}" id="${optId}" value="${j}" style="display:none;">
+              <label for="${optId}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+            </div>`;
+        });
+        div.innerHTML += `<div class="explanation" id="explain${i}"></div>`;
+        document.getElementById('quiz').appendChild(div);
+      });
+    }
+
+    function checkAnswer(qIndex, selectedIndex, correctIndex, clickedLabel) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name='q${qIndex}'] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove('correct', 'incorrect');
+        if (idx === correctIndex) label.classList.add('correct');
+        else if (idx === selectedIndex) label.classList.add('incorrect');
+      });
+
+      const explanation = document.getElementById(`explain${qIndex}`);
+      explanation.innerText = questions[qIndex].explanation;
+
+      if (selectedIndex === correctIndex) {
+        score++;
+        document.getElementById('correctSound').play();
+        clickedLabel.parentElement.parentElement.style.transform = 'scale(1.02)';
+      } else {
+        document.getElementById('wrongSound').play();
+        clickedLabel.parentElement.parentElement.style.transform = 'scale(1.02)';
+        setTimeout(() => {
+          clickedLabel.parentElement.parentElement.style.transform = 'scale(1)';
+        }, 150);
+      }
+
+      const answeredCount = answered.filter(Boolean).length;
+      document.getElementById('progress').innerText = `Progress: ${answeredCount} / ${questions.length}`;
+
+      if (answered.every(val => val)) {
+        document.getElementById('score').innerText = `You scored ${score} out of ${questions.length}`;
+        document.querySelector('.retry-btn').style.display = 'block';
+      }
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

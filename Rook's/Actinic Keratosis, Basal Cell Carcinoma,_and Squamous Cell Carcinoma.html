@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Actinic Keratosis, Basal Cell Carcinoma,
+and Squamous Cell Carcinoma</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Actinic Keratosis, Basal Cell Carcinoma,
+and Squamous Cell Carcinoma Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = [
+  {
+    "q": "What is the most common malignancy among White individuals?",
+    "options": ["Melanoma", "Basal cell carcinoma", "Squamous cell carcinoma", "Merkel cell carcinoma"],
+    "answer": 1,
+    "explanation": "Keratinocyte carcinomas, specifically basal cell carcinoma (BCC) and cutaneous squamous cell carcinoma (cSCC), represent the most frequently observed malignancy among White individuals."
+  },
+  {
+    "q": "Which of the following is the major risk factor for BCCs and cSCCs?",
+    "options": ["Human papillomavirus infection", "Exposure to ultraviolet radiation", "Arsenic exposure", "Genetic predisposition"],
+    "answer": 1,
+    "explanation": "The major risk factor for BCCs and cSCCs is exposure to ultraviolet radiation (UVR)."
+  },
+  {
+    "q": "What percentage of NMSCs are BCCs in individuals with fair skin?",
+    "options": ["25%-30%", "50%-60%", "75%-80%", "90%-95%"],
+    "answer": 2,
+    "explanation": "In individuals with fair skin, ~75%-80% of these malignancies are BCCs and up to 25% are SCCs."
+  },
+  {
+    "q": "Which historical figure first noted an etiologic relationship between SCC and chimney soot exposure?",
+    "options": ["Sir Jonathan Hutchinson", "Sir Percivall Pott", "Paul Unna", "Krompecher"],
+    "answer": 1,
+    "explanation": "In 1775, Sir Percivall Pott noted an etiologic relationship between SCC and chimney soot exposure."
+  },
+  {
+    "q": "What is the estimated number of NMSCs occurring in the US in 2012?",
+    "options": ["1.1 million in ~0.8 million individuals", "3.3 million in ~2.0 million individuals", "5.5 million in ~3.3 million individuals", "7.7 million in ~5.0 million individuals"],
+    "answer": 2,
+    "explanation": "An estimated 5.5 million NMSCs occurred in ~3.3 million individuals in the US in 2012."
+  },
+  {
+    "q": "What is the lifetime risk of developing skin cancer in Americans?",
+    "options": ["1 in 10", "1 in 5", "1 in 3", "1 in 2"],
+    "answer": 1,
+    "explanation": "Current estimate is now 1 in 5 Americans will develop skin cancer during their lifetime."
+  },
+  {
+    "q": "In which age group is the incidence of NMSC significantly higher?",
+    "options": ["<20 years", "30-50 years", ">65 years", "All age groups equally"],
+    "answer": 2,
+    "explanation": "In a more recent analysis, the incidence of NMSC was noted to be significantly higher in Americans >65 years of age."
+  },
+  {
+    "q": "What is the male:female ratio for SCC incidence?",
+    "options": ["1:1", "2:1 to 5:1", "1:2", "3:1 to 4:1"],
+    "answer": 1,
+    "explanation": "cSCC is found more frequently in men (M:F = 3:1), especially in younger age groups."
+  },
+  {
+    "q": "Where do over 80% of AKs occur?",
+    "options": ["Areas with most cumulative sun exposure", "Areas with least sun exposure", "Intertriginous areas", "Mucous membranes"],
+    "answer": 0,
+    "explanation": "Over 80% of AKs occur in sites with the most cumulative sun exposure, e.g. the bald scalp, superior helices of the ears, face, dorsal hands, extensor forearms."
+  },
+  {
+    "q": "What is the estimated prevalence of AKs in the US population?",
+    "options": ["Up to 3%", "Up to 12%", "Up to 25%", "Up to 40%"],
+    "answer": 1,
+    "explanation": "AKs are so common that it has been estimated that up to 12% of individuals in the US have them."
+  },
+  {
+    "q": "Which of the following is NOT a risk factor for AK development?",
+    "options": ["Skin phototypes I and II", "Significant cumulative sun exposure", "Prior history of AKs", "Blood type O"],
+    "answer": 3,
+    "explanation": "Risk factors include skin phototypes I and II, significant cumulative sun exposure, a prior history of AKs, increasing age, immunosuppression, and male sex."
+  },
+  {
+    "q": "What is the annual increase in SCC incidence worldwide?",
+    "options": ["0.5%-1%", "1%-2%", "3%-10%", "15%-20%"],
+    "answer": 2,
+    "explanation": "The incidence of cSCC has been rising worldwide in all age groups over the last several decades at an estimated 3%-10% per year."
+  },
+  {
+    "q": "Which locations have a higher risk of death from SCC?",
+    "options": ["Ear, lip, and genitalia", "Forehead and cheeks", "Dorsal hands", "Lower legs"],
+    "answer": 0,
+    "explanation": "In some studies, SCCs located on the ear, lip, and genitalia appear to have a higher risk of death."
+  },
+  {
+    "q": "What is the male:female ratio for BCC incidence?",
+    "options": ["1:1", "1.5-2:1", "3:1", "4:1"],
+    "answer": 1,
+    "explanation": "Men generally have higher rates of BCC than do women (1.5-2:1)."
+  },
+  {
+    "q": "Which histopathologic patterns of BCC are more likely to metastasize?",
+    "options": ["Nodular", "Superficial", "Morpheaform, infiltrating, metatypical, basosquamous", "Fibroepithelial"],
+    "answer": 2,
+    "explanation": "Cases of metastatic BCC are more likely from tumors with aggressive histopathologic patterns (morpheaform, infiltrating, metatypical, basosquamous)."
+  },
+  {
+    "q": "What is the estimated age-adjusted mortality rate for BCC?",
+    "options": ["0.02 per 100,000", "0.12 per 100,000", "0.26 per 100,000", "1.24 per 100,000"],
+    "answer": 1,
+    "explanation": "The age-adjusted mortality rate for BCC has been estimated at 0.12 per 100,000."
+  },
+  {
+    "q": "Which of the following is NOT an environmental exposure risk factor for BCC and cSCC?",
+    "options": ["Exposure to UVR", "Ionizing radiation", "Arsenic", "High-fat diet"],
+    "answer": 3,
+    "explanation": "Environmental exposures include UVR, ionizing radiation, arsenic, and other chemicals, but not specifically high-fat diet."
+  },
+  {
+    "q": "What is the typical latency period from arsenic exposure to tumor development?",
+    "options": ["1-5 years", "5-10 years", "20-40 years", "50-60 years"],
+    "answer": 2,
+    "explanation": "The typical latency period from arsenic exposure to tumor development is 20-40 years."
+  },
+  {
+    "q": "Which HPV types are associated with SCC development in epidermodysplasia verruciformis?",
+    "options": ["HPV-1 and 2", "HPV-6 and 11", "HPV-5 and 8", "HPV-16 and 18"],
+    "answer": 2,
+    "explanation": "Infection with the HPV types referred to as EV- or beta-types (HPV-5 and others) is observed in epidermodysplasia verruciformis."
+  },
+  {
+    "q": "How much greater is the incidence of SCC in organ transplant recipients compared to the general population?",
+    "options": ["5-10 times", "10-20 times", "30-250 times", "500-1000 times"],
+    "answer": 2,
+    "explanation": "The incidence of SCC is 30-250 times greater in organ transplant recipients than in the general population."
+  },
+  {
+    "q": "Which medication has been associated with reduced development of cSCCs in transplant patients?",
+    "options": ["Cyclosporine", "Tacrolimus", "Sirolimus", "Prednisone"],
+    "answer": 2,
+    "explanation": "Several studies have shown that in renal transplant patients, sirolimus, an mTOR inhibitor, reduced the development of cSCCs when compared to calcineurin inhibitors."
+  },
+  {
+    "q": "What percentage of patients receiving BRAF inhibitors develop cSCCs or keratoacanthomas?",
+    "options": ["Up to 5%", "Up to 25%", "Up to 50%", "Up to 75%"],
+    "answer": 1,
+    "explanation": "Up to 25% of patients receiving selective BRAFV600 inhibitors can develop either cSCCs or keratoacanthomas."
+  },
+  {
+    "q": "Which genetic syndrome is characterized by defects in unscheduled DNA repair?",
+    "options": ["Basal cell nevus syndrome", "Xeroderma pigmentosum", "Epidermodysplasia verruciformis", "Dyskeratosis congenita"],
+    "answer": 1,
+    "explanation": "Xeroderma pigmentosum (XP) consists of a group of autosomal recessive disorders characterized by defects in unscheduled DNA repair."
+  },
+  {
+    "q": "What is the median age of cSCC and BCC appearance in XP patients?",
+    "options": ["1 year", "8 years", "20 years", "40 years"],
+    "answer": 1,
+    "explanation": "cSCCs and BCCs appear at an early age (median age, 8 years) in XP patients."
+  },
+  {
+    "q": "Which syndrome is associated with mutations in PTCH1?",
+    "options": ["Bazex-Dupré-Christol syndrome", "Basal cell nevus syndrome", "Rombo syndrome", "Ferguson-Smith syndrome"],
+    "answer": 1,
+    "explanation": "BCNS is an autosomal dominant disorder due to an inactivating mutation in PTCH1."
+  },
+  {
+    "q": "What is the most common clinical presentation of AKs?",
+    "options": ["Smooth erythematous macule", "Rough erythematous macule/papule with white to yellow scale", "Hyperpigmented plaque", "Deep nodule"],
+    "answer": 1,
+    "explanation": "The typical AK lesion is a rough erythematous macule or papule with white to yellow scale."
+  },
+  {
+    "q": "Which variant of AK may be difficult to distinguish from melanoma?",
+    "options": ["Hypertrophic AK", "Pigmented AK", "Lichenoid AK", "Atrophic AK"],
+    "answer": 1,
+    "explanation": "Pigmented AKs can at times be difficult to distinguish from reticulated seborrheic keratoses, lentigines, or even the lentigo maligna subtype of cutaneous melanoma."
+  },
+  {
+    "q": "What is the term used for actinic keratosis of the lip?",
+    "options": ["Actinic cheilitis", "Bowen disease", "Leukoplakia", "Lichen planus"],
+    "answer": 0,
+    "explanation": "Actinic cheilitis is the term used to describe the characteristic changes that occur on the lower vermilion lip of individuals with moderate to severe photodamage."
+  },
+  {
+    "q": "What is another name for cSCC in situ?",
+    "options": ["Paget disease", "Bowen disease", "Extramammary Paget disease", "Bowenoid papulosis"],
+    "answer": 1,
+    "explanation": "cSCC in situ is commonly called Bowen disease."
+  },
+  {
+    "q": "Which of the following is NOT a typical presentation of invasive cSCC?",
+    "options": ["Papulonodular", "Plaque-like", "Papillomatous", "Macular hypopigmented"],
+    "answer": 3,
+    "explanation": "Invasive cSCCs are often papulonodular, but can be plaque-like, papillomatous, or even vegetating, but not typically macular hypopigmented."
+  },
+  {
+    "q": "What may be a sign of perineural invasion in cSCC?",
+    "options": ["Pruritus", "Paresthesias, anesthesia, and pain", "Erythema", "Edema"],
+    "answer": 1,
+    "explanation": "Paresthesias, anesthesia, and pain may be signs of perineural involvement."
+  },
+  {
+    "q": "Which staging system uses high-risk factors to further subdivide T2 cSCC?",
+    "options": ["AJCC TNM system", "Brigham and Women's Hospital system", "Clark level system", "Breslow thickness system"],
+    "answer": 1,
+    "explanation": "In the Brigham and Women's Hospital staging system, high-risk factors are employed to further subdivide T2 into T2a and T2b."
+  },
+  {
+    "q": "What is the characteristic architecture of a keratoacanthoma?",
+    "options": ["Linear", "Volcano-like", "Nodular", "Plaque-like"],
+    "answer": 1,
+    "explanation": "A keratoacanthoma typically has a 'volcano-like' architecture with a core filled with cornified material."
+  },
+  {
+    "q": "Which variant of SCC is considered a low-grade malignancy?",
+    "options": ["Adenosquamous carcinoma", "Verrucous carcinoma", "Spindle cell carcinoma", "Desmoplastic carcinoma"],
+    "answer": 1,
+    "explanation": "Verrucous carcinoma is a rare, well-differentiated variant of SCC which is considered a low-grade malignancy."
+  },
+  {
+    "q": "What is the dermoscopic hallmark of BCC?",
+    "options": ["Pigment network", "Arborizing vessels", "Blue-gray dots", "White streaks"],
+    "answer": 1,
+    "explanation": "The dermoscopic hallmark of BCC is the presence of well-focused arborizing vessels in conjunction with foci of microulceration."
+  },
+  {
+    "q": "Which histologic feature is characteristic of BCC?",
+    "options": ["Stromal retraction around tumor islands", "Keratin pearls", "Melanin in all tumor cells", "Epidermal atrophy"],
+    "answer": 0,
+    "explanation": "A characteristic feature of BCC is retraction of the stroma around the tumor islands, creating microscopically visible clefts."
+  },
+  {
+    "q": "What percentage of non-morpheaform BCCs <2 cm can be excised with 4-mm margins?",
+    "options": ["50%", "75%", "90%", "98%"],
+    "answer": 3,
+    "explanation": "In 98% of cases of non-morpheaform BCCs <2 cm in diameter, 4-mm margins are adequate for removal."
+  },
+  {
+    "q": "Which treatment has the highest cure rate for recurrent BCCs?",
+    "options": ["Standard excision", "Radiation therapy", "Mohs micrographic surgery", "Curettage with electrodesiccation"],
+    "answer": 2,
+    "explanation": "Mohs micrographic surgery had a long-term recurrence rate of 5.6% for recurrent BCCs, superior to all other modalities."
+  },
+  {
+    "q": "What is a disadvantage of radiation therapy for skin cancer?",
+    "options": ["Short treatment course", "Excellent cosmetic outcome", "Lack of margin control", "Low cost"],
+    "answer": 2,
+    "explanation": "Disadvantages of radiation therapy include lack of margin control, poor cosmesis in some patients, a prolonged course of therapy, and increased risk for future skin cancers."
+  },
+  {
+    "q": "Which topical treatment is FDA-approved for superficial BCCs?",
+    "options": ["5-fluorouracil", "Imiquimod 5%", "Diclofenac sodium", "Tretinoin"],
+    "answer": 1,
+    "explanation": "The 5% formulation of imiquimod is FDA-approved for the treatment of superficial BCCs."
+  },
+  {
+    "q": "What is the clearance rate of imiquimod for SCC in situ?",
+    "options": ["30%-40%", "50%-60%", "73%-88%", "90%-95%"],
+    "answer": 2,
+    "explanation": "For SCC in situ, clearance rates of 73%-88% at 3-6 months have been reported with imiquimod."
+  },
+  {
+    "q": "Which drug inhibits Src kinase signaling and tubulin polymerization for AK treatment?",
+    "options": ["Tirbanibulin", "5-fluorouracil", "Imiquimod", "Diclofenac sodium"],
+    "answer": 0,
+    "explanation": "Tirbanibulin, a drug that inhibits Src kinase signaling and tubulin polymerization, has been recently approved as a 1% ointment for the treatment of AKs."
+  },
+  {
+    "q": "What is the response rate of cemiplimab for locally advanced cSCC?",
+    "options": ["15%", "30%", "44%", "60%"],
+    "answer": 2,
+    "explanation": "Cemiplimab led to overall response rates (ORRs) of 44% for locally advanced cSCC."
+  },
+  {
+    "q": "Which pathway do vismodegib and sonidegib inhibit?",
+    "options": ["MAPK pathway", "Hedgehog signaling pathway", "PI3K-AKT pathway", "Wnt pathway"],
+    "answer": 1,
+    "explanation": "Vismodegib and sonidegib are hedgehog signaling pathway inhibitors used to treat advanced BCC."
+  },
+  {
+    "q": "What is a common side effect of hedgehog pathway inhibitors?",
+    "options": ["Dysgeusia", "Hypertension", "Hyperglycemia", "Tachycardia"],
+    "answer": 0,
+    "explanation": "Common side effects of hedgehog pathway inhibitors include dysgeusia (<40% of patients), nausea, reduced appetite, weight loss, muscle spasms, diarrhea, alopecia, and fatigue."
+  },
+  {
+    "q": "Which medication has been shown to reduce the number of AKs and NMSCs?",
+    "options": ["Nicotinamide", "Aspirin", "Metformin", "Statins"],
+    "answer": 0,
+    "explanation": "Nicotinamide has been shown to reduce the number of AKs and NMSCs in clinical trials."
+  },
+  {
+    "q": "What is the most effective primary prevention for skin cancer?",
+    "options": ["Vitamin D supplementation", "UV exposure programs", "Sun protection campaigns", "High-fat diet"],
+    "answer": 2,
+    "explanation": "Primary prevention programs focused on lowering UV exposure appear to be having a beneficial effect in reducing the incidence of skin cancer."
+  }
+];
+
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
