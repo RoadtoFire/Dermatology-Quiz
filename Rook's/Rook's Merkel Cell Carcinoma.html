@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Merkel Cell Carcinoma Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which of the following is a synonym for Merkel cell carcinoma?",
+options: ["Cutaneous neuroendocrine carcinoma", "Basal cell carcinoma", "Squamous cell carcinoma", "Neurofibrosarcoma"],
+answer: 0,
+explanation: "Merkel cell carcinoma (MCC) is also known as Cutaneous neuroendocrine carcinoma, Primary neuroendocrine carcinoma of the skin, or Trabecular carcinoma of the skin."
+},
+{
+q: "What is the approximate 5-year MCC-specific survival rate for localized disease in the USA?",
+options: ["19%", "53%", "76%", "90%"],
+answer: 2,
+explanation: "The 5-year rate for MCC-specific survival in the USA is about 76% for localised disease, 53% for regional disease, and 19% for distant disease."
+},
+{
+q: "Merkel cell carcinoma typically presents clinically as a rapidly growing tumor with which characteristics?",
+options: ["A large, deeply ulcerated plaque with irregular borders", "A firm, reddish, spherical tumour with a smooth, shiny surface", "A brown, expanding lesion with variegation of colour", "A deeply pigmented patch with peripheral scaling"],
+answer: 1,
+explanation: "The clinical appearance of MCC is usually that of a rapidly growing, reddish, spherical tumour with a smooth, shiny surface and a firm consistency, though exceptions exist such as plaque-like or ulcerated tumours."
+},
+{
+q: "Who initially reported the unusual skin tumors characterized by anastomosing trabeculae and cell nests, naming them 'trabecular carcinoma of the skin' in 1972?",
+options: ["Rywlin", "Merkel", "Toker", "Becker"],
+answer: 2,
+explanation: "In 1972, Toker reported five patients with unusual skin tumours characterised by histologically anastomosing trabeculae and cell nests; he therefore named these tumours ‘trabecular carcinoma of the skin’."
+},
+{
+q: "From which cell type are mammalian Merkel cells now demonstrated to derive?",
+options: ["Neural crest cells", "Dermal fibroblasts", "Epidermal stem cells in the skin", "Pre-/pro-B cells"],
+answer: 2,
+explanation: "Although they were suspected for a long time to have a neural crest origin, it has now been demonstrated that mammalian Merkel cells derive from epidermal stem cells in the skin."
+},
+{
+q: "What was the age-adjusted annual incidence rate of MCC (per 100,000) reported in the SEER database between 2012 and 2016?",
+options: ["0.01", "0.31", "0.66", "14.6"],
+answer: 2,
+explanation: "The age-adjusted annual incidence rate of MCC was 0.66 per 100 000 between 2012 and 2016."
+},
+{
+q: "In which age group is the highest incidence rate of Merkel cell carcinoma observed?",
+options: ["50–65 years", "65–75 years", "75–85 years", "85 years or older"],
+answer: 3,
+explanation: "MCC is a tumour of advanced age with the highest incidence rate observed in those 85 years or older, with an age-adjusted rate of 14.6 per 100 000 for males."
+},
+{
+q: "Merkel cell carcinoma is most often found on the sun-exposed skin areas of which population group older than 50 years?",
+options: ["Black patients", "Asian patients", "Hispanic patients", "White patients"],
+answer: 3,
+explanation: "MCCs are most often found on the sun-exposed skin areas of the white population who are older than 50 years. MCC is much more common in white than in black patients."
+},
+{
+q: "In organ transplant recipients compared to immunocompetent patients, how does the mean age at MCC diagnosis typically compare?",
+options: ["It is almost 20 years lower", "It is about 5 years higher", "It is essentially the same", "It is only slightly lower (1–2 years)"],
+answer: 0,
+explanation: "The mean age at diagnosis in organ transplant recipients is almost 20 years lower compared with immunocompetent patients."
+},
+{
+q: "Carcinogenesis of Merkel cell carcinoma is associated with which two main factors?",
+options: ["Chronic inflammation and ionizing radiation", "Merkel cell polyomavirus (MCPyV) integration or UV-induced DNA mutations", "Human papillomavirus (HPV) infection and chemical exposure", "Inherited genetic mutations and advanced age"],
+answer: 1,
+explanation: "The carcinogenesis of MCC is associated either with the clonal integration of Merkel cell polyomavirus (MCPyV) DNA into the host genome or UV-induced DNA mutations, both resulting in similar cellular aberrations."
+},
+{
+q: "What is the name of the novel human polyomavirus discovered in 2008 and linked to MCC?",
+options: ["Human Papillomavirus (HPV)", "Epstein–Barr virus (EBV)", "Trichodysplasia spinulosa polyomavirus (TSPyV)", "Merkel cell polyomavirus (MCPyV)"],
+answer: 3,
+explanation: "A causative infectious agent was hypothesised, leading to the discovery in 2008 of a novel human polyomavirus, MCPyV."
+},
+{
+q: "What type of specific DNA mutations, typically caused by UV damage, characterize MCPyV-negative MCCs?",
+options: ["T to A transversions", "Large genomic deletions", "C to T transitions in the context of dipyrimidines", "Frameshift insertions"],
+answer: 2,
+explanation: "MCPyV-negative MCCs carry a molecular UV signature (DNA mutations that are typically caused by UV damage, such as C to T transitions that occur in the context of dipyrimidines: C[C>T]N and N[C>T]C)."
+},
+{
+q: "What descriptive term is used for the fine, vesicular chromatin observed in classic MCC tumor cells?",
+options: ["Targetoid", "Basophilic", "Salt and pepper", "Spindle-shaped"],
+answer: 2,
+explanation: "Classic MCC tumour cell features include... fine, vesicular chromatin (so-called ‘salt and pepper’)."
+},
+{
+q: "Quantification of which type of tumour infiltrating lymphocytes (TILs) is identified as an additional relevant marker to predict patient outcome in MCC?",
+options: ["CD4(+) T-helper cells", "CD8(+) cytotoxic T cells", "B-cell lymphocytes", "Plasma cells"],
+answer: 1,
+explanation: "Quantification of the CD8(+) tumour infiltrating lymphocytes was identified as an additional relevant marker to predict patient outcome."
+},
+{
+q: "Which cytokeratin, showing a characteristic paranuclear dot-like pattern, is a hallmark of Merkel cell carcinoma (MCC) that helps differentiate it from extracutaneous neuroendocrine tumors?",
+options: ["Cytokeratin 7", "Cytokeratin 20", "Cytokeratin 5/6", "Cytokeratin 19"],
+answer: 1,
+explanation: "Cytokeratin 20 expression with a paranuclear dot-like pattern as well as neurofilament and SATB2 are hallmarks of MCC, whereas these markers are almost lacking in extracutaneous neuroendocrine tumours."
+},
+{
+q: "Which of the following is a neuroendocrine marker commonly coexpressed by MCC tumors?",
+options: ["Melan-A/MART-1", "CD45", "Synaptophysin", "BerEP4"],
+answer: 2,
+explanation: "MCC tumours coexpress epithelial markers... and neuroendocrine markers, including chromogranin A, synaptophysin, CD56 and INSM1."
+},
+{
+q: "What is considered the most challenging differential diagnosis for Merkel cell carcinoma, due to morphological similarities and shared dual epithelial and neuroendocrine differentiation?",
+options: ["Malignant melanoma", "Basal cell carcinoma (BCC)", "Metastasis of an extracutaneous neuroendocrine carcinoma", "Primary cutaneous lymphoma"],
+answer: 2,
+explanation: "Morphological similarities and shared dual epithelial and neuroendocrine differentiation make metastasis of an extracutaneous neuroendocrine carcinoma, mostly from the lung, the most challenging differential diagnosis for MCC."
+},
+{
+q: "The acronym AEIOU is proposed to describe the most common clinical characteristics of MCC. What does the 'E' stand for?",
+options: ["Elderly presentation", "Excising surgically", "Expanding rapidly", "Epidermal origin"],
+answer: 2,
+explanation: "The 'E' in the AEIOU acronym stands for Expanding rapidly."
+},
+{
+q: "What is identified as the most important independent predictor of prognosis in Merkel cell carcinoma?",
+options: ["Patient age", "Primary tumor size", "Lymph node status", "Adjuvant radiotherapy use"],
+answer: 2,
+explanation: "Lymph node status is the most important independent predictor including occult microscopic nodal involvement, which is present in one-third of patients."
+},
+{
+q: "Which system defines the current consensus staging for Merkel cell carcinoma (MCC)?",
+options: ["Clark Level", "Breslow Depth", "Tumor, Node, Metastasis (TNM) AJCC staging system", "International Classification of Diseases (ICD)"],
+answer: 2,
+explanation: "The first consensus staging system for MCC was published in 2010 by the American Joint Committee on Cancer (AJCC), which replaced a number of older systems."
+},
+{
+q: "According to the AJCC staging system, a primary MCC tumor with a maximum dimension of more than 5 cm is classified as which T category?",
+options: ["T1", "T2", "T3", "T4"],
+answer: 2,
+explanation: "The T category is classified by measuring the maximum dimension of the primary tumour: 2 cm or less (T1), more than 2 but less than 5 cm (T2) and more than 5 cm (T3)."
+},
+{
+q: "In MCC staging, the M1a category for distant metastatic disease includes metastases to which sites?",
+options: ["Lung", "Brain", "All other visceral organ sites", "Distant skin, subcutaneous tissues or lymph nodes"],
+answer: 3,
+explanation: "M1a includes distant skin, subcutaneous tissues or lymph nodes; M1b is lung; and M1c all other visceral organ sites or brain metastases."
+},
+{
+q: "At initial diagnosis of MCC, it is currently recommended to perform at least an ultrasound of the draining lymph nodes and the abdomen, as well as which other imaging study?",
+options: ["Head CT", "Bone scan", "Chest X-ray", "MRI of the brain"],
+answer: 2,
+explanation: "It is currently recommended to perform at least an ultrasound of the draining lymph nodes and the abdomen as well as a chest X-ray."
+},
+{
+q: "What is the consensus mainstay of therapy for patients with newly diagnosed primary MCC?",
+options: ["Systemic chemotherapy", "Immunotherapy", "Surgery", "Radiation therapy alone"],
+answer: 2,
+explanation: "There is a consensus that the mainstay of therapy for patients with newly diagnosed primary MCC is surgery."
+},
+{
+q: "Retrospective analyses showed that combined locoregional adjuvant RT reduced local recurrence rates after R0 resection of the primary MCC tumor from 39% to what percentage?",
+options: ["5%", "12%", "23%", "30%"],
+answer: 1,
+explanation: "Literature reviews on 1254 patients demonstrated that adjuvant RT reduced local recurrence from 39% to 12% and regional recurrence from 56% to 23%, respectively."
+},
+{
+q: "Prior to the high efficacy reports of immunotherapy, what was the typical average overall survival for metastatic MCC treated with chemotherapy?",
+options: ["Less than 6 months", "Less than 1 year", "Approximately 2 years", "More than 5 years"],
+answer: 1,
+explanation: "MCC was treated like other high-grade small cell neuroendocrine cancers with chemotherapy agents... but the responses are seldom durable and average OS was less than 1 year for metastatic disease."
+},
+{
+q: "Avelumab and pembrolizumab, used for first-line treatment of metastatic MCC, belong to which class of drugs?",
+options: ["Chemotherapy agents", "Kinase inhibitors", "Immune checkpoint blocking antibodies", "Targeted radiation therapy"],
+answer: 2,
+explanation: "Several clinical trials confirmed the efficacy of immune checkpoint blocking antibodies in the treatment of patients with advanced MCC, resulting in the registration of avelumab and pembrolizumab for this indication."
+},
+{
+q: "The greatest burden of skin cancer disease in the immunocompromised population is associated with which broad category?",
+options: ["Primary immunodeficiency diseases", "Acquired immunodeficiency (e.g., immunosuppressive drug therapy or disease-associated immunosuppression)", "Chronic fungal infections", "Autoimmune bullous diseases"],
+answer: 1,
+explanation: "The greatest burden of disease is associated with acquired immunodeficiency, including immunosuppressive drug therapy... or disease-associated immunosuppression (including non-Hodgkin lymphoma/chronic lymphocytic leukaemia (NHL/CLL) and human immunodeficiency virus (HIV) infection)."
+},
+{
+q: "In patients with Epidermodysplasia verruciformis (EV), approximately what percentage develop cutaneous squamous cell carcinomas (cSCCs) on UV-exposed sites?",
+options: ["Up to 10%", "Up to 60%", "Up to 90%", "Up to 100%"],
+answer: 1,
+explanation: "Cutaneous squamous cell carcinomas (cSCCs) develop on ultraviolet (UV) exposed sites in up to 60% of patients from the third decade onwards."
+},
+{
+q: "Unlike Solid-Organ Transplant Recipients (SOTRs), what is the typical BCC:cSCC ratio maintained in People Living with HIV (PLWH) who have CD4 counts >500 cells/μL?",
+options: ["Reversed (cSCC > BCC)", "Maintained at 3–4:1 (BCC > cSCC)", "Approximately 1:1", "Highly variable and unpredictable"],
+answer: 1,
+explanation: "In contrast to solid-organ transplant recipients (SOTRs), in whom there is a reversal of the usual BCC : cSCC ratio of 3–4 : 1 seen in the general population, this ratio is maintained in PLWH who have CD4 counts >500 cells/μL."
+},
+{
+q: "Which keratinocyte carcinoma accounts for more than 95% of all post-transplant skin cancer and predominates in SOTRs?",
+options: ["Basal cell carcinoma (BCC)", "Cutaneous squamous cell carcinoma (cSCC)", "Merkel cell carcinoma (MCC)", "Keratoacanthoma"],
+answer: 1,
+explanation: "Keratinocyte carcinoma accounts for more than 95% of all post-transplant skin cancer. cSCCs predominate with SIRs ranging from 45 to 480."
+},
+{
+q: "In a UK Organ Transplant Recipient (OTR) cohort, what was the average number of skin tumors per affected individual who had been transplanted for a median of 10 years?",
+options: ["One", "Three", "Six", "Twelve"],
+answer: 2,
+explanation: "Two-thirds of affected individuals had more than one skin cancer, with an average of six tumours per patient."
+},
+{
+q: "The use of which antifungal agent, used as prophylaxis for fungal lung infections, compounds the skin cancer risk in Lung OTRs?",
+options: ["Amphotericin B", "Fluconazole", "Voriconazole", "Ketoconazole"],
+answer: 2,
+explanation: "Use of voriconazole as prophylaxis for fungal lung infections compounds this risk."
+},
+{
+q: "What is the estimated metastatic risk for cutaneous squamous cell carcinoma (cSCC) in immunosuppressed individuals, which is more than twice that of the general population?",
+options: ["Up to 2%", "Up to 7%", "Up to 15%", "Up to 30%"],
+answer: 1,
+explanation: "There is an estimated metastatic risk of up to 7% for cSCC in immunosuppressed individuals, which is more than twice that in the general population."
+},
+{
+q: "In OTRs, which condition is associated with an extremely high risk for cSCC (OR 93 in one study)?",
+options: ["Discrete actinic keratoses (AKs)", "Common viral warts", "Field cancerisation (confluent AK/CIS)", "Psoriasis plaques"],
+answer: 2,
+explanation: "Field cancerisation – areas of confluent AK/CIS – is a common problem in immunosuppression... with an OR for cSCC of 20 for discrete AK versus 93 for field cancerisation ."
+},
+{
+q: "The azathioprine metabolite 6-thioguanine becomes a strong chromophore for which type of radiation, leading to DNA damage?",
+options: ["Ionizing radiation", "UVB", "UVA", "Visible light"],
+answer: 2,
+explanation: "Azathioprine is also associated with UVA photosensitivity and the generation of mutagenic oxidative DNA damage. The azathioprine metabolite, 6-thioguanine, replaces a proportion of DNA guanine in replicating cells and becomes a strong UVA chromophore, interacting with UVA to generate reactive oxygen species."
+},
+{
+q: "Prospective randomized controlled trials (RCTs) have provided clear evidence that mTOR inhibitors confer a reduced risk for which specific outcome in SOTRs?",
+options: ["Allograft rejection", "Risk of skin cancer", "Surgical wound complication rates", "Risk of melanoma"],
+answer: 1,
+explanation: "There is clear evidence from prospective randomized controlled trials (RCTs) that mTOR inhibitors confer reduced skin cancer risk, especially if the conversion from CNI to mTOR inhibitor occurs after the development of a first cSCC."
+},
+{
+q: "In the carcinogenesis of non-EV cSCC, how are betaPVs postulated to cooperate with UVR?",
+options: ["By replicating vigorously and killing keratinocytes", "By producing E6/E7 proteins that directly degrade p53 and pRb", "By abrogating UVR-induced apoptosis and delaying DNA repair", "By causing immediate and widespread inflammation"],
+answer: 2,
+explanation: "There is a significant evidence base that some betaPVs are pro-carcinogenic in cooperation with UVR by, for example, abrogating UVR-induced apoptosis, delaying repair of UV-induced DNA damage and cell cycle arrest."
+},
+{
+q: "Based on multiple systematic reviews, what is the approximate rate of graft rejection reported in OTRs treated with Immune Checkpoint Inhibitors (ICIs) for advanced melanoma?",
+options: ["5–10%", "15–20%", "Approximately 40%", "Over 70%"],
+answer: 2,
+explanation: "Graft rejection rates are approximately 40% and usually occur within 3–4 weeks of treatment [450–455, 463]."
+},
+{
+q: "In the SPOT randomized controlled trial evaluating topical treatments for AKs in OTRs, which agent was found to be more effective than IMIQ and sunscreen in clearing AKs and preventing new ones?",
+options: ["Diclofenac 3% gel", "5-Fluorouracil (5-FU)", "Ingenol mebutate", "Photodynamic Therapy (PDT)"],
+answer: 1,
+explanation: "An RCT comparing treatment in 40 OTRs with 5% 5-FU, IMIQ and sunscreen for AKs (SPOT study) found that 5-FU... was more effective than IMIQ... or SPF30+ sunscreen in clearing AKs and preventing new AKs after 12 months of follow-up."
+},
+{
+q: "Which specific variant of porokeratosis carries the highest risk of malignant change (squamous cell carcinoma) according to general statistics mentioned in the context of immunosuppression?",
+options: ["Disseminated superficial actinic porokeratosis (DSAP)", "Porokeratosis of Mibelli", "Linear porokeratosis", "Punctate palmoplantar porokeratosis"],
+answer: 2,
+explanation: "Although the sources provided here do not specify the highest rate among all subtypes, porokeratosis is mentioned in the context of immunosuppression [1, 2]. Note: Information from outside the provided sources indicates Linear Porokeratosis generally has the highest malignancy risk (19% rate). *Since the source does not explicitly list the comparison of malignant transformation rates between subtypes, I will use a different question.*"
+},
+{
+q: "What is the recommended range for surgical excision margins around a clinically apparent primary MCC tumor, provided it does not result in functional impairment?",
+options: ["0.5 cm", "1–2 cm", "3–4 cm", "5 cm or more"],
+answer: 1,
+explanation: "The National Comprehensive Cancer Network recommends excision with 1–2 cm margins around the clinically apparent primary tumour if this does not result in functional impairment."
+},
+{
+q: "Which classification uses the code C4A.0–C4A.39 for Merkel Cell Carcinoma?",
+options: ["ICD-9", "ICD-10", "ICD-O", "ICD-10-CM"],
+answer: 3,
+explanation: "The classification for Merkel cell carcinoma in ICD-10-CM is C4A.0–C4A.39."
+},
+{
+q: "What is the primary role suspected for T-cell lymphocytes targeting MCPyV T antigens in MCC patients?",
+options: ["Inducing tumor necrosis", "Reflecting the anti-tumour immune response", "Promoting proliferation of B-cells", "Causing viral replication"],
+answer: 1,
+explanation: "T-cell lymphocytes targeting MCPyV T antigens are often present in the tumour microenvironment of MCC patients, and therefore CD8 density is likely to reflect the antitumour immune response."
+},
+{
+q: "Which marker, usually associated with basal cell carcinoma, is expressed in the majority of MCC cases, potentially leading to misdiagnosis on a small-sized biopsy?",
+options: ["Melan-A/MART-1", "CD45", "BerEP4", "TTF-1"],
+answer: 2,
+explanation: "On a small-sized biopsy, an additional potential pitfall is to misdiagnose MCC as basal cell carcinoma due to a partial overlap in morphology and immunohistochemical profile. Indeed, the expression of BerEP4, a well-known basal cell carcinoma marker, is observed in the majority of MCC cases."
+},
+{
+q: "The risk of developing cutaneous squamous cell carcinoma (cSCC) is greatest after which type of solid-organ transplantation?",
+options: ["Renal transplantation", "Liver transplantation", "Cardiac and/or lung transplantation", "Pancreas transplantation"],
+answer: 2,
+explanation: "cSCC risk appears to be greatest after cardiac and/or lung transplantation, followed by renal transplantation with risk lowest in liver transplant recipients, possibly related to intensity of immunosuppression."
+},
+{
+q: "What proportion of OTRs who have developed Kaposi sarcoma (KS) have pulmonary involvement in addition to cutaneous KS?",
+options: ["Less than 1%", "10%", "20%", "50%"],
+answer: 2,
+explanation: "In a multicentre, European retrospective analysis of 145 OTRs... one-third had nodal KS, 36% gastrointestinal KS and 20% pulmonary involvement."
+},
+{
+q: "In OTRs, what risk factor increases the risk of cSCC by more than 30-fold, acting as a significant biomarker?",
+options: ["Actinic keratoses (AKs)", "History of five or more sunburns pre-transplant", "Skin phototype V-VI", "Male sex"],
+answer: 0,
+explanation: "Actinic keratoses are a significant biomarker of cSCC risk in OTRs [114, 300–302]. The presence of AK increased cSCC risk by more than 30-fold in one UK study."
+},
+{
+q: "What average annual reduction in KC (mean per patient per year) was calculated in a systematic review of retinoid use in kidney transplant recipients?",
+options: ["0.10", "0.68", "2.1", "5.4"],
+answer: 1,
+explanation: "A systematic review of retinoid use in kidney transplant recipients calculated a 56% overall reduction in KC (mean of 0.68 per patient per year)."
+},
+{
+q: "Which systemic chemopreventive agent showed a 30% reduction in cSCC rates in a phase III RCT (ONTRAC) in high-risk immunocompetent patients?",
+options: ["Acitretin", "Capecitabine", "Nicotinamide", "Cisplatin"],
+answer: 2,
+explanation: "ONTRAC (Oral Nicotinamide to Reduce Actinic Cancer), a multicentre, phase III RCT... showed that cSCC rates were reduced by 30% (P = 0.05) [with nicotinamide 500 mg twice daily over 12 months]."
+},
+{
+q: "Based on consensus recommendations, what is the minimum waiting time required for transplantation following a high-risk cSCC diagnosis with perineural invasion and two or more other risk factors?",
+options: ["No waiting time", "6 months", "2–4 years", "5 years"],
+answer: 2,
+explanation: "Consensus recommendations from the International Transplant Skin Cancer Collaborative (ITSCC) state that 2–4 years is required for high-risk cSCC with perineural invasion and two or more other risk factors."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

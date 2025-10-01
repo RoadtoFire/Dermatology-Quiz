@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Psychodermatology 2 Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [ { q: "The interface between dermatology and psychiatry/psychology is often referred to as 'psychocutaneous medicine' or which specific subspecialty?", options: ["Dermatology-Psychiatry Liaison", "Psychodermatology", "Neuro-dermatology", "Functional Dermatology"], answer: 1, explanation: "The interface between dermatology and psychiatry/psychology is known as ‘psychocutaneous medicine’ or ‘psychodermatology’." }, { q: "Which type of interaction describes primary psychiatric disease presenting to healthcare professionals as a perceived dermatological disorder (e.g., delusional infestation)?", options: ["Primarily cutaneous disorders exacerbated by psychological factors", "Psychiatric illness developing as a result of skin disease", "Primary psychiatric disease presenting to dermatology HCPs", "Co-morbidity of a skin disease with another psychiatric disorder"], answer: 2, explanation: "Primary psychiatric disease presenting to dermatology healthcare professionals (HCPs) as a perceived dermatological disorder includes examples like delusional infestation, body dysmorphic disorder, dermatitis artefacta and trichotillosis." }, { q: "Which model of psychodermatology service provision is considered optimal for managing disorders where a primary psychiatric disorder presents via the skin and the patient lacks insight?", options: ["A well-informed dermatologist who refers to a remote psychiatrist", "A dermatologist who refers to a psychologist as a clinical adjacency", "A dermatologist and a psychiatrist who see patients concurrently in the clinic", "A dermatologist who relies on patient advocacy and support groups"], answer: 2, explanation: "The model where a psychiatrist and dermatologist see patients concurrently is optimal in managing disorders where there is a primary psychiatric disorder presenting via the skin and the patient lacks insight." }, { q: "What is considered the core principle of the 'golden rules of psychodermatology' that must be applied concurrently?", options: ["Screen for anxiety and depression", "Exclude organic disease and treat both the dermatological and psychological disease simultaneously", "Prioritize treatment of the skin condition over psychological issues", "Ensure patient adherence to medication through shared decision-making"], answer: 1, explanation: "The ‘golden rules of psychodermatology’ are: Exclude organic disease, and Appropriately assess and treat the dermatological disease at the same time as appropriately assessing and treating the psychological disease." }, { q: "Which condition is listed as a primarily cutaneous disorder that can be exacerbated by psychological and emotional factors?", options: ["Delusional infestation", "Dermatitis artefacta", "Psoriasis", "Body dysmorphic disorder"], answer: 2, explanation: "Primarily cutaneous disorders that can be exacerbated by psychological and emotional factors, such as psoriasis and eczema." }, { q: "Which inflammatory skin condition showed changes in the brain in response to 'disgust' images during functional magnetic resonance imaging (MRI) studies?", options: ["Atopic eczema", "Chronic urticaria", "Alopecia areata", "Psoriasis"], answer: 3, explanation: "Functional magnetic resonance imaging (MRI) studies of patients with psoriasis show changes in the brain in response to ‘disgust’ images." }, { q: "Anxiety, depression, and suicidal ideation are reported to be more common in patients with Psoriasis than in patients with which other condition?", options: ["Alopecia areata", "Eczema", "Chronic urticaria", "Nodular prurigo"], answer: 1, explanation: "Anxiety, depression and suicidal ideation are more common [in psoriasis patients] than in patients with eczema, acne or alopecia." }, { q: "Which scale is used to assess stigmatisation in psoriasis and eczema, as well as mental illness?", options: ["Dermatology Life Quality Index (DLQI)", "SCORAD score", "Stigma scale for mental illness", "Rosenberg self-esteem scale"], answer: 3, explanation: "The Rosenberg self-esteem scale... has been used to assess stigmatisation in psoriasis and eczema as well as mental illness." }, { q: "A true primary delusion is a false, unshakeable belief that arises from internal processes. What is an example of an isolated phenomenon defined as a monosymptomatic hypochondriacal psychosis?", options: ["Schizophrenia", "Delusional infestation", "Nihilistic delusion in severe depression", "Major depressive disorder"], answer: 1, explanation: "Primary delusions can be an isolated phenomenon (a monosymptomatic hypochondriacal psychosis such as delusional infestation) or part of a broader psychosis." }, { q: "Which term is now considered inappropriate for Delusional Infestation (DI) because it suggests a phobic disorder rather than a delusional disorder?", options: ["Ekbom disease", "Delusional parasitosis", "Parasitophobia", "Monosymptomatic delusional hypochondriasis"], answer: 2, explanation: "The terms used prior to DI are now inappropriate as they refer to ‘phobias’ (DI is a delusional not a phobic disorder)." }, { q: "What is the estimated incidence of Delusional Infestation (DI) per million people per year, although this is likely an underestimate?", options: ["5", "10", "17", "25"], answer: 2, explanation: "Incidence and prevalence... are estimated at 17 per million people per year, although this is probably an underestimate." }, { q: "In approximately what percentage of all cases is Delusional Infestation (DI) secondary to underlying organic disease?", options: ["5%", "30%", "60%", "90%"], answer: 2, explanation: "Delusional infestation may be... Secondary to organic disease (Table 84.1); this occurs in approximately 60% of all cases." }, { q: "What specific tactile hallucination (sensations of crawling on the skin) is described by patients with Delusional Infestation (DI)?", options: ["Tinnitus", "Formication", "Cacosmia", "Pins and needles"], answer: 1, explanation: "Patients with DI, particularly secondary to certain drugs, will describe formication (sensations of crawling on the skin), itch, pain and burning sensations of the skin or the subcutaneous tissues." }, { q: "What is the term for the clinical finding where patients with Delusional Infestation (DI) bring specimens of the organisms or materials they believe are infesting them?", options: ["Münchausen sign", "Hollow history", "Specimen sign", "Pseudologia fantastica"], answer: 2, explanation: "Many will bring along specimens of the organisms that they believe are infesting them (Figure 84.3). This has been termed the ‘specimen sign’." }, { q: "When managing Delusional Infestation (DI), why do psychodermatologists generally avoid prescribing pimozide?", options: ["High cost", "Cardiotoxic risks", "Poor efficacy", "High dependence potential"], answer: 1, explanation: "Most psychodermatologists now avoid pimozide due to its cardiotoxic risks." }, { q: "Which class of medication is generally recommended as the first line pharmacological treatment for Delusional Infestation?", options: ["Sedating antihistamines", "Atypical antipsychotics", "SSRIs", "Tricyclic antidepressants"], answer: 1, explanation: "Antipsychotics in very low doses are the first line of pharmacological treatment... atypical antipsychotics are probably more effective and have a better side effect profile than conventional antipsychotics." }, { q: "Olanzapine, used in treating DI, has a higher affinity as an antagonist for which receptor compared to dopamine?", options: ["Alpha-adrenergic", "Serotonin", "Histamine", "Muscarinic"], answer: 1, explanation: "Olanzapine has a higher affinity as a serotonin blocker than a dopamine antagonist and can be effective in surprisingly small doses." }, { q: "The prognosis for Delusional Infestation is favorable, with up to 75% of patients responding to treatment, but recurrence of symptoms may occur in up to 33% of patients, especially in those who have not controlled their abuse of which substances?", options: ["Opiates and benzodiazepines", "Recreational drugs and alcohol", "Dopaminergic medications", "Antidepressants and antihistamines"], answer: 1, explanation: "recurrence of DI symptoms may occur in up to 33% of patients (especially those who have not managed to control their recreational drug and alcohol abuse)." }, { q: "Olfactory Reference Syndrome (ORS) is characterized by an intrinsic smell (emitted from the patient). This is contrasted with extrinsic smells, commonly associated with which other conditions?", options: ["Dementia or Parkinson disease", "Temporal lobe epilepsy or schizophrenia", "Bipolar disorder or depression", "Multiple sclerosis or substance abuse"], answer: 1, explanation: "The smell in ORS is described as being emitted from the patient – that is, intrinsic as opposed to extrinsic (the latter commonly described by patients with temporal lobe epilepsy or schizophrenia)." }, { q: "Which organic disease is listed as a potential cause of secondary Olfactory Reference Syndrome (ORS)?", options: ["Depression", "Schizophrenia", "Temporal lobe epilepsy", "Borderline personality disorder"], answer: 2, explanation: "Secondary ORS is secondary to organic disease such as multiple sclerosis, temporal lobe epilepsy or recreational drug usage." }, { q: "What must be done to exclude a differential diagnosis for Olfactory Reference Syndrome (ORS) where the patient has a genetic amino acid metabolic syndrome leading to a fish odour?", options: ["MRI of the brain", "Urinalysis for trimethylamine (TMA)", "Neurological investigation", "Serum creatinine levels"], answer: 1, explanation: "Urinalysis should be used to exclude trimethylaminuria." }, { q: "Which pharmacological agent is used first line for Olfactory Delusions, along with appropriate treatment of the skin?", options: ["Mood stabilizers (e.g., topiramate)", "Antidepressants (usually SSRIs)", "Antipsychotics (in high doses)", "Duloxetine"], answer: 1, explanation: "First line treatment [for olfactory delusions]: Antidepressants (usually SSRIs) together with appropriate treatment of the skin." }, { q: "Many dermatologists treat Morgellons syndrome as a variant of which condition, due to the commonality of symptoms like crawling sensations and filamentous fibers?", options: ["Body dysmorphic disorder (BDD)", "Chronic urticaria", "Delusional infestation (DI)", "Factitious dermatitis"], answer: 2, explanation: "Many dermatologists point to the commonalities between this constellation of symptoms and patients with DI [delusional infestation]. Most dermatologists consider Morgellons to be a variant of DI and assess and manage the patients accordingly." }, { q: "Studies of obsessive–compulsive behaviour in dermatology out-patients estimate it is present in up to what percentage of patients (though this figure may include BDD)?", options: ["3%", "15%", "25%", "50%"], answer: 2, explanation: "Studies of obsessive–compulsive behaviour in dermatology out-patients estimate that it is present in up to 25% of patients (background prevalence in general population up to 3% of adults), but this may include some with BDD." }, { q: "What term should generally be avoided when referring to Body Dysmorphic Disorder (BDD) because BDD is not a phobic condition?", options: ["Dermatological non-disease", "Dysmorphophobia", "Delusional BDD", "Adonis complex"], answer: 1, explanation: "Synonyms and inclusions: Dysmorphophobia (best not used since the condition is not a ‘phobia’)." }, { q: "BDD is surprisingly common, occurring in what percentage of the general population?", options: ["0.1–0.5%", "1–2%", "5–10%", "15–20%"], answer: 1, explanation: "BDD is surprisingly common, occurring in 1–2% of the general population." }, { q: "What highly serious co-morbidity is common in BDD, with up to 25% of patients acting on this ideation?", options: ["Alcoholism", "Dermatitis artefacta", "Suicidal ideation", "Anorexia nervosa"], answer: 2, explanation: "Co-morbid affective disease is common, as is suicidal ideation (up to 25% of patients will act on their suicidal ideation)." }, { q: "What are the two treatments of choice for Body Dysmorphic Disorder (BDD)?", options: ["Antipsychotics and Hypnosis", "SNRIs and EMDR", "SSRIs and CBT", "Tricyclics and Relaxation techniques"], answer: 2, explanation: "Selective serotonin reuptake inhibitors and CBT are the treatments of choice." }, { q: "Which type of psychodermatological patient is much more likely to be dissatisfied with the results of dermatological or aesthetic surgery?", options: ["Those with Delusional Infestation", "Patients with Chronic Urticaria", "Patients with Body Dysmorphic Disorder", "Patients with Dermatitis Artefacta"], answer: 2, explanation: "What is clear is that patients with BDD are much more likely to attend for cosmetic/aesthetic procedures but also much more likely to be dissatisfied with the results of the surgical intervention." }, { q: "In Lichen Simplex Chronicus (LSC), the itch/scratch cycle leads to the development of thickened skin and further itch propagation due to the ingrowth of which structure?", options: ["Scar tissue", "New nerve ingrowth", "Hypopigmentation", "Folliculitis"], answer: 1, explanation: "Once the scratch habit is established, thickened lichenified skin with new nerve ingrowth leads to propagation of the itch and establishment of lichen simplex chronicus or nodular prurigo." }, { q: "Nodular prurigo patients often represent two populations: an early-onset atopic group and a later-onset non-atopic group. Which group is predominantly female?", options: ["Early-onset atopic group", "Later-onset non-atopic group", "Both groups are equally mixed", "Neither group shows sex predominance"], answer: 1, explanation: "The earlier-onset group consists of men and women, but the older group is predominantly female." }, { q: "What is the term for the clinical sign in nodular prurigo where the midline area of the mid-back is spared of lesions because the individual cannot reach that area to scratch?", options: ["Dermatological worry beads", "Cow’s milk sign", "Butterfly sign", "Atrophic scarring"], answer: 2, explanation: "The ‘butterfly sign’ of mid-back sparing is where the individual cannot reach that area of skin." }, { q: "What immediate sensation replaces the pruritus when a patient with nodular prurigo scratches until the cessation known as 'orgasm cutanée' occurs?", options: ["Guilt", "Pain and soreness", "Formication", "Relief and euphoria"], answer: 1, explanation: "The change from itch to pain is quite sudden and this abrupt cessation has been described as ‘orgasm cutanée’. The scratching continues until the pruritus is relieved and is replaced by soreness and pain." }, { q: "Skin picking disorder occurs in what percentage of dermatology patients overall, with the majority of these cases associated with underlying pathological picking?", options: ["0.5%", "2%", "10%", "25%"], answer: 1, explanation: "This disorder occurs in 2% of dermatology patients, but the majority of these have pathological picking associated with atopic and other cutaneous diseases." }, { q: "Which systemic condition is listed as a medical cause of self-excoriating behavior?", options: ["Borderline personality disorder", "Porphyria cutanea tarda", "Delusions of parasitosis", "Hypochondriasis"], answer: 1, explanation: "Medical causes [of self-excoriating behaviour] include: Urticaria, Uraemia, Cholestatic hepatitis, Xerosis, Cutaneous dysaesthesia, Porphyria cutanea tarda, Malignancies." }, { q: "Acné excoriée (Picker’s acne) is considered a variant of skin picking disorder with lesions largely confined to which area?", options: ["Scalp", "Trunk", "Extremities", "Face"], answer: 3, explanation: "The condition should be considered a variant of skin picking disorder with the lesions largely confined to the face." }, { q: "In the treatment of Acné excoriée, why is Isotretinoin typically used in ultra-low doses (e.g., 5–10 mg/day or 20 mg once weekly)?", options: ["To reduce risk of teratogenicity", "To monitor for affective symptoms (side effects)", "To ensure full clearance of comedones", "Because of potential drug interactions with SSRIs"], answer: 1, explanation: "Isotretinoin (usually in ultra-low doses, e.g. 5–10 mg/day or 20 mg once weekly; careful monitoring is necessary for all potential side effects but especially affective symptoms)." }, { q: "Trichotillosis is the compulsion to pull out hair. What ball-like aggregation of hair in the stomach or small intestine is a rare, serious complication?", options: ["Rapunzel syndrome", "Trichobezoar", "Trichorhizophagia", "Trichophagia"], answer: 1, explanation: "Trichobezoars are ball-like aggregations of vegetable or fibre-like materials in the stomach and small intestine, seen almost exclusively in girls and young women with trichotillosis." }, { q: "Dermatitis artefacta differs from deliberate self-harm in that patients with dermatitis artefacta generally exhibit which behavior regarding their actions?", options: ["Intend to feign illness for external gain", "Use bizarre physical signs", "Hide the responsibility for their actions from doctors", "Exhibit a passive personality disorder"], answer: 2, explanation: "Dermatitis artefacta... patients hide the responsibility for their actions from their doctors. Deliberate self-harm differs from dermatitis artefacta in that patients will often own that they are ‘mutilating’ their skin." }, { q: "What clinical sign is characteristic of corrosive liquids being used to create factitious skin lesions, where the substance has been uncontrolled and allowed to run over the skin?", options: ["Geometrical edges", "Tonsure pattern", "Drip sign", "Mona Lisa smile"], answer: 2, explanation: "Characteristically, these areas may show the ‘drip sign’, where corrosive liquids have been uncontrolled and allowed to run over the skin." }, { q: "In the management of Dermatitis Artefacta, what is the generally advocated approach regarding confronting the patient about their self-infliction?", options: ["Confrontation is mandatory to establish trust", "Confrontation should only occur if external gain is present", "Confrontation should be direct and aggressive", "Generally, most psychodermatologists advocate not confronting the patient unless there are specific benefits"], answer: 3, explanation: "The dilemma has always been whether patients should be confronted or not. Generally, most psychodermatologists advocate not confronting the patient unless there are specific benefits (secondary gain, fugue states, etc.)." }, { q: "Malingering is the intentional production of false or exaggerated symptoms motivated by external incentives. Which of the following is an example of an external incentive?", options: ["Avoiding a psychiatric diagnosis", "Seeking financial compensation", "Gaining emotional support from family", "Adopting the sickness role"], answer: 1, explanation: "The essential feature of malingering is the intentional production of false or grossly exaggerated physical or psychological symptoms, motivated by external incentives such as... seeking financial compensation." }, { q: "What is the hallmark of Münchausen syndrome, which is a chronic, severe, and dramatic subtype of factitious disease?", options: ["Exclusively dermatological complaints", "Recurrent, repetitive pattern of complaint in different hospitals (peregrination)", "Focus on singular, mild symptoms", "Fabrication imposed on another (by proxy)"], answer: 1, explanation: "The essential elements are the recurrent nature of the illness, and the frequency and similarity of the repetitive pattern of the complaint in different hospitals (peregrination)." }, { q: "For Dermatitis Simulata, which physical sign is used by clinicians to distinguish it from a genuine dermatological disease?", options: ["Linear, bizarre lesions", "Microscopic necrotic debris", "Lesions that can be removed by aqueous or alcohol swabs", "Angulated ulceration"], answer: 2, explanation: "These discolorations [used to simulate disease] can be removed by aqueous or alcohol swabs and analysed if necessary. Sugar crusts dissolve easily in water, keratin ones do not." }, { q: "Factitious and Induced Illness (previously Münchausen syndrome by proxy) in a child can often be suspected because the reported symptoms are inconsistent with the presented health and symptoms fail to appear in the absence of which individual?", options: ["The father", "A certain parent (usually the mother)", "The sibling", "A social worker"], answer: 1, explanation: "The reported symptoms are inconsistent with the presenting health and the symptoms fail to appear in the absence of a certain parent (usually the mother)." }, { q: "In the UK, which demographic group exhibits the highest rate of completed suicide (11 per 100,000)?", options: ["Women aged 15–24 years", "Men aged 45–49 years", "Adolescents with BDD", "Elderly patients with Chronic Urticaria"], answer: 1, explanation: "The rates of completed suicide in the UK are 11 per 100 000. Rates are higher in men than women and highest in men aged 45–49 years." }, { q: "Which type of mood disorder is defined by a chronic state of depression that may not be severe enough to meet the criteria for major depression, persisting for most of the day for at least 2 years?", options: ["Bipolar disorder", "Dysthymia", "Major depressive disorder", "Schizophrenia"], answer: 1, explanation: "Dysthymia. This is a chronic state of depression that may not be severe enough to meet the criteria for major depression. A depressed mood must be present for most of the day on most days for at least 2 years." }, { q: "What is one potential consequence of delayed adequate treatment of acne with isotretinoin, as recognized by recent studies?", options: ["Increased risk of scarring", "Harm to mental health", "Developing resistance to future retinoids", "Higher risk of staphylococcal infection"], answer: 1, explanation: "There still remains enough doubt about the validity of a relationship between isotretinoin and mood changes to advise that clinicians need specifically to enquire about depression at each out-patient visit... delays in adequate treatment may result in harm to mental health." } ]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

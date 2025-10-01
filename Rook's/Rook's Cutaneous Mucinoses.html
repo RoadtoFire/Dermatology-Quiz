@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Cutaneous Mucinoses Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which specific stain is typically needed to highlight mucin deposition changes in the dermis, often used at pH 2.5?",
+options: ["Periodic acid–Schiff (PAS)", "Colloidal iron", "Alcian blue", "Haematoxylin and eosin (H&E)"],
+answer: 2,
+explanation: "To highlight mucin deposition changes, special stains are usually needed such as Alcian blue at pH 2.5 (negative at 0.4) or colloidal iron and toluidine blue at pH 4.0."
+},
+{
+q: "The classification of cutaneous mucinoses is primarily divided into which two main groups?",
+options: ["Autoimmune and infectious", "Primary (idiopathic) and secondary", "Epithelial and mesenchymal", "Benign and malignant"],
+answer: 1,
+explanation: "The cutaneous mucinoses are divided into two groups: primary (idiopathic) cutaneous mucinoses in which the mucin deposit is the main histological feature, and secondary mucinoses in which histological mucin deposition is only an additional finding."
+},
+{
+q: "What characteristic helps distinguish mucin from other substances on a histological stain?",
+options: ["It is periodic acid–Schiff (PAS) positive", "It is hyaluronidase insensitive", "It is hyaluronidase sensitive and PAS negative", "It stains intensely red with H&E"],
+answer: 2,
+explanation: "Mucin is hyaluronidase sensitive and periodic acid–Schiff (PAS) negative."
+},
+{
+q: "Which specific immunoglobulin type is frequently associated with the monoclonal gammopathy seen in Scleromyxoedema?",
+options: ["Immunoglobulin A (IgA)", "Immunoglobulin M (IgM)", "Immunoglobulin E (IgE)", "Immunoglobulin G lambda (IgG lambda)"],
+answer: 3,
+explanation: "Haematological systemic implications of scleromyxoedema include Monoclonal gammopathy (> immunoglobulin G lambda) (which is a diagnostic criterion in 100% of cases)."
+},
+{
+q: "Lichen myxoedematosus (LM) is defined as a chronic, idiopathic cutaneous mucinosis characterized by abnormal dermal mucin deposition and a variable degree of what two other microscopic features?",
+options: ["Epidermal necrosis and lymphocytic infiltrate", "Fibrosis and fibroblast proliferation", "Subcorneal pustule formation and epidermal atrophy", "Acantholysis and granuloma formation"],
+answer: 1,
+explanation: "Lichen myxoedematosus (LM) is a chronic, idiopathic cutaneous mucinosis characterised by lichenoid papules, nodules and/or plaques due to abnormal dermal mucin deposition and a variable degree of fibrosis and fibroblast proliferation in the absence of thyroid disease."
+},
+{
+q: "Scleromyxoedema typically affects adults within which age range?",
+options: ["10–20 years", "30–80 years", "80 years or older", "Any age with equal distribution"],
+answer: 1,
+explanation: "Scleromyxoedema usually affects adults between the ages of 30 and 80 years. The mean age of patients is 59 years."
+},
+{
+q: "Which clinical sign, referring to deep longitudinal folding of the skin, is typical when Scleromyxoedema involves the glabella?",
+options: ["Doughnut sign", "Shar-Pei sign", "Leonine face", "Orange peel appearance"],
+answer: 2,
+explanation: "The glabella typically is involved with deep longitudinal folding that gives the appearance of a leonine face."
+},
+{
+q: "The 'doughnut sign' seen over the proximal interphalangeal joints in Scleromyxoedema is characterized by which specific lesion morphology?",
+options: ["A targetoid lesion with central blistering", "A central depression surrounded by an elevated rim due to skin thickening", "A perfectly round, hyperpigmented papule", "An ulcerated nodule with a purple undermined edge"],
+answer: 1,
+explanation: "Over the proximal interphalangeal joints, a central depression surrounded by an elevated rim (due to the skin thickening) is referred to as the ‘doughnut sign’."
+},
+{
+q: "Which is listed as the most significant cause of death linked to Scleromyxoedema?",
+options: ["Progression to Hodgkin lymphoma", "Septic complications linked to IVIG therapy", "Dermatoneuro syndrome (fever, convulsions, coma)", "Acute renal failure"],
+answer: 2,
+explanation: "The main causes of death include dermatoneuro syndrome (scleromyxoedema with concomitant fever, convulsions and coma), cardiovascular complications and haematological malignancies."
+},
+{
+q: "What is considered the first-line therapy for both skin involvement and extracutaneous manifestations of Scleromyxoedema?",
+options: ["Systemic steroids", "Melphalan", "Thalidomide", "Intravenous immunoglobulin therapy (IVIG)"],
+answer: 3,
+explanation: "Intravenous immunoglobulin therapy (alone or in combination with other drugs) has gained widespread acceptance as the first line therapy for both skin involvement and extracutaneous manifestations."
+},
+{
+q: "Which condition is characterized by the microscopic triad of diffuse dermal mucin deposition, fibroblast proliferation, and fibrosis?",
+options: ["Localised lichen myxoedematosus", "Scleromyxoedema", "Scleroedema", "Reticular erythematous mucinosis"],
+answer: 1,
+explanation: "Scleromyxoedema is characterised by a triad of microscopic features: (i) a diffuse deposit of mucin... (ii) an increase in collagen deposition; and (iii) a proliferation of irregularly arranged fibroblasts."
+},
+{
+q: "Which clinical feature is characteristic of Scleromyxoedema, distinguishing it from Scleroderma (systemic sclerosis)?",
+options: ["Presence of papules", "Sclerodactyly", "AntiScl70 antibody positivity", "Raynaud phenomenon"],
+answer: 0,
+explanation: "Scleroderma (systemic sclerosis) is differentiated from scleromyxoedema by the absence of papules, and by the presence of Antinuclear antibodies, Anticentromere antibody, and AntiScl70 antibody."
+},
+{
+q: "What percentage of Scleromyxoedema patients experience neurological symptoms, such as carpal tunnel syndrome, seizures, or psychosis?",
+options: ["3%", "10%", "30%", "60%"],
+answer: 2,
+explanation: "Neurological systemic implications, including central nervous system symptoms (memory loss, vertigo, gait problems, stroke, seizures, psychosis, dermatoneuro syndrome), occur in 30% of cases."
+},
+{
+q: "Localised lichen myxoedematosus (LM) is distinguished from Scleromyxoedema by the absence of which two key features?",
+options: ["Sclerotic features and paraproteinaemia", "Papules and nodules", "Dermal mucin deposition and fibroblast proliferation", "Thyroid disease and systemic involvement"],
+answer: 0,
+explanation: "In localised LM... There are no sclerotic features, no paraproteinaemia, no systemic involvement and no association with thyroid disease."
+},
+{
+q: "Which subtype of localised lichen myxoedematosus is primarily found exclusively on the dorsal aspect of the hands and extensor surface of the distal forearms?",
+options: ["Discrete papular lichen myxoedematosus", "Cutaneous (papular) mucinosis of infancy", "Nodular lichen myxoedematosus", "Acral persistent papular mucinosis"],
+answer: 3,
+explanation: "In acral persistent papular mucinosis, multiple ivory to skin-coloured papules develop exclusively on the dorsal aspect of the hands and extensor surface of the distal forearms."
+},
+{
+q: "Which demographic group shows a female predominance (3:1) in Acral persistent papular mucinosis?",
+options: ["Discrete papular LM", "Acral persistent papular mucinosis", "Cutaneous mucinosis of infancy", "Nodular LM"],
+answer: 1,
+explanation: "A female predominance (female : male ratio of 3 : 1) has been noted in acral persistent papular mucinosis."
+},
+{
+q: "Localised lichen myxoedematosus generally follows what type of disease course?",
+options: ["Rapidly progressive and lethal", "Chronic but benign", "Resolves spontaneously within 6 months", "Always progresses to Scleromyxoedema"],
+answer: 1,
+explanation: "Localised LM in all its variants runs a chronic but benign course in the absence of systemic involvement. Progression to scleromyxoedema has never been proven."
+},
+{
+q: "Which clinical manifestation may be observed in localized LM when associated with infectious triggers?",
+options: ["Hepatitis C virus infection", "L-tryptophan exposure", "HIV infection", "All of the above"],
+answer: 3,
+explanation: "Localised LM may be observed in association with human immunodeficiency virus (HIV) infection, exposure to toxic oil or L-tryptophan, or hepatitis C virus infection."
+},
+{
+q: "Reticular erythematous mucinosis (REM) is clinically characterized by lesions typically located in which anatomical area?",
+options: ["The palms and soles", "The flexures (axillae, groins)", "The midline of the back or chest", "The lower legs, confined to the shins"],
+answer: 2,
+explanation: "Reticular erythematous mucinosis... is characterised by a persistent reticular macular redness or red papules and plaques in the midline of the back or chest."
+},
+{
+q: "The first-line pharmacological treatment for Reticular erythematous mucinosis (REM) involves which class of drugs?",
+options: ["Systemic corticosteroids", "Oral retinoids", "Antimalarials (e.g., hydroxychloroquine)", "Pulsed dye laser"],
+answer: 2,
+explanation: "Antimalarials (e.g. hydroxychloroquine) are the first line of treatment and they generally result in improvement or healing within 1–2 months."
+},
+{
+q: "Reticular erythematous mucinosis (REM) affects predominantly which demographic group?",
+options: ["Middle-aged men", "Middle-aged women", "Children and infants", "Elderly individuals over 75 years"],
+answer: 1,
+explanation: "Reticular erythematous mucinosis... affects predominantly middle-aged women, although men and children are not spared."
+},
+{
+q: "What is a key histological feature distinguishing Reticular erythematous mucinosis (REM) from true lupus erythematosus tumidus?",
+options: ["The presence of a massive neutrophilic infiltrate", "The absence of dermal mucin", "REM typically lacks immune serological abnormalities", "REM has significant vascular dilatation"],
+answer: 2,
+explanation: "Both conditions [REM and lupus tumidus] show clinical and histological similarities, lack immune serological abnormalities, respond well to antimalarials and resolve without residual lesions."
+},
+{
+q: "What predisposing factor is controversially linked to promoting or exacerbating Reticular erythematous mucinosis (REM)?",
+options: ["Tobacco smoking", "Systemic chemotherapy", "Sunlight (photoaggravation)", "Excessive alcohol consumption"],
+answer: 2,
+explanation: "Although REM has been considered a photoaggravated disorder, the role of sunlight is controversial."
+},
+{
+q: "Scleroedema is characterized by a symmetrical, diffuse, progressive swelling and induration that is defined by what tactile characteristic?",
+options: ["Pitting oedema", "Non-pitting swelling", "Soft and fluctuating", "Hypertrophic and verrucous"],
+answer: 1,
+explanation: "Scleroedema is a symmetrical, diffuse, progressive, non-pitting swelling and induration of the upper part of the body caused by a thickened dermis and deposition of mucin."
+},
+{
+q: "Which anatomical areas are characteristically spared in Scleroedema?",
+options: ["The posterior neck and scalp", "The upper back and shoulders", "The hands and feet", "The face and chest"],
+answer: 2,
+explanation: "The hands and feet are characteristically spared [in Scleroedema]."
+},
+{
+q: "In diabetic Scleroedema, the accumulation of collagen may be attributed to what process?",
+options: ["Abnormal mast cell degranulation", "Irreversible non-enzymatic glycosylation of collagen", "Destruction by excess collagenase activity", "Autoimmune attack on elastic fibers"],
+answer: 1,
+explanation: "In diabetic scleroedema, the accumulation of collagen may be due to irreversible non-enzymatic glycosylation of collagen and resistance to degradation by collagenase."
+},
+{
+q: "What is the typical ratio of male to female prevalence in the Scleroedema form associated with diabetes?",
+options: ["1:1 (Equal)", "1:2 (Female predominance)", "5:1 (Male predominance)", "10:1 (Male predominance)"],
+answer: 3,
+explanation: "The form that is associated with diabetes is more prevalent in men (10 : 1), while other forms are seen more commonly in women (2 : 1)."
+},
+{
+q: "What key histological feature is *absent* in Scleroedema that helps distinguish it microscopically from Scleromyxoedema?",
+options: ["Dermal mucin accumulation", "Thickened dermis", "Swollen collagen fibres", "Fibroblast proliferation"],
+answer: 3,
+explanation: "Fibroblast proliferation is absent [in Scleroedema]."
+},
+{
+q: "The prognosis of postinfectious Scleroedema is generally benign because it is associated with what typical outcome?",
+options: ["It requires aggressive chemotherapy for remission", "It resolves spontaneously within 6 months to 2 years", "It always progresses to systemic sclerosis", "It is manageable solely with better glucose control"],
+answer: 1,
+explanation: "Postinfectious scleroedema runs a benign course because it is self-limiting in duration and resolves spontaneously within 6 months to 2 years."
+},
+{
+q: "Localized (pretibial) myxoedema is characterized as one of the signs of which thyroid condition?",
+options: ["Hypothyroidism (Generalised myxoedema)", "Euthyroid status", "Graves disease (Hyperthyroidism)", "Hashimoto thyroiditis exclusively"],
+answer: 2,
+explanation: "Localised (pretibial) myxoedema is an infiltrative dermopathy due to mucin deposition, usually arising on the shins. It is one of the signs of hyperthyroidism, especially of Graves disease."
+},
+{
+q: "The pathogenesis of Pretibial Myxoedema suggests that mucin production is stimulated by which type of antibodies acting on dermal fibroblasts?",
+options: ["Antinuclear antibodies (ANA)", "TSH receptor antibodies", "Anti-Scl70 antibodies", "Insulin-like growth factor 1 receptor antibodies"],
+answer: 1,
+explanation: "The demonstration of thyroid-stimulating hormone (TSH) receptor protein expression by normal dermal fibroblasts suggests that TSH receptor antibodies may stimulate the production of mucin from these cells."
+},
+{
+q: "In Pretibial Myxoedema, what is the most common clinical variant observed (43% of cases)?",
+options: ["Plaque type", "Nodular type", "Diffuse non-pitting oedema", "Elephantiasis type"],
+answer: 2,
+explanation: "There are four main clinical variants: diffuse non-pitting oedema (43%); plaque type (27%); nodular (18%); and elephantiasis (5%)."
+},
+{
+q: "Which therapy is the first line of pharmacological treatment recommended for Localized (pretibial) myxoedema?",
+options: ["Oral octreotide", "Intravenous immunoglobulins", "High-potency topical corticosteroids under occlusive dressings", "Surgical shave removal"],
+answer: 2,
+explanation: "The first line of pharmacological therapy is medium- to high-potency topical corticosteroids applied under occlusive dressings or delivered by intralesional injection."
+},
+{
+q: "Papular and nodular mucinosis in connective tissue diseases most commonly accompanies or antedates which specific connective tissue disorder?",
+options: ["Scleroderma", "Dermatomyositis", "Systemic lupus erythematosus (Lupus mucinosis)", "Rheumatoid arthritis"],
+answer: 2,
+explanation: "A distinctive cutaneous mucinosis... may accompany or even antedate a connective tissue disease, mostly lupus erythematosus (cutaneous lupus mucinosis) and rarely dermatomyositis or scleroderma."
+},
+{
+q: "Self-healing cutaneous mucinosis is characterized by spontaneous resolution within what typical timeframe?",
+options: ["A few days", "2 to 8 months", "5 years or more", "Never, requiring aggressive therapy"],
+answer: 1,
+explanation: "Self-healing cutaneous mucinosis is characterized by... spontaneous resolution in a period ranging from a few weeks to many months (usually from 2 to 8 months)."
+},
+{
+q: "Cutaneous focal mucinosis presents as an asymptomatic, solitary lesion that characteristically *does not* occur where?",
+options: ["On the trunk", "In the oral cavity", "On the neck", "In proximity to the joints of the hands, wrists or feet"],
+answer: 3,
+explanation: "Cutaneous focal mucinosis presents as an asymptomatic, solitary, skin-coloured papule or nodule... that can occur anywhere on the body or in the oral cavity, but not in proximity to the joints of the hands, wrists or feet."
+},
+{
+q: "Digital myxoid (mucous) cyst is located on or near which specific joint structure?",
+options: ["The wrist joint", "The elbow joint", "A distal interphalangeal joint of the finger", "The metatarsophalangeal joint of the foot"],
+answer: 2,
+explanation: "It is a translucent, dome-shaped... nodule... located on the dorsal skin on or near a distal interphalangeal joint of the finger in middle-aged patients."
+},
+{
+q: "Pinkus follicular mucinosis (Alopecia mucinosa) is an uncommon inflammatory disorder with a predilection for which age group?",
+options: ["Infants and toddlers", "Children and young adults (11–35 years)", "Middle-aged adults (40–60 years)", "Elderly patients (>70 years)"],
+answer: 1,
+explanation: "Pinkus follicular mucinosis is an uncommon inflammatory disorder, usually not linked with lymphoma, that has a predilection for children, and young adults aged 11–35 years (mean 20.4 years)."
+},
+{
+q: "A key clinical feature of Pinkus follicular mucinosis is the presence of sharply demarcated pink/red plaques accompanied by what related hair symptom?",
+options: ["Hirsutism", "Follicular plugging only", "Alopecia", "Telogen effluvium"],
+answer: 2,
+explanation: "Pinkus follicular mucinosis presents as an acute or subacute eruption characterised by one or several sharply demarcated pink to red plaques with follicular prominence, scaling and alopecia."
+},
+{
+q: "What is the characteristic histological finding in Pinkus follicular mucinosis that leads to keratinocyte disconnection?",
+options: ["Massive dermal granuloma formation", "Mucin accumulation within the follicular epithelium and sebaceous glands", "Intense lymphocytic epidermotropism", "Fibrinoid necrosis of the follicular wall"],
+answer: 1,
+explanation: "Mucin accumulates within the follicular epithelium and sebaceous glands causing keratinocytes to disconnect from each other."
+},
+{
+q: "Urticaria-like follicular mucinosis is typically characterized by the absence of which two follicular features, distinguishing it from Pinkus follicular mucinosis?",
+options: ["Erythema and pruritus", "Follicular plugging and alopecia", "Perifollicular T-cell infiltrate and eosinophils", "Recurrent urticarial papules and plaques"],
+answer: 1,
+explanation: "Hair-bearing regions may be involved, but neither follicular plugging nor alopecia is seen [in Urticaria-like follicular mucinosis]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

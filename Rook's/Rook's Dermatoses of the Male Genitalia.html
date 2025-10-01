@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Dermatoses of the Male Genitalia Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [ { q: "In general clinical settings, why do male patients with non-sexually transmitted skin problems commonly present to genito-urinary or urology clinics?", options: ["Dermatologists lack sufficient expertise in male genital dermatoses.", "Training and expertise in these clinics are often not orientated to adequate dermatological diagnosis and treatment.", "Urology is the primary specialty for diagnosing pruritic diseases.", "Male patients prefer consulting urologists for genital complaints."], answer: 1, explanation: "Male patients with non-sexually transmitted and non-urological skin problems commonly present to genito-urinary or urology clinics where the training and expertise are not orientated to adequate dermatological diagnosis and treatment." }, { q: "Which specific finding is defined by Rickwood et al. as scarring of the tip of the foreskin?", options: ["Paraphimosis", "Posthitis", "Balanitis", "Phimosis"], answer: 3, explanation: "Phimosis ('muzzling') refers to a non-retractable foreskin; Rickwood et al. have defined it as scarring of the tip of the foreskin." }, { q: "Which condition is often the consequence of acquired phimosis in adults, potentially found in up to 36% of cases?", options: ["Candidosis", "Lichen planus", "Lichen sclerosus (LSc)", "Hidradenitis suppurativa"], answer: 2, explanation: "In adults, phimosis is often the consequence of lichen sclerosus (LSc), although erosive lichen planus, graft-versus-host disease or cicatricial pemphigoid may also be responsible." }, { q: "According to dermatologists' general view, what is the more common cause of balanitis, posthitis, and balanoposthitis, in contrast to the view held by genito-urinary physicians?", options: ["Infection, usually with Candida", "Urological disorders", "Inflammatory and pre-cancerous dermatoses", "Trauma and artefact"], answer: 2, explanation: "Generally, dermatologists feel that balanitis, posthitis and balanoposthitis are probably more commonly caused by inflammatory and pre-cancerous dermatoses, in contrast to genito-urinary physicians, who teach that most cases are caused by infection, usually with Candida." }, { q: "Which condition is listed as a cause of paraphimosis?", options: ["Chronic penile oedema", "Acute contact urticaria", "Hidradenitis suppurativa", "Kaposi sarcoma"], answer: 1, explanation: "Causes of paraphimosis include acute contact urticaria, acute allergic contact dermatitis, lichen sclerosus, vigorous sexual activity or abuse, and topical treatments (e.g. imiquimod, 5-fluorouracil)." }, { q: "What percentage of patients with psoriasis have experienced genital involvement?", options: ["2–5%", "Approximately 30–40%", "More than 60%", "Exactly 75%"], answer: 2, explanation: "Genital psoriasis is found in 30–40% of patients with psoriasis [2–4], but 63% of patients with psoriasis have experienced genital involvement." }, { q: "What is the characteristic histology of pearly penile papules?", options: ["Squamous cell carcinoma in situ", "Angiofibroma", "Lipogranuloma", "Ectopic sebaceous glands"], answer: 1, explanation: "The histology of pearly penile papules is that of angiofibroma." }, { q: "The injection of mineral oil, petroleum jelly, or silicone into the genital skin can elicit which condition?", options: ["Penile haematoma", "Sclerosing lymphangitis", "Lipogranuloma or paraffinoma", "Dermatitis artefacta"], answer: 2, explanation: "Mineral oil, petroleum jelly and silicone introduced into the genital skin can elicit lipogranuloma or paraffinoma. Most cases are self-induced, either to increase penile size or enhance sexual pleasure." }, { q: "If a boy with LSc is treated surgically, what is the treatment of choice because all affected tissue is removed?", options: ["Division of adhesions", "Meatotomy", "Glans resurfacing", "Complete circumcision"], answer: 3, explanation: "In boys, complete circumcision is the treatment of choice because all affected tissue is removed." }, { q: "In a retrospective study of new patients attending a specialist male genital skin disease clinic, what was the most common primary diagnosis?", options: ["Psoriasis", "Lichen sclerosus", "Irritant contact dermatitis", "Candidosis"], answer: 2, explanation: "In a retrospective study of 331 new patients attending a specialist clinic, the most common primary diagnosis was irritant contact dermatitis in 67 patients." }, { q: "What key adverse exogenous influence are ano-genital sites vulnerable to in eczematous dermatoses?", options: ["Trauma from clothing dyes", "Overuse of topical corticosteroids", "Irritation caused by sweat, sebum, excreta, or overwashing", "Allergy to rubber accelerators"], answer: 2, explanation: "Irritation is a key adverse exogenous influence to which ano-genital sites are vulnerable, and sweat, sebum, desquamated corneocytes, dirt, excreta, sexual secretions, clothing, detergents, toiletries, cosmetics, barrier contraceptives and some therapeutic topical treatments are all potential irritants. Frequently underrated are the effects of overwashing and the excessive use of soap and toiletries." }, { q: "Which treatment modality is not recommended for genital psoriasis due to the risk of genital cancer?", options: ["Topical corticosteroids", "Topical calcineurin inhibitors", "Systemic biologics", "Phototherapy"], answer: 3, explanation: "Phototherapy is not recommended for genital psoriasis, due to the risk of genital cancer." }, { q: "What is the recommended first-line topical treatment class for genital psoriasis?", options: ["Topical phosphodiesterase E4 inhibitor (Crisaborole)", "Topical retinoids", "Topical corticosteroids of mild to moderate potency", "Dithranol preparations"], answer: 2, explanation: "Topical corticosteroids of mild to moderate potency represent first line treatment in genital psoriasis." }, { q: "Zoon balanoposthitis is classically characterized by patches of which colors?", options: ["White and atrophic", "Yellow-brown or red", "Bright red or autumn brown", "Purple and polygonal"], answer: 2, explanation: "Well-demarcated, glistening, moist, bright red or autumn brown patches involve the glans and visceral prepuce in Zoon balanoposthitis." }, { q: "What key factor is indicated by the fact that male genital Lichen Sclerosus (MGLSc) is extremely rare in those circumcised at birth, and circumcision is usually curative?", options: ["Genetic predisposition", "Autoimmunity", "Pivotal role for occlusion and the foreskin in aetiopathogenesis", "A consistent association with HPV infection"], answer: 2, explanation: "MGLSc is extremely rare in those circumcised at birth and circumcision is usually curative, indicating a pivotal role for occlusion and the foreskin in its aetiopathogenesis." }, { q: "Which cells are described as driving the inflammatory process in Lichen Sclerosus?", options: ["Basal cell keratinocytes and mast cells", "CD4+ and CD8+ T-lymphocytes", "Plasma cells and histiocytes", "Langerhans cells and neutrophils"], answer: 1, explanation: "The inflammatory process in LSc appears to be driven by CD4+ and CD8+ T-lymphocytes." }, { q: "Lichen Sclerosus is the commonest cause of strictures in which anatomical location in young and middle-aged adults?", options: ["Bulbar urethra", "Penile urethra", "External meatus", "Coronal sulcus"], answer: 1, explanation: "LSc is the commonest cause of penile urethral strictures in young and middle-aged adults." }, { q: "In school-age boys, which clinical development is highly suggestive of Lichen Sclerosus?", options: ["The presence of pearly penile papules", "The development of secondary phimosis", "The presence of a congenital divided naevus", "Acute episodes of balanoposthitis"], answer: 1, explanation: "The development of secondary phimosis in school-age boys is highly suggestive of LSc." }, { q: "The use of topical calcineurin inhibitors in the management of LSc is deprecated because of which theoretical risk?", options: ["Risk of immediate contact allergy", "Risk of inducing phimosis", "Theoretical risk of accelerated carcinogenesis", "Risk of delayed wound healing"], answer: 2, explanation: "The use of topical calcineurin inhibitors is to be deprecated because of the theoretical risk of accelerated carcinogenesis." }, { q: "What proportion of all established penile cancer is associated with Lichen Sclerosus?", options: ["Approximately one-third to one-half", "Less than 10%", "More than 75%", "Nearly all cases (90%)"], answer: 0, explanation: "One-third to one-half of all established penile cancer is associated with LSc." }, { q: "The genitogingival syndrome, characterized by chronic erosive gingival and genital lesions, is a male equivalent of which condition?", options: ["Erosive lichen planus", "Vulvovaginal syndrome of Hewitt", "Zoon balanoposthitis", "CREST syndrome"], answer: 1, explanation: "There is a male equivalent of the vulvovaginal syndrome of Hewitt – the genitogingival syndrome – with chronic erosive gingival and genital lesions." }, { q: "The male genitalia represent the commonest site for which specific subtype of lichen planus?", options: ["Hypertrophic subtype", "Erosive subtype", "Bullous subtype", "Annular subtype"], answer: 3, explanation: "The male genitalia represent the commonest site for the annular subtype of lichen planus." }, { q: "Which specific bacterial infection is known to be lymphatolytic and may complicate or aggravate chronic penile lymphoedema?", options: ["Staphylococcus", "Eikenelia corrodens", "Streptococcus", "Pseudomonas"], answer: 2, explanation: "Bacteria appear to be the most common cause [of lymphoedema], in particular Streptococcus, which is known to be lymphatolytic." }, { q: "If specific causes of balanoposthitis have been excluded, what term is assigned to the diagnosis?", options: ["Zoon balanoposthitis", "Unexplained balanitis", "Non-specific balanoposthitis", "Idiopathic balanitis"], answer: 2, explanation: "Where specific causes have been excluded, the term non-specific balanoposthitis is assigned." }, { q: "Syphilitic balanitis of Follman typically presents with which clinical feature?", options: ["Multiple papules", "Clear erosions", "Necrotic ulcers", "Verrucous plaques"], answer: 1, explanation: "Syphilis may present as balanitis, termed ‘syphilitic balanitis of Follman’, which typically presents with clear erosions." }, { q: "Calciphylaxis is a rare and serious complication of chronic renal failure that causes ischaemic gangrenous necrosis in which bodily locations, including the genitals?", options: ["Acral tissues, thighs, buttocks, and genitals", "Only the glans penis", "Only the extremities and face", "The scrotum and perineum exclusively"], answer: 0, explanation: "Calciphylaxis is a rare and serious complication of chronic renal failure in which extending ischaemic gangrenous necrosis affects acral tissues and sometimes the thighs, buttocks and genitals." }, { q: "What is Peyronie disease characterized as?", options: ["A vascular disorder of the corpus spongiosum", "A localized fibrotic disorder adjacent to the erectile tissues", "A congenital curvature of the urethra", "An inflammatory vasculitis of the superficial veins"], answer: 1, explanation: "Peyronie disease... is a localized fibrotic disorder involving tissue immediately adjacent to the erectile tissues." }, { q: "What is the term for a gummatous (tertiary stage) recurrence of syphilis at the site of the primary chancre?", options: ["Chancre redux", "Pseudochancre redux", "Syphilitic balanitis of Follman", "Condylomata lata"], answer: 1, explanation: "Pseudochancre redux describes gummatous (tertiary stage) recurrence at the site of the primary chancre." }, { q: "Approximately what percentage of men worldwide have been estimated to be circumcised?", options: ["Less than 5%", "Approximately 25%", "50%", "Over 80%"], answer: 1, explanation: "Worldwide, it has been estimated that approximately 25% of men have been circumcised." }, { q: "What is the most prevalent Human Papillomavirus (HPV) type encountered in Penile Intraepithelial Neoplasia (PeIN) cases?", options: ["HPV 6", "HPV 11", "HPV 16", "HPV 45"], answer: 2, explanation: "HPV 16 is the most prevalent type encountered [in PeIN]." }, { q: "What is the histological term for the precursor state of invasive penile squamous cell carcinoma?", options: ["Squamous hyperplasia", "Bowenoid papulosis (BP)", "Penile Intraepithelial Neoplasia (PeIN)", "Pseudoepitheliomatous micaceous and keratotic balanitis (PEMKB)"], answer: 2, explanation: "PeIN is a histological term for the precursor state of invasive penile squamous cell carcinoma (PSCC)." }, { q: "Which clinical phenotype of PeIN is characterized by red, moist, shiny patches or minimally elevated plaques of the glabrous glans and inner prepuce in the uncircumcised?", options: ["Bowenoid Papulosis (BP)", "Bowen Disease of the Penis (BDP)", "Erythroplasia of Queyrat", "Squamous hyperplasia"], answer: 2, explanation: "Erythroplasia of Queyrat is characterized by red, moist, shiny patches or minimally elevated plaques of the glabrous glans and inner (‘mucosal’) aspect of the prepuce in the uncircumcised." }, { q: "Which clinical subtype of Penile Intraepithelial Neoplasia (PeIN) is the most common?", options: ["Bowenoid papulosis (BP)", "Erythroplasia of Queyrat", "Bowen disease of the penis (BDP)", "Pseudoepitheliomatous keratotic balanitis"], answer: 0, explanation: "BP is the most common clinical subtype of PeIN, with BDP the next most common and erythroplasia of Queyrat the least common." }, { q: "What is the estimated risk of transformation to PSCC for Erythroplasia of Queyrat?", options: ["1%", "5%", "10–33%", "Over 50%"], answer: 2, explanation: "The risks of transformation to PSCC in PeIN have been estimated as 1% for BP, 5% for BDP and 10–33% for erythroplasia of Queyrat." }, { q: "Which histological features are characteristic of undifferentiated PeIN basaloid type?", options: ["Flattening of rete ridges and hyalinised superficial dermis", "Atypia in at least two-thirds of the epidermis, dyskeratosis, parakeratosis, and disorganized epithelial architecture", "Hyperkeratosis and elongated rete ridges with normal maturation of squamous cells", "Nests of large vacuolated cells (Paget cells) in the epidermis"], answer: 1, explanation: "In undifferentiated PeIN (Figure 109.17b), atypia are present in at least two-thirds of the epidermis, with dyskeratosis, parakeratosis and disorganised epithelial architecture; nuclei are enlarged, hyperchromatic and pleomorphic with atypical mitoses; koilocytes are also observed." }, { q: "Which PeIN classification is associated with squamous hyperplasia and Lichen Sclerosus (LSc)?", options: ["Warty PeIN", "Basaloid PeIN", "Undifferentiated PeIN", "Differentiated PeIN"], answer: 3, explanation: "Histologically, PeIN is classified into undifferentiated (HPV-related) and differentiated (LSc-related, unrelated to HPV). Differentiated PeIN is associated with squamous hyperplasia and LSc." }, { q: "Which subtype of Penile Squamous Cell Carcinoma (PSCC) is verruciform in morphology and associated with better survival due to a low rate of metastasis, provided it is non-invasive?", options: ["Usual squamous cell carcinoma", "Basaloid carcinoma", "Sarcomatoid carcinoma", "Verrucous carcinoma"], answer: 3, explanation: "Verrucous carcinoma is verruciform in morphology, unrelated to HPV and with better survival compared with other forms of squamous cell carcinoma due to a low rate of metastasis." }, { q: "What is the typical age range for the presentation of Extramammary Paget Disease (EMPD)?", options: ["Adolescents and young adults (15–30)", "Middle age (40–50)", "Between the ages of 60 and 70", "Over 80"], answer: 2, explanation: "EMPD typically presents between the ages of 60 and 70." }, { q: "What is the predominant cause of mortality when it occurs related to Buschke–Löwenstein tumour?", options: ["Malignant transformation", "Cardiac failure", "Infectious complications", "Hemorrhage"], answer: 2, explanation: "Analysis of reported cases indicates that death related to malignant transformation is extremely rare. Instead, where mortality occurs related to the condition, infectious complications are the predominant cause." }, { q: "Where on the penis do 60% to 70% of genital melanomas occur?", options: ["The penile shaft", "The scrotum", "The glans", "The prepuce (foreskin)"], answer: 2, explanation: "Between 60% and 70% of lesions occur on the glans." } ]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

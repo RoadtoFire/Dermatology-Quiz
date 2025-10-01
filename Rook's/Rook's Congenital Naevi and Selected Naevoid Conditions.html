@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Congenital Naevi and Selected Naevoid Conditions Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+{
+q: "Congenital naevi are ultimately caused by what type of genetic event in a precursor cell?",
+options: ["A germline heterozygous mutation inherited from a parent", "A somatic postzygotic mutation", "A mitochondrial DNA deletion", "A complete duplication of the affected chromosome"],
+answer: 1,
+explanation: "Congenital naevi are ultimately caused by a postzygotic mutation in a cell that resides in or will eventually reside in the skin [1]."
+},
+{
+q: "What is the dermatological phenotypic correlate of genotypic mosaicism?",
+options: ["The presence of multiple melanomas", "The restriction of the lesion to Blaschko lines", "Only some parts of the skin are affected, with other areas appearing entirely normal", "Complete hyperkeratosis of the entire skin surface"],
+answer: 2,
+explanation: "The dermatological phenotypic correlate of genotypic mosaicism is that only some parts of the skin are affected, with other areas or the rest of the skin appearing entirely normal, at least macroscopically [1]."
+},
+{
+q: "Which congenital naevus classification group includes sebaceous naevi and keratinocytic naevi?",
+options: ["Congenital pigment cell naevi", "Congenital connective tissue naevi", "Congenital epidermal naevi", "Congenital smooth muscle hamartomas"],
+answer: 2,
+explanation: "Congenital epidermal naevi include Keratinocytic naevi and Sebaceous naevi, based on histological classification [2]."
+},
+{
+q: "What term differentiates epidermal naevi where the predominant histological cell type is adnexal (i.e., sebaceous glands, sweat glands or hair follicles)?",
+options: ["Non-organoid types", "Organoid types", "Hyperkeratotic types", "Epidermolytic types"],
+answer: 1,
+explanation: "Congenital epidermal naevi have sometimes been divided into 'organoid' and 'non-organoid' types, which is simply a differentiation between those where the predominant histological cell type is adnexal (organoid) and those where it is keratinocytic (non-organoid) [3]."
+},
+{
+q: "Congenital epidermal naevi syndromes are predisposed to be associated with extracutaneous features primarily in which systems?",
+options: ["Gastrointestinal, hepatic, and pulmonary", "Cardiovascular, renal, and haematological", "Neurological, ophthalmological, skeletal, and endocrinological", "Musculoskeletal, immune, and reproductive"],
+answer: 2,
+explanation: "CEN syndromes are the association of CEN with extracutaneous features, with a predilection for neurological, ophthalmological, skeletal and endocrinological abnormalities [4]."
+},
+{
+q: "What is the estimated prevalence of isolated sebaceous naevi per 1000 new births?",
+options: ["1–3", "5–10", "15–20", "25–30"],
+answer: 0,
+explanation: "Isolated sebaceous naevi have a prevalence of 1–3 in 1000 [5]."
+},
+{
+q: "Which gene mutation is associated with Keratinocytic, non-inflammatory epidermal naevi as part of the Proteus syndrome?",
+options: ["FGFR3", "KRT10", "AKT1", "BRAF"],
+answer: 2,
+explanation: "Keratinocytic, non-inflammatory epidermal naevi can be caused by mutations in AKT1 (so far as part of the Proteus syndrome) [5-7]."
+},
+{
+q: "Which specific gene is mutated in both isolated Sebaceous naevus and as part of the spectrum of Schimmelpenning syndrome?",
+options: ["AKT1", "GNAQ", "HRAS or KRAS", "FGFR3"],
+answer: 2,
+explanation: "Sebaceous naevi are mutated in HRAS or KRAS (both in individual naevi and as part of phakomatosis pigmentokeratotica/Schimmelpenning syndrome) [8, 9]."
+},
+{
+q: "Mosaic mutations can be passed on to future generations as a germline heterozygous disease, provided they fulfill which key criteria?",
+options: ["They are exclusively X-linked", "They affect the gametes and are compatible with life in the germline", "They occur later in life (post-puberty)", "They are associated with a benign cutaneous phenotype only"],
+answer: 1,
+explanation: "Dominant mosaic mutations... can be passed on to future generations as a germline heterozygous disease... This can happen if the mosaic mutations affect the gametes of the individual and are compatible with life in the germline [10]."
+},
+{
+q: "What is the primary histological feature distinguishing epidermolytic naevi from other keratinocytic naevi?",
+options: ["The presence or absence of epidermolysis", "The degree of dermal mucin deposition", "The presence of a dense dermal lymphocytic infiltrate", "The size of the sebaceous glands"],
+answer: 0,
+explanation: "An important aspect of histopathological examination of keratinocytic naevi is the presence or absence of epidermolysis, as when present this distinguishes epidermolytic naevi [11]."
+},
+{
+q: "What specific change causes sebaceous naevi to become more prominent following puberty?",
+options: ["A decrease in hair follicles", "An increase in the size of the sebaceous glands", "Epidermal atrophy", "Onset of epidermolysis"],
+answer: 1,
+explanation: "Following puberty, the lesion [sebaceous naevi] becomes more prominent with a particular increase in the size of the sebaceous glands [11]."
+},
+{
+q: "The only exception to the typically Blaschkolinear distribution of large or multiple congenital epidermal naevi (CEN) lesions thus far described are the multiple but round/ovoid naevi of which syndrome?",
+options: ["CLOVES syndrome", "ILVEN", "Proteus syndrome", "PENS syndrome"],
+answer: 3,
+explanation: "The only exception to [Blaschkolinear distribution] thus far are the recently described naevi of the PENS (papular epidermal naevus with ‘skyline’ basal cell layer) syndrome which are multiple but round/ovoid [12]."
+},
+{
+q: "Schimmelpenning–Feuerstein–Mims syndrome and phakomatosis pigmentokeratotica are now viewed as a spectrum of the same mosaic RASopathy due to the discovery of the same underlying mutations in which genes?",
+options: ["FGFR1, FGFR2, FGFR3", "NRAS, BRAF", "HRAS, KRAS", "KRT10, KRT1"],
+answer: 2,
+explanation: "Schimmelpenning–Feuerstein–Mims syndrome and phakomatosis pigmentokeratotica... can be viewed as a spectrum of the same mosaic RASopathy [due to] the same underlying mutations [in HRAS/KRAS] [4, 13]."
+},
+{
+q: "CLOVES syndrome is caused by somatic mosaicism for mutations in which gene?",
+options: ["AKT1", "KRAS", "PIK3CA", "GNAQ"],
+answer: 2,
+explanation: "CLOVES syndrome is caused by somatic mosaicism for PIK3CA mutations [14]."
+},
+{
+q: "What serious complication of RAS gene mosaicism, seen most commonly with HRAS mosaicism, is now explained by the finding of RAS mutated cells within the bone of affected individuals?",
+options: ["Basal cell carcinoma", "Hypophosphataemic rickets and osteomalacia", "Central nervous system structural malformations", "Syringocystadenoma papilliferum"],
+answer: 1,
+explanation: "Hypophosphataemic rickets and osteomalacia is a serious and specific complication of RAS gene mosaicism, seen most commonly with HRAS mosaicism... Recently the molecular basis of this has been described with the finding of RAS mutated cells within the bone of affected individuals [15, 16]."
+},
+{
+q: "For isolated sebaceous naevi, which superimposed benign tumor is the commonest, occurring at a rate of approximately 1%?",
+options: ["Basal cell carcinoma", "Squamous cell carcinoma", "Melanoma", "Syringocystadenoma papilliferum"],
+answer: 3,
+explanation: "For isolated sebaceous naevi the evidence suggests that benign tumours with a risk of malignant transformation occur at a rate of approximately 1% (syringocystadenoma papilliferum being the commonest) [17]."
+},
+{
+q: "What is the birth prevalence of small, single congenital melanocytic naevi (CMN)?",
+options: ["Less than 0.1%", "1–2% of new births", "5–10% of new births", "1 in 20,000 new births"],
+answer: 1,
+explanation: "The prevalence at birth of small, single CMN is found consistently over time to be 1–2% of new births [42, 59–61]."
+},
+{
+q: "What term is used for CMN lesions that are either invisible or barely visible at birth, but become clinically apparent as otherwise typical CMN in the first year of life?",
+options: ["Satellite lesions", "Tardive lesions", "Proliferative nodules", "Dermal melanocytosis"],
+answer: 1,
+explanation: "A small minority of lesions are either invisible or barely visible at birth, and then become clinically apparent as otherwise typical CMN in the first year of life – these are termed ‘tardive’ [18]."
+},
+{
+q: "What percentage of CMN cases, across all sizes, are primarily caused by somatic mutations in the NRAS gene?",
+options: ["7%", "25%", "50%", "Approximately 70%"],
+answer: 3,
+explanation: "NRAS was identified as the cause of CMN in the majority of patients [19], and confirmed recently to be the commonest cause of all sizes of CMN, responsible for approximately 70% of cases [20, 21]."
+},
+{
+q: "Which specific NRAS codon mutation is associated with naevus spilus-type CMN, but has never been described in classic CMN?",
+options: ["p.Q61K", "p.Q61R", "p.Q61H and p.G13R", "p.G12V"],
+answer: 2,
+explanation: "A remarkable phenotype–genotype correlation has been shown for p.Q61H and p.G13R mutations that were shown to be associated with naevus spilus-type CMN... but have never been described in classic CMN [22, 23]."
+},
+{
+q: "Which clinical cutaneous feature of CMN has been shown to have the best statistical correlation with neurological outcomes?",
+options: ["The color of the naevus at birth", "The texture (rugosity)", "The presence of hair (hypertrichosis)", "The projected adult size (PAS)"],
+answer: 3,
+explanation: "The clinical cutaneous feature that has been shown to have the best statistical correlation with neurological outcomes is the projected adult size (PAS) [24-26]."
+},
+{
+q: "In children with CMN, what percentage of melanomas arise within the Central Nervous System (CNS)?",
+options: ["Less than 10%", "At least 50%", "25%", "100%"],
+answer: 1,
+explanation: "Importantly, primary melanoma does not only arise within affected skin, but within the CNS in at least 50% of cases [9, 25, 27]."
+},
+{
+q: "In a prospective cohort study of CMN patients, what was the median age for developing melanoma?",
+options: ["Approximately 7 years", "Approximately 2 years", "12 years", "Less than 6 months"],
+answer: 1,
+explanation: "In a prospective cohort study the median age was approximately 2 years [28, 29]."
+},
+{
+q: "The commonest finding associated with multiple CMN on MRI is intraparenchymal melanosis, located most frequently in which brain region?",
+options: ["Cerebellum", "Pons", "Amygdala", "Occipital lobe"],
+answer: 2,
+explanation: "As the commonest site for intraparenchymal melanosis is the amygdala [26, 30-33], seizures are most commonly temporal lobe epilepsy."
+},
+{
+q: "If an infant with multiple CMN has an MRI showing only classic intraparenchymal melanosis and remains clinically neurologically normal, how often should repeat CNS imaging be undertaken during childhood?",
+options: ["Annually", "Every 3 months", "No further routine MRI scans are needed", "Every 5 years"],
+answer: 2,
+explanation: "If the MRI is either normal or shows classic intraparenchymal melanosis only, no further imaging needs to be undertaken during childhood if the patient remains clinically neurologically normal [34]."
+},
+{
+q: "According to the authors' experience, hydrocephalus in CMN patients is always in our experience caused by what underlying pathology?",
+options: ["Ventricular haemorrhage", "Obstructive mass in the third ventricle", "Leptomeningeal disease", "Dandy-Walker malformation"],
+answer: 2,
+explanation: "Hydrocephalus in these cases is always in our experience caused by leptomeningeal disease [35]."
+},
+{
+q: "What type of analysis, utilizing leptomeningeal tissue, is a clinically useful investigation in distinguishing between a benign proliferation and melanoma in the CNS of CMN patients?",
+options: ["Cerebrospinal fluid cytology", "Copy number measurement of DNA (e.g., array CGH)", "ELISA for NRAS protein", "Mass spectrometry of CNS fluid"],
+answer: 1,
+explanation: "Copy number measurement of DNA from leptomeningeal tissue demonstrates abnormalities in leptomeningeal melanoma but not in benign leptomeningeal proliferation... This has therefore been found to be a clinically very useful investigation [35]."
+},
+{
+q: "What is the recommended management for acute presentation with a new lump in the CMN if local lymphadenopathy is present?",
+options: ["Immediate observation for 4 weeks", "Start oral corticosteroids", "Immediate removal of the nodule", "Begin pulsed dye laser therapy"],
+answer: 2,
+explanation: "Acute presentation with a new lump in the CMN... If local lymphadenopathy is present, the nodule should be removed immediately [36]."
+},
+{
+q: "Which specific topical therapy, based on the role of the affected gene in cholesterol metabolism, has been highly successful in treating CHILD syndrome (congenital hemidysplasia with ichthyosiform erythroderma and limb defects)?",
+options: ["Topical calcipotriol", "CO2 laser therapy", "Topical cholesterol and statin mix", "Topical retinoids"],
+answer: 2,
+explanation: "Recently, however, novel topical therapy has been highly successful in two children with CHILD syndrome, based on the role of the affected gene in cholesterol metabolism [24, 37]."
+},
+{
+q: "What is the genetic basis (mosaic mutation) of McCune–Albright syndrome?",
+options: ["AKT1", "GNAS", "GNAQ", "NRAS"],
+answer: 1,
+explanation: "McCune–Albright syndrome is caused by mosaicism for activating mutations in the gene GNAS [12, 38]."
+},
+{
+q: "The classic triad of McCune–Albright syndrome includes café-au-lait macules, autonomously hyperfunctioning endocrinopathies, and which other feature?",
+options: ["Cerebral arteriovenous malformations", "Polyostotic fibrous dysplasia", "Periorbital fullness", "Hypertrichosis"],
+answer: 1,
+explanation: "The classic triad that is McCune–Albright syndrome is the association of café-au-lait macules, polyostotic fibrous dysplasia and autonomously hyperfunctioning endocrinopathies [39]."
+},
+{
+q: "Sturge–Weber syndrome is caused in approximately 90% of cases by codon-specific mosaic-activating mutations in which gene?",
+options: ["GNA11", "GNAQ", "PTEN", "KRAS"],
+answer: 1,
+explanation: "Sturge–Weber syndrome is caused in approximately 90% of cases by codon-specific mosaic-activating mutations in the gene GNAQ [40-42]."
+},
+{
+q: "A strong association has been found between Sturge–Weber syndrome and facial port-wine stains affecting which specific area, encompassing parts of all three divisions of the trigeminal nerve?",
+options: ["The chin and lower lip", "The ear helix and posterior scalp", "Any part of the forehead (including the upper eyelid)", "The cheek and nose tip"],
+answer: 2,
+explanation: "A strong association [was found] between lesions affecting any part of the forehead (defined as any part of the forehead with the lower border defined by a line joining the outer canthus of the eye to the top of the ipsilateral ear helix and including the upper eyelid) and Sturge–Weber syndrome [15, 26]."
+},
+{
+q: "What genetic mutation has been described in common congenital blue naevi?",
+options: ["NRAS", "GNAQ", "PTPN11", "GLMN"],
+answer: 1,
+explanation: "Congenital common blue naevi exhibit the same clinical and histological features as their acquired counterpart, in which somatic mutations have been described in GNAQ [43]."
+},
+{
+q: "What specific genetic event is thought to be the cause of familial Cutaneo-mucosal Venous Malformation (VMCM)?",
+options: ["Inheritance of a loss-of-function TEK mutation", "Somatic second-hits on the normal allele in the setting of an inherited mutation", "Germline deletion of the GLMN gene", "Heterozygous mutation in the GATA2 gene"],
+answer: 1,
+explanation: "Cutaneo-mucosal Venous Malformation (VMCM) is an inherited, autosomal dominant anomaly caused by activating TEK mutations... The multifocal localised lesions in VMCM probably result from somatic second-hits on the normal allele."
+},
+{
+q: "What specific clinical characteristic do smooth muscle hamartomas demonstrate when the lesion is rubbed (pseudo-Darier sign)?",
+options: ["Blanching (diascopy)", "Induration or worm-like fasciculation", "Rapid onset of oedema", "Central depression (doughnut sign)"],
+answer: 1,
+explanation: "Characteristically they demonstrate induration or worm-like fasciculation when the lesion is rubbed (pseudo-Darier sign), with raising of overlying hairs [31]."
+},
+{
+q: "The genetic basis of smooth muscle hamartomas has recently been established to be somatic mutations in approximately 70% of cases in which gene?",
+options: ["HRAS", "ACTB", "PIK3CA", "SOX5"],
+answer: 1,
+explanation: "The genetic basis of smooth muscle hamartomas has recently been established to be somatic ACTB mutations in approximately 70% of cases [44, 45]."
+},
+{
+q: "Becker naevus is only rarely congenital, with the majority of lesions appearing classically at which life stage?",
+options: ["Infancy (under 1 year)", "Early childhood (ages 1-5)", "Puberty", "Old age (over 65)"],
+answer: 2,
+explanation: "Becker naevus... is only rarely congenital, with the majority of lesions appearing in the first two decades, classically at puberty [29]."
+},
+{
+q: "What is the genetic basis of segmental odonto-maxillary dysplasia, which presents to dermatologists with pigmentary and/or hypertrichotic changes on the face?",
+options: ["Mosaic AKT1 variants", "Mosaic GNAS variants", "Mosaic ACTB variants", "Germline FGFR1 mutations"],
+answer: 2,
+explanation: "Mosaic ACTB variants have also been described as the cause of segmental odonto-maxillary dysplasia [2, 46]."
+},
+{
+q: "Phakomatosis pigmentovascularis (PPV) type II (cesioflammea type) is the combination of a capillary malformation and which other pigmentary lesion?",
+options: ["Linear epidermal naevus", "Naevus spilus", "Dermal melanocytosis (Mongolian blue spot)", "Café-au-lait macules alone"],
+answer: 2,
+explanation: "Phakomatosis pigmentovascularis... is defined by the coexistence of different pigmentary and vascular cutaneous lesions... This particular phenotype is the combination of a capillary malformation (port-wine stain/naevus flammeus) and dermal melanocytosis (Mongolian blue spots) [33, 40]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

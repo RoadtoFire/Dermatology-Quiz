@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Neutrophilic Dermatoses Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "What is the defining characteristic appearance of the classic ulcerative type of Pyoderma Gangrenosum (PG)?",
+options: ["A large, non-tender ulcer with well-defined borders", "A rapidly expanding painful ulcer with a purple undermined edge", "A cluster of non-ulcerating vesicles on an erythematous base", "A deeply pigmented patch with peripheral scaling"],
+answer: 1,
+explanation: "The classic ulcerative type of Pyoderma Gangrenosum presents as a rapidly expanding painful ulcer with a purple undermined edge [1]."
+},
+{
+q: "Which clinical phenotype of Pyoderma Gangrenosum (PG) is typically *not* associated with underlying systemic disease?",
+options: ["Classic ulcerative PG", "Pustular PG", "Bullous PG", "Vegetative (granulomatous superficial) PG"],
+answer: 3,
+explanation: "The vegetative form of Pyoderma Gangrenosum is usually not associated with underlying disease [2]."
+},
+{
+q: "Pyoderma gangrenosum is now primarily regarded as which type of condition?",
+options: ["A Type I hypersensitivity reaction", "A chronic bacterial infection", "An autoinflammatory condition", "A primary autoimmune vasculitis"],
+answer: 2,
+explanation: "PG is now regarded as an autoinflammatory condition whereby the triggering of the inflammatory process begins with abnormal activation of the innate immune system [3]."
+},
+{
+q: "What is the best population-based estimate of incidence of Pyoderma Gangrenosum (PG) per 100,000 person-years, based on a UK study?",
+options: ["0.05", "0.63", "2.1", "5.9"],
+answer: 1,
+explanation: "The best population-based estimate of incidence suggests that the incidence is 0.63 per 100 000 person-years [4]."
+},
+{
+q: "PG is more common in which demographic group?",
+options: ["Males aged 30-40 years", "Females aged 59 or older", "Children under 10 years of age", "There is no significant sex difference"],
+answer: 1,
+explanation: "PG is more common in females (59–76% of cases) and the incidence increases with age, with a median age of 59 years [2, 4]."
+},
+{
+q: "What is the most frequent disease association reported with Pyoderma Gangrenosum (PG)?",
+options: ["Type 2 Diabetes Mellitus", "Inflammatory Bowel Disease (IBD)", "Systemic Lupus Erythematosus (SLE)", "Chronic Obstructive Pulmonary Disease (COPD)"],
+answer: 1,
+explanation: "The most frequent disease associations [2, 4-6] include IBD (Crohn disease and ulcerative colitis), present in up to 65% of cases [7, 8]."
+},
+{
+q: "What is the characteristic appearance of the healed site of a classic ulcerative PG lesion?",
+options: ["A hypertrophic, keloidal scar", "A flat, non-pigmented patch", "An atrophic cribriform (sieve-like) scar", "Complete resolution without residual scarring"],
+answer: 2,
+explanation: "Healing usually occurs with an atrophic cribriform (sieve-like) scar [9, 10]."
+},
+{
+q: "According to the Maverakis diagnostic criteria, which finding constitutes the single major criterion for classic ulcerative PG?",
+options: ["History of inflammatory bowel disease", "Multiple ulcerations (at least one on lower leg)", "Exclusion of infection", "Biopsy of ulcer edge showing neutrophilic infiltrate"],
+answer: 3,
+explanation: "The single major criterion in the Maverakis diagnostic criteria is 'Biopsy of ulcer edge showing neutrophilic infiltrate' [9]."
+},
+{
+q: "PASH syndrome associates Pyoderma Gangrenosum (PG) with which two other conditions?",
+options: ["Pyogenic arthritis and hyperostosis", "Acne and severe suppurative hidradenitis", "Psoriatic arthritis and sarcoidosis", "Aseptic abscess and spondyloarthritis"],
+answer: 1,
+explanation: "PASH stands for Pyoderma, Acne, Severe Suppurative Hidradenitis [8]."
+},
+{
+q: "Mutations in which specific gene are linked to PSTPIP1-associated autoinflammatory diseases (PAIDs), which include PG syndromes?",
+options: ["PSTPIP1", "NCSTN", "P53", "JAK2"],
+answer: 0,
+explanation: "Mutations in the gene proline-serine-threonine phosphatase-interacting protein 1 (PSTPIP1) have been identified in PG-associated syndromes [8, 11]."
+},
+{
+q: "What is the phenomenon where skin trauma induces lesions of PG at the site of injury, occurring in about 25% of cases?",
+options: ["Koebner phenomenon", "Pathergy", "Arthus reaction", "Isomorphic response"],
+answer: 1,
+explanation: "Pathergy is the phenomenon whereby skin trauma provokes lesions or the first onset of the disease at the site of injury, occurring in 25% of cases [5, 12]."
+},
+{
+q: "Histology of the vegetative (granulomatous superficial) PG variant is characterized by the presence of what feature?",
+options: ["Massive dermal–epidermal neutrophilic infiltrate", "Perifollicular neutrophilic infiltrate with subcorneal pustule formation", "Granulomatous reaction with peripheral palisading histiocytes and giant cells", "Intraepidermal vesicle formation"],
+answer: 2,
+explanation: "In vegetative PG, there is a granulomatous reaction with peripheral palisading histiocytes and giant cells [6]."
+},
+{
+q: "Overactivation of which inflammatory cytokine is reported in PG and is a successful target for biological therapy?",
+options: ["IL-10", "Interferon-gamma (IFN-γ)", "Tumour necrosis factor (TNF)", "Transforming growth factor beta (TGF-β)"],
+answer: 2,
+explanation: "Overactivation of numerous cytokines is reported including IL-1β, tumour necrosis factor (TNF), IL-8, IL-17, IL-23, VEGF, CCR5, CXCR3, matrix metalloproteinases (MMPs) and chemokines [13]. TNF-α proved to be an important target for therapy [14, 15]."
+},
+{
+q: "Which two treatments were compared in the STOPGAP randomized clinical trial (RCT) for Pyoderma Gangrenosum, finding them equivalent in efficacy?",
+options: ["Methotrexate and Dapsone", "Prednisolone and Ciclosporin", "Infliximab and Adalimumab", "Prednisolone and IVIG"],
+answer: 1,
+explanation: "In 2015, ciclosporin (4mg/kg/day) was shown to be equivalent to prednisolone (0.75mg/kg/day) in the STOPGAP RCT [16-18]."
+},
+{
+q: "For more severe Pyoderma Gangrenosum, what is the most frequently used and mainstay systemic therapy?",
+options: ["Topical corticosteroids", "Systemic prednisolone", "Oral minocycline", "Ustekinumab"],
+answer: 1,
+explanation: "Systemic therapies are often required, with corticosteroids being the most frequently used and the mainstay of therapy [19]."
+},
+{
+q: "What is the approximate all-cause mortality rate over 8 years for patients diagnosed with PG?",
+options: ["1%", "5%", "16%", "40%"],
+answer: 2,
+explanation: "PG has a significant all-cause mortality – 16% over 8 years [20]."
+},
+{
+q: "What is the main characteristic histological finding in classic Sweet syndrome?",
+options: ["A sparse lymphocytic perivascular infiltrate", "Granulomas with caseous necrosis", "A dense infiltrate of neutrophils in the dermis and prominent dermal papillary oedema", "Epidermal bullae with underlying plasma cells"],
+answer: 2,
+explanation: "The classic and diagnostic histopathological features are a dense infiltrate of neutrophils in the dermis and prominent dermal papillary oedema [21, 22]."
+},
+{
+q: "What is the synonym for Sweet syndrome coined by R.D. Sweet in 1964?",
+options: ["Gomm–Button disease", "Acute febrile neutrophilic dermatosis", "Febrile bullous vasculitis", "Neutrophilic eccrine hidradenitis"],
+answer: 1,
+explanation: "In 1964, R.D. Sweet used the term acute febrile neutrophilic dermatosis [23, 24]. Gomm–Button disease is also listed as a synonym [21]."
+},
+{
+q: "Which subtype accounts for around 21% of all Sweet syndrome diagnoses and is most commonly secondary to acute myelogenous leukaemia?",
+options: ["Drug-induced Sweet syndrome (DISS)", "Classic Sweet syndrome (CSS)", "Malignancy-associated Sweet syndrome (MASS)", "Sweet panniculitis"],
+answer: 2,
+explanation: "MASS accounts for around 21% of all Sweet syndrome diagnoses and can occur secondary to both haematological or solid organ malignancies, but most commonly acute myelogenous leukaemia [25, 26]."
+},
+{
+q: "Which medication is listed as one of the most common culprits in Drug-Induced Sweet Syndrome (DISS)?",
+options: ["Granulocyte-colony-stimulating factor (G-CSF)", "Ibuprofen", "Amoxicillin", "Metformin"],
+answer: 0,
+explanation: "The most common culprit medications in DISS are granulocyte-colony-stimulating factor (G-CSF), azathioprine and all-trans retinoic acid (ATRA) [26, 27]."
+},
+{
+q: "Which type of infection is a confirmed trigger for Classic Sweet Syndrome?",
+options: ["Pneumocystis jirovecii", "Streptococcal respiratory tract infections", "Tinea corporis", "Herpes Simplex Virus"],
+answer: 1,
+explanation: "Streptococcal respiratory tract infections, gastrointestinal infections caused by Salmonella and Yersinia and mycobacterial infections are all confirmed triggers for Sweet syndrome [28-30]."
+},
+{
+q: "While leukocytoclasis is common in Sweet syndrome histology, what feature is typically *not* seen, helping to differentiate it from true vasculitis?",
+options: ["Endothelial swelling", "Fibrinoid necrosis", "Dermal oedema", "Neutrophilic infiltration"],
+answer: 1,
+explanation: "Genuine vasculitis is not seen, although leukocytoclasis is a common finding and endothelial swelling but without fibrinoid necrosis is also seen [22]."
+},
+{
+q: "Sweet syndrome plaques are classically described by what tactile quality?",
+options: ["Fibrotic and hard", "Scaly and xerotic", "Tumid and oedematous", "Atrophic and ulcerated"],
+answer: 2,
+explanation: "The plaques are classically tumid and oedematous [31]."
+},
+{
+q: "Which anatomical areas are predominantly affected by the tender red plaques and nodules in classic Sweet Syndrome?",
+options: ["Palms and soles", "Lower legs and ankles", "Head and neck, upper trunk, and upper limbs", "Mucosal surfaces only"],
+answer: 2,
+explanation: "The classic appearance is of tender red papules, nodules and subsequent plaque formation predominantly distributed over the head and neck, upper trunk and upper limbs [31]."
+},
+{
+q: "The variant known as 'Neutrophilic dermatosis of the dorsal hand' is generally accepted as a variant of which condition?",
+options: ["Pyoderma Gangrenosum", "Subcorneal pustular dermatosis", "Sweet syndrome", "Erythema nodosum"],
+answer: 2,
+explanation: "Neutrophilic dermatosis of the dorsal hands... is generally accepted as a variant of Sweet syndrome with identical clinical lesions, histology, HLA type, demographic features and disease associations [32]."
+},
+{
+q: "Histiocytoid Sweet syndrome is characterized by an infiltrate of large mononuclear cells that are often positive for which immunohistochemical stain, suggesting they are immature myeloid cells?",
+options: ["S100", "Melan-A", "Myeloperoxidase", "CD3"],
+answer: 2,
+explanation: "In Histiocytoid Sweet syndrome, immunohistochemical staining for myeloperoxidase is positive, suggesting they are immature myeloid cells and neutrophil precursors [33]."
+},
+{
+q: "According to the modified diagnostic criteria (von den Driesch 1994), how many minor criteria are required along with both major criteria for a Sweet syndrome diagnosis?",
+options: ["One minor criterion", "Two minor criteria", "Three minor criteria", "Four minor criteria"],
+answer: 1,
+explanation: "Both major criteria and two minor criteria are required for diagnosis [34]."
+},
+{
+q: "What is the most common first-choice systemic agent for the management of Sweet syndrome?",
+options: ["Dapsone", "Potassium iodide", "Prednisolone", "Infliximab"],
+answer: 2,
+explanation: "In the majority of cases, systemic agents are needed and prednisolone is the most common first choice, typically 0.5–2mg/kg daily within a period of 4–6 weeks [35, 36]."
+},
+{
+q: "Which second-line agent for Sweet syndrome requires pre-treatment assessment of glucose-6-phosphate dehydrogenase (G6PD) activity?",
+options: ["Indomethacin", "Potassium iodide", "Colchicine", "Dapsone"],
+answer: 3,
+explanation: "Dapsone requires pre-treatment assessment of glucose-6-phosphate dehydrogenase (G6PD) activity [35, 36]."
+},
+{
+q: "In untreated cases, Sweet syndrome will often spontaneously resolve within what timeframe?",
+options: ["Within 48 hours", "Within 1 week", "Within 3 months", "It typically lasts indefinitely"],
+answer: 2,
+explanation: "Without treatment, the disease will often resolve within 3 months [32, 37]."
+},
+{
+q: "Bowel-associated dermatitis–arthritis syndrome (BADAS) is defined by pustular vasculitic lesions associated with what underlying gastrointestinal finding?",
+options: ["Erosive oesophagitis", "Blind loops of bowel or other causes of stasis of bowel content", "Coeliac disease", "Pancreatic insufficiency"],
+answer: 1,
+explanation: "BADAS is defined by the presence of pustular vasculitic lesions associated with blind loops of bowel or other causes of stasis of bowel content [38]."
+},
+{
+q: "The pathogenesis of BADAS is thought to involve circulating immune complexes associated with which components derived from gastrointestinal flora?",
+options: ["Immunoglobulin G", "Peptidoglycans", "Endotoxins", "Lipids"],
+answer: 1,
+explanation: "In these patients, peptidoglycans from gastrointestinal flora may be the antigenic trigger for immune complex-mediated vessel damage [39]."
+},
+{
+q: "What type of treatment often controls the manifestations of BADAS, supporting the theory of bowel bacterial colonization involvement?",
+options: ["Systemic corticosteroids", "Systemic tetracycline, metronidazole, or ciprofloxacin", "Pulsed intravenous cyclophosphamide", "Intravenous Immunoglobulin (IVIG)"],
+answer: 1,
+explanation: "Manifestations of BADAS may often be controlled by systemic tetracycline, metronidazole, ciprofloxacin or erythromycin [40], which further suggests the important role of bowel bacterial colonisation [39]."
+},
+{
+q: "What is the common synonym for Subcorneal pustular dermatosis?",
+options: ["Sweet syndrome", "Sneddon–Wilkinson disease", "Mycosis-like pyoderma", "Grover disease"],
+answer: 1,
+explanation: "Subcorneal pustular dermatosis has the synonym Sneddon–Wilkinson disease [41]."
+},
+{
+q: "What is a characteristic clinical sign sometimes seen in the pustules of Subcorneal pustular dermatosis?",
+options: ["Targetoid appearance (erythema multiforme-like)", "Central black eschar", "A fluid level with pus in the lower half and clear fluid in the upper half", "Deep burrow tracks"],
+answer: 2,
+explanation: "A characteristic fluid level with pus in the lower half and clear fluid in the upper half may be seen in SCPD [42]."
+},
+{
+q: "Subcorneal pustular dermatosis is commonly associated with which hematological condition?",
+options: ["Acute Myelogenous Leukemia", "Benign monoclonal gammopathy, more commonly IgA", "Myelodysplastic syndrome", "Chronic lymphocytic leukaemia (CLL)"],
+answer: 1,
+explanation: "Subcorneal pustular dermatosis is associated with benign monoclonal gammopathy, more commonly immunoglobulin A (IgA) [41]."
+},
+{
+q: "What is the treatment of choice for Subcorneal Pustular Dermatosis (SCPD)?",
+options: ["Oral prednisolone 2mg/kg/day", "Dapsone 50–150mg daily", "Narrow-band UVB phototherapy alone", "Topical tacrolimus"],
+answer: 1,
+explanation: "Dapsone 50–150mg daily is the treatment of choice leading to either a partial or a complete response [43]."
+},
+{
+q: "Which clinical appearance characterizes the superficial ulceration seen in the oral mucosa lesions of Pyodermatitis–Pyostomatitis Vegetans (PD-PSV)?",
+options: ["Cobblestone appearance", "Snail track appearance", "Target lesions", "Deep aphthous ulcers"],
+answer: 1,
+explanation: "PD-PSV is a disorder distinct from PG in which there is oral mucosal thickening with multiple pustules and 'snail track' superficial ulceration on a red base [44, 45]."
+},
+{
+q: "Histology of Pyodermatitis–Pyostomatitis Vegetans (PD-PSV) shows intraepithelial and/or subepithelial abscesses containing large numbers of which type of immune cell?",
+options: ["Plasma cells", "Eosinophils", "Lymphocytes", "Mast cells"],
+answer: 1,
+explanation: "Histology shows intraepithelial and/or subepithelial abscesses containing large numbers of eosinophils [46]."
+},
+{
+q: "Amicrobial pustulosis of the skin folds is characterized by rapidly evolving small pustules that predominantly affect the flexures and is most commonly associated with which autoimmune disease?",
+options: ["Systemic sclerosis", "Rheumatoid arthritis", "Systemic lupus erythematosus", "Dermatomyositis"],
+answer: 2,
+explanation: "Most cases of Amicrobial pustulosis of the skin folds occur in patients with systemic lupus erythematosus [47, 48]."
+},
+{
+q: "Aseptic abscess syndrome is linked in some cases to mutations in the promoter of the PSTPIP1 gene, similar to which other autoinflammatory syndrome?",
+options: ["Muckle–Wells syndrome", "PAPA syndrome", "Cryopyrin-associated periodic syndrome (CAPS)", "Familial Mediterranean Fever (FMF)"],
+answer: 1,
+explanation: "Aseptic abscess syndrome is linked in some cases to mutations in the promoter of the PSTPIP1 gene similar to those found in the PAPA syndrome [49]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

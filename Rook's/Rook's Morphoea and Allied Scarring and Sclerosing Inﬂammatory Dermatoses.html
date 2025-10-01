@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Morphoea and Allied Scarring and Sclerosing Inﬂammatory Dermatoses Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+  {
+    q: "What is the preferred term used by dermatologists to encompass the group of related conditions characterized by localized inflammation driving fibrosis in the skin and subcutaneous tissues, often used in preference to 'localised scleroderma'?",
+    options: ["Systemic Sclerosis (SSc)", "Pansclerotic morphoea", "Morphoea", "Eosinophilic fasciitis"],
+    answer: 2,
+    explanation: "The term morphoea is preferred by dermatologists for the various subtypes of localized scleroderma. Morphoea encompasses conditions where inflammation drives fibrosis, sclerosis, and atrophy in the skin and subcutaneous tissues."
+  },
+  {
+    q: "Which specific feature is typically absent in morphoea (localised scleroderma) that distinguishes it from systemic sclerosis (SSc)?",
+    options: ["Extracutaneous manifestations", "Antinuclear antibody (ANA) positivity", "Internal organ fibrosis or vascular changes", "Skin inflammation and fibrosis"],
+    answer: 2,
+    explanation: "In contrast to SSc, no internal organ fibrosis or vascular changes occur in morphoea. Morphoea is also distinguished from SSc by the absence of puffy fingers, sclerodactyly and nail fold capillary changes."
+  },
+  {
+    q: "Which classification system for morphoea, proposed by Laxer and Zulian, is considered the most accurate by the authors of this chapter because it successfully classified 95% of patients into the most relevant disease subtypes with cohesive demographic and clinical features?",
+    options: ["Peterson et al. ('Mayo') classification", "PRES classification", "German Dermatological Society ('AWMF') classification", "European Dermatology Forum ('EDF') classification"],
+    answer: 1,
+    explanation: "The PRES classification (Laxer and Zulian) performed best in a prospective cohort evaluation and successfully classified 95% of patients into the most relevant disease subtypes with cohesive demographic and clinical features."
+  },
+  {
+    q: "Which condition, frequently overlapping with other forms of morphoea, is included in the ‘inclusive’ classification used in this chapter despite controversy, alongside morphoea–lichen sclerosus overlap and eosinophilic fasciitis?",
+    options: ["Systemic Lupus Erythematosus (SLE)", "Atrophoderma of Pasini–Pierini", "Sarcomatoid carcinoma", "Paraphimosis"],
+    answer: 1,
+    explanation: "The classification employed here is an ‘inclusive’ one, based on the PRES classification, but incorporates elements such as atrophic variants (including atrophoderma of Pasini–Pierini) because they frequently overlap with other forms of morphoea."
+  },
+  {
+    q: "In prospective studies, what is the reported range for the occurrence of extracutaneous manifestations in paediatric onset morphoea cases?",
+    options: ["10–20%", "46–74%", "5–15%", "80–95%"],
+    answer: 1,
+    explanation: "Extracutaneous manifestations occur in 22–75% of cases overall and 46–74% of paediatric onset cases in prospective studies."
+  },
+  {
+    q: "What is the characteristic age distribution pattern for the onset of morphoea?",
+    options: ["Uniform distribution across all decades", "Unimodal peak in late adulthood", "Bimodal, peaking in childhood (7–9 years) and middle age (44–47 years)", "Predominantly congenital onset"],
+    answer: 2,
+    explanation: "The distribution is bimodal with a mean age at onset of 7–9 years in children and 44–47 years in adults."
+  },
+  {
+    q: "Which clinical subtype of morphoea accounts for 75% of cases occurring between the ages of 2 and 14 years?",
+    options: ["Pansclerotic morphoea", "Deep morphoea", "Generalised plaque morphoea", "Linear morphoea"],
+    answer: 3,
+    explanation: "The peak age of onset differs for the different clinical subtypes of disease. 75% of linear disease occurs between the ages of 2 and 14 years."
+  },
+  {
+    q: "In adults, which subtype is the most common form of morphoea, accounting for 44–65% of cases?",
+    options: ["Linear morphoea", "Generalised morphoea", "Pansclerotic morphoea", "Circumscribed plaque morphoea"],
+    answer: 3,
+    explanation: "In adults, circumscribed plaque morphoea is the commonest subtype (44–65% of cases), followed by generalised (20–24%), linear (9–13%) and mixed (4–6%) forms."
+  },
+  {
+    q: "What is the overall female-to-male (F:M) ratio reported in cohorts of childhood-onset morphoea?",
+    options: ["1.0:1", "2.7:1", "5.0:1", "7.0:1"],
+    answer: 1,
+    explanation: "Most studies suggest that morphoea is commoner in women. Overall figures from 10 cohort studies give ratios of 2.7 F:M in childhood onset and 3.4 F:M in adult onset morphoea."
+  },
+  {
+    q: "Antinuclear antibody (ANA) positivity is common in morphoea. What percentage range is reported in larger morphoea cohorts?",
+    options: ["<5%", "10–20%", "23–68%", "70–90%"],
+    answer: 2,
+    explanation: "The published prevalence of ANA positivity in larger morphoea cohorts varies from 23% to 68%."
+  },
+  {
+    q: "Which specific autoantibodies, usually specific markers of Systemic Sclerosis (SSc), have been identified at lower frequencies in morphoea cohorts?",
+    options: ["Anti-neutrophil cytoplasmic antibodies (ANCA)", "Anti-topoisomerase antibody (ATA) and anticentromere antibody (ACA)", "Anti-endothelial cell antibodies", "Anti-single stranded DNA (anti-ssDNA) antibodies"],
+    answer: 1,
+    explanation: "Antibodies that are usually deemed to be specific markers of SSc, namely anti-topoisomerase antibody (anti-Scl-70 or ATA) and anticentromere antibody (ACA), have been identified at lower frequency—for example in 3.2% and 1.7% of 750 children with morphoea, respectively."
+  },
+  {
+    q: "In which morphoea subtype is a concomitant rheumatic or other autoimmune disorder (such as autoimmune thyroid disease or rheumatoid arthritis) most frequently observed in both adults and children?",
+    options: ["Circumscribed plaque morphoea", "Linear morphoea", "Generalised morphoea", "Guttate morphoea"],
+    answer: 2,
+    explanation: "This association [of concomitant autoimmune disorders] was most marked among adults and children with generalised morphoea, occurring in 49% of this group versus 9% in the other subtypes combined."
+  },
+  {
+    q: "A patient presenting with a morphoea lesion that has an erythematous to violaceous 'lilac ring' surrounding the central sclerotic area indicates what stage of disease?",
+    options: ["Late atrophic phase", "Quiescent (damage) phase", "Ongoing active disease", "Early hyperpigmented stage"],
+    answer: 2,
+    explanation: "The central sclerotic area may be surrounded by an erythematous to violaceous so-called 'lilac ring', reflecting ongoing active disease."
+  },
+  {
+    q: "What is the histological term for the presence of lesions arising from sclerodermatous skin that may reveal an appearance typical of either keloid or morphoea, typically occurring at keloid prone sites, usually on the trunk?",
+    options: ["Bullous morphoea", "Pansclerotic morphoea", "Keloidal/nodular morphoea", "Deep morphoea"],
+    answer: 2,
+    explanation: "The terms keloidal and nodular morphoea have been used interchangeably in the literature. They are considered disease modifiers, usually arising from normal or sclerodermatous skin, often at keloid prone sites."
+  },
+  {
+    q: "What is the definition of atrophoderma of Pasini–Pierini?",
+    options: ["Multiple small (<1 cm) indurated lesions on the trunk", "Linear band of induration and hyperpigmentation on the limbs", "Tense subepidermal bullae overlying typical morphoea", "Multiple, round to oval, non-indurated, hyperpigmented depressed patches with a 'cliff-drop' edge"],
+    answer: 3,
+    explanation: "Typically, lesions are non-indurated, blue–grey to brown, hyperpigmented and sharply demarcated depressed patches, with a ‘cliff-drop’ edge. It involves the superficial reticular dermis."
+  },
+  {
+    q: "In the Generalised plaque morphoea subtype, which pattern is characterized by plaques coalescing in the inframammary area, bra-line, waistband, and hips at sites of repeated minor trauma from clothing?",
+    options: ["Symmetric pattern", "Mixed pattern", "Isomorphic pattern", "Blaschkoid pattern"],
+    answer: 2,
+    explanation: "The Isomorphic pattern subset were older (55.6 ± 12.7 years), and areas of morphoea unique to this subset were the bra-line and waistband. This pattern has been attributed to koebnerisation of lesions into sites of low-level trauma from clothing."
+  },
+  {
+    q: "Which condition is characterized by extensive, often circumferential involvement of the majority (85%) of body surface areas with sparing of the fingers, toes, and nipples?",
+    options: ["Generalised plaque morphoea (symmetric pattern)", "Pansclerotic morphoea", "Deep morphoea (morphoea profunda)", "Scleroedema"],
+    answer: 1,
+    explanation: "Pansclerotic morphoea is characterized by extensive, often circumferential involvement of the majority (85%) of body surface areas with sparing of the fingers, toes and nipples."
+  },
+  {
+    q: "Which feature is pathognomonic of Eosinophilic Fasciitis (Shulman syndrome)?",
+    options: ["A white foot on elevation (Buerger test)", "The groove sign (guttering around vessels and tendons)", "A positive ANA at baseline", "Sclerodactyly and puffy fingers"],
+    answer: 1,
+    explanation: "In Eosinophilic Fasciitis, induration and fibrosis may result in puckering and a typical peau d’orange appearance, with tethering around vessels producing guttering referred to as the groove sign."
+  },
+  {
+    q: "Eosinophilic fasciitis typically spares which areas of the body while symmetrically involving the extremities?",
+    options: ["Lower trunk and abdomen", "Face and fingers", "Anterior shins and forearms", "Hips and buttocks"],
+    answer: 1,
+    explanation: "It symmetrically involves the extremities, particularly the lower limbs, but typically spares the fingers and face."
+  },
+  {
+    q: "In linear morphoea, what is the band of induration, often affecting the forehead and scalp, following Blaschko lines, referred to as?",
+    options: ["Linear deep atrophic morphoea", "Morphoea en coup de sabre (ECDS)", "Atrophoderma of Pasini–Pierini (linear type)", "Progressive hemifacial atrophy (PHA)"],
+    answer: 1,
+    explanation: "Morphoea ECDS typically presents as a linear band which involves the paramedian forehead and/or the frontoparietal scalp and follows Blaschko lines."
+  },
+  {
+    q: "Progressive hemifacial atrophy (Parry–Romberg syndrome) is primarily characterized as what type of disorder involving skin, subcutaneous tissue, muscle, and bone?",
+    options: ["A vascular anomaly", "A malignant neoplastic disorder", "A unilateral, progressive, primary atrophic disorder", "An allergic contact dermatitis"],
+    answer: 2,
+    explanation: "Progressive hemifacial atrophy is a unilateral, progressive, primary atrophic disorder of the skin, subcutaneous tissue, muscle and underlying cartilage and bone."
+  },
+  {
+    q: "Which extracutaneous manifestation is recommended to be screened for every 6 months in craniofacial morphoea for the first 4 years, even if asymptomatic?",
+    options: ["Pulmonary hypertension", "Renal crisis", "Uveitis or silent 'white uveitis'", "Rheumatoid factor positivity"],
+    answer: 2,
+    explanation: "Increased awareness of the risk of silent ‘white uveitis’... has prompted the recommendation that children and adults should have ophthalmology assessment 6 monthly in craniofacial morphoea for the first 4 years."
+  },
+  {
+    q: "What percentage of patients with linear morphoea extending across joints may develop flexion contractures or limited range of motion in children?",
+    options: ["Less than 5%", "Approximately 15%", "Up to 30%", "More than 50%"],
+    answer: 2,
+    explanation: "Lesions extending across joints result in flexion contractures or limited range of motion in up to 15% of adults and 30% of children."
+  },
+  {
+    q: "What is the average delay reported between the onset of symptoms and diagnosis in most childhood series of morphoea?",
+    options: ["Less than 6 months", "11 to 24 months", "3 to 5 years", "More than 10 years"],
+    answer: 1,
+    explanation: "The average delay between onset of symptoms and diagnosis ranges from 11 to 24 months in most childhood series."
+  },
+  {
+    q: "Histologically, the sclerotic stage of morphoea lesions is characterized by closely packed, highly eosinophilic collagen bundles and progressive loss of which structures?",
+    options: ["Basal cell keratinocytes", "Dermal appendages and subcutaneous fat", "Lymphatic channels", "Eccrine glands and hair follicles are preserved"],
+    answer: 1,
+    explanation: "In the sclerotic stage... dermal appendages and subcutaneous fat are progressively lost. Collagen bundles are closely packed, highly eosinophilic and orientated horizontally."
+  },
+  {
+    q: "In a skin biopsy of morphoea, a 'bottom-heavy' pattern of sclerosis (involving subcutis/deeper tissues) is associated with what clinical outcome?",
+    options: ["High risk of malignant transformation", "Reduced overall functional impairment", "Increased symptoms of pain, tightness, and functional impairment", "Better response to topical therapy"],
+    answer: 2,
+    explanation: "Patient symptoms of pain, tightness and functional impairment were associated with a bottom-heavy pattern of sclerosis and more severe inflammation on the biopsy."
+  },
+  {
+    q: "Current evidence suggests that the early inflammatory stage of morphoea is dominated by which T helper type phenotype?",
+    options: ["T helper type 2 (Th2)", "T helper type 1 (Th1)", "T helper type 17 (Th17)", "Regulatory T cells (Treg)"],
+    answer: 1,
+    explanation: "Current evidence suggests that a T helper type 1 (Th1) phenotype, with a strong IFN-γ signature, predominates in the early inflammatory stage of morphoea and later switches to a Th2 predominant profibrotic immunophenotype."
+  },
+  {
+    q: "Which T-cell driven cytokines, associated with the Th2 phenotype, are elevated in morphoea and known to upregulate collagen synthesis and inhibit collagenase activity?",
+    options: ["IL-2 and TNF-alpha", "IL-1 and IL-6", "IFN-gamma and CXCL9", "IL-4 and IL-13"],
+    answer: 3,
+    explanation: "Th2 related cytokines IL-4 and IL-13 upregulate collagen synthesis, inhibit collagenase activity, and are both elevated in morphoea, IL-13 more evidently in later stage disease."
+  },
+  {
+    q: "The presence of morphoea lesions distributed exclusively in areas of friction, such as the bra-line or waistband, is referred to as which type of response?",
+    options: ["Post-irradiation recall dermatitis", "Wolf isotopic response", "Isomorphic response of Koebner", "Endothelial–mesenchymal transition"],
+    answer: 2,
+    explanation: "Skin lesions occurring at sites of repeated current trauma, referred to as the isomorphic response of Koebner , were identified in 9% of patients. This includes lesions in the bra-line, waistband area and inguinal creases."
+  },
+  {
+    q: "A putative role for which causative organism in triggering morphoea was initially proposed by Aberer et al. in 1985, due to clinical similarities with acrodermatitis chronica atrophicans?",
+    options: ["Varicella virus", "Herpes Zoster virus", "Borrelia species", "Streptococcus species"],
+    answer: 2,
+    explanation: "A putative role for Borrelia species in triggering morphoea was initially proposed by Aberer et al. in 1985. This was suggested because of the clinical and histological similarities between morphoea and acrodermatitis chronica atrophicans, a cutaneous manifestation of late-stage Lyme disease."
+  },
+  {
+    q: "Which category of drug, often used in cancer therapy, has been reported to induce scleroderma-like lesions, including morphoea plaques and eosinophilic fasciitis-like presentations, potentially linked to delayed onset autoimmunity?",
+    options: ["D-penicillamine", "Bisoprolol", "PD1 inhibitors (e.g., nivolumab, pembrolizumab)", "Vitamin B12 injections"],
+    answer: 2,
+    explanation: "Scleroderma-like lesions including morphoea plaques... and eosinophilic fasciitis-like presentations are described in around 50 patients on immune checkpoint inhibitors (PD1 inhibitors) including ipilimumab, nivolumab and pembrolizumab."
+  },
+  {
+    q: "The injection of which substances into the genital skin has been reported to elicit lipogranuloma or paraffinoma?",
+    options: ["Topical corticosteroids", "Insulin", "Mineral oil, petroleum jelly, or silicone", "Adjuvants in vaccines"],
+    answer: 2,
+    explanation: "Lipogranuloma or paraffinoma is a skin reaction reported after injection of mineral oil, petroleum jelly or silicone into genital skin."
+  }
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

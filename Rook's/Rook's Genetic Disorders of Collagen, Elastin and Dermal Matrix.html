@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Genetic Disorders of Collagen, Elastin and Dermal Matrix Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which three features characterize the Ehlers–Danlos syndromes (EDS)?",
+options: ["Joint hypermobility, skin hyperextensibility, tissue fragility", "Osteoporosis, blue sclerae, deafness", "Scleroderma-like changes, atherosclerosis, cataracts", "Aortic root aneurysm, ectopia lentis, skeletal abnormalities"],
+answer: 0,
+explanation: "The Ehlers–Danlos syndromes (EDS) are characterized by joint hypermobility, skin hyperextensibililty and tissue fragility [1]."
+},
+{
+q: "What is the estimated combined prevalence of all Ehlers–Danlos syndromes (EDS)?",
+options: ["1 per 500,000–1,000,000", "1 per 5000–10,000", "1 per 50,000–250,000", "1 per 100,000"],
+answer: 1,
+explanation: "All types of EDS combined are estimated to occur in 1 per 5000–10 000 [2]."
+},
+{
+q: "Which subtype of Ehlers–Danlos syndrome is currently the most common?",
+options: ["Classical EDS (cEDS)", "Vascular EDS (vEDS)", "Hypermobile EDS (hEDS)", "Kyphoscoliotic EDS (kEDS)"],
+answer: 2,
+explanation: "Hypermobility type (hEDS) is the most common (1/10 000–15 000) [2]."
+},
+{
+q: "What term is used to describe the broad, atrophic scars resulting from trivial lacerations in Classical Ehlers–Danlos syndrome (cEDS)?",
+options: ["Cribriform scars", "Molluscoid pseudotumours", "Cigarette paper scars", "Hyalinized scars"],
+answer: 2,
+explanation: "Trivial lacerations form gaping wounds that heal very slowly to leave broad, atrophic ‘cigarette paper’ scars [3]."
+},
+{
+q: "What are the smaller, firm, subcutaneous nodules that develop on the shins and forearms in up to a third of cEDS patients, and show calcification on X-ray, called?",
+options: ["Pedal piezogenic papules", "Spheroids", "Molluscoid pseudotumours", "Glomuvenous malformations"],
+answer: 1,
+explanation: "Smaller, firm, subcutaneous nodules (spheroids), which show calcification on X-ray, develop on the shins and forearms in up to a third of patients [3]."
+},
+{
+q: "What are the primary genes mutated in up to 90% of Classical Ehlers–Danlos syndrome (cEDS) cases?",
+options: ["COL3A1", "COL5A1 and COL5A2", "TNXB", "PLOD1"],
+answer: 1,
+explanation: "COL5A1 and COL5A2 mutations identified in up to 90% [4]; majority are COL5A1 null type with remainder structural mutations [4, 5]."
+},
+{
+q: "Which ultrastructural finding is characteristic of Classical Ehlers–Danlos syndrome (cEDS)?",
+options: ["Hieroglyphic fibrils", "Angular fibrils", "Cauliflower-like fibrils", "Variable small diameter fibrils"],
+answer: 2,
+explanation: "Cauliflower-like fibrils mainly occur in cEDS [6]."
+},
+{
+q: "What method is commonly used for assessing global joint hypermobility in EDS, where a score of 5 or more out of 9 under the age of 50 years is diagnostic for joint hypermobility?",
+options: ["The Beighton score", "The Ghent criteria", "The Brighton criteria", "The Sillence score"],
+answer: 0,
+explanation: "The Beighton score (Table 70.2) is the most common, quick method for assessing global joint hypermobility and a score of 5 or more out of 9 under the age of 50 years old is considered diagnostic for joint hypermobility [7, 8]."
+},
+{
+q: "What is the median survival for patients diagnosed with Vascular Ehlers–Danlos syndrome (vEDS)?",
+options: ["Over 70 years", "48 years", "25 years", "Less than 5 years"],
+answer: 1,
+explanation: "The largest case series to date of vEDS patients showed a median survival of 48 years [9, 10]."
+},
+{
+q: "Many individuals with vEDS have an acrogeric appearance, characterized by what skin features?",
+options: ["Thick, doughy skin with spheroids", "Prematurely aged, thin, translucent and fragile skin", "Markedly hyperextensible skin with redundant folds", "Sclerotic patches on the limbs"],
+answer: 1,
+explanation: "Many individuals have an acrogeric appearance consisting of prematurely aged, thin, translucent and fragile skin (Figure 70.4) [11]."
+},
+{
+q: "Kyphoscoliotic EDS (kEDS) is caused by a deficiency of which enzyme, encoded by the PLOD1 gene, leading to reduced hydroxylation of lysyl residues in collagen?",
+options: ["Procollagen N-proteinase", "Lysyl hydroxylase (procollagen-lysine 2-oxoglutarate 5-dioxygenase)", "Dermatan sulfate epimerase (DSE)", "Galactotransferase I"],
+answer: 1,
+explanation: "The biochemical abnormality is a deficiency of lysyl hydroxylase, now known as procollagen-lysine 2-oxoglutarate 5-dioxygenase, which is encoded by the PLOD1 gene [12]."
+},
+{
+q: "Dermatosparaxis Ehlers–Danlos syndrome (dEDS), characterized by extreme skin fragility, is caused by mutations affecting which enzyme responsible for cleaving the N-propeptide of procollagen?",
+options: ["Procollagen N-proteinase (ADAMTS2)", "FKBP14", "CHST14", "C1R or C1S"],
+answer: 0,
+explanation: "Procollagen N-proteinase (ADAMTS2) mutations result in inability to cleave N-propeptide of type I and II procollagens [13, 14]."
+},
+{
+q: "Which heavily pigmented cutaneous feature helps distinguish Periodontal Ehlers–Danlos syndrome (pEDS)?",
+options: ["Molluscoid pseudotumours", "Pigmented pretibial plaques", "Blue-grey spongy tumours", "Café-au-lait macules"],
+answer: 1,
+explanation: "The distinguishing clinical features [of pEDS] are premature periodontal recession... and heavily pigmented pretibial plaques (Figure 70.7) [14, 15]."
+},
+{
+q: "What is the most characteristic cutaneous feature of Prolidase deficiency?",
+options: ["Multiple hyperkeratotic papules", "Recalcitrant skin ulcers", "Widespread vitiligo", "Acral hyperhidrosis"],
+answer: 1,
+explanation: "The most characteristic feature [of prolidase deficiency] is recalcitrant skin ulcers [16]."
+},
+{
+q: "What percentage of Prolidase deficiency cases have been reported to also show features of systemic lupus erythematosus?",
+options: ["1%", "5%", "10%", "50%"],
+answer: 2,
+explanation: "Approximately 10% of cases have been reported to also have features of systemic lupus erythematosus [17]."
+},
+{
+q: "Which topical combination has been shown to be effective in healing skin ulcers in Prolidase deficiency?",
+options: ["5% Tretinoin and 5% Hydroquinone", "Topical 5% proline and 5% glycine combined in an ointment base", "Topical antifungals and steroids", "Topical pimecrolimus"],
+answer: 1,
+explanation: "Topical 5% proline and 5% glycine combined in an ointment base have been shown to be more effective in healing the ulcers than topical 5% proline in ointment alone [18, 19]."
+},
+{
+q: "Osteogenesis imperfecta (OI) is a heterogeneous group of disorders characterized primarily by which skeletal feature?",
+options: ["Polyostotic fibrous dysplasia", "Osteoporosis with fractures", "Osteolysis of hands and feet", "Multiple enchondromas"],
+answer: 1,
+explanation: "OI is a heterogeneous group of heritable disorders characterised by osteoporosis with fractures, due predominantly to type I collagen abnormalities [20]."
+},
+{
+q: "Mutations in which genes cause the autosomal dominant subtypes of Osteogenesis imperfecta (OI), accounting for approximately 85% of all cases?",
+options: ["PLOD1 and FKBP14", "COL1A1 and COL1A2", "ACTB and GNAS", "FBN1 and FBN2"],
+answer: 1,
+explanation: "Mutations in COL1A1 and COL1A2 genes cause the autosomal dominant subtypes and account for approximately 85% of all cases [21]."
+},
+{
+q: "Which ocular finding is characteristic of Type IA Osteogenesis Imperfecta (classical form)?",
+options: ["Microcornea", "Blue or grey sclerae", "Early-onset cataracts", "Ectopia lentis (upward)"],
+answer: 1,
+explanation: "The sclerae are blue or grey, and easy bruising and early-onset deafness are common [21, 22]."
+},
+{
+q: "Which type of Osteogenesis imperfecta is characterized as the lethal perinatal form, with infants rarely surviving for more than a few days after birth?",
+options: ["Type IA", "Type II", "Type III", "Type IV"],
+answer: 1,
+explanation: "Type II: lethal perinatal form. There are multiple fractures in utero and infants rarely survive for more than a few days after birth [23]."
+},
+{
+q: "Clinically, Cutis laxa is characterized by skin that exhibits what behavior?",
+options: ["Hyperextensible but with normal recoil", "Taut and shiny, restricting movement", "Lax and pendulous, only slowly recoiling when pulled", "Thickened and hard (stiff skin)"],
+answer: 2,
+explanation: "Cutis laxa is characterised clinically by lax pendulous skin that only slowly recoils when pulled [24]."
+},
+{
+q: "Cutis laxa is pathologically characterized by disruption to the function and integrity of which specific dermal component?",
+options: ["Collagen Type I bundles", "Fibrillar collagens", "Elastic tissue", "Dermal mucin"],
+answer: 2,
+explanation: "Cutis laxa is caused by disruption to normal elastic tissue function [25]. Histologically, there is loss and fragmentation of elastic tissue in the dermis [24]."
+},
+{
+q: "Occipital horn syndrome (X-linked cutis laxa) is considered a less severe form of which other condition, sharing a mutation in the ATP7A gene?",
+options: ["Menkes syndrome", "Ehlers–Danlos syndrome type IX", "Marfan syndrome", "Williams–Beuren syndrome"],
+answer: 0,
+explanation: "Occipital horn syndrome is considered a less severe form of Menkes syndrome, and both conditions are caused by mutations in the ATP7A gene [26]."
+},
+{
+q: "How is Ehlers–Danlos syndrome (EDS) typically distinguished from Cutis Laxa?",
+options: ["EDS involves only skeletal deformities, CL involves only skin laxity", "EDS skin is hyperextensible but recoils quickly, CL skin is lax and slowly recoils", "EDS always shows severe internal organ involvement, CL is skin-limited", "CL often presents later in life, EDS is always congenital"],
+answer: 1,
+explanation: "In EDS the skin is hyperextensible but not lax, and it recoils quickly. In cutis laxa, the skin hangs in flaccid, redundant folds [27, 28]."
+},
+{
+q: "Williams–Beuren syndrome (WBS) is caused by a hemizygous deletion containing multiple genes on which chromosome?",
+options: ["Chromosome 15q21.1", "Chromosome 7q11.23", "Chromosome 16p13.1", "Chromosome 8q24.3"],
+answer: 1,
+explanation: "The syndrome is caused by a hemizygous deletion of 1.5–1.8 Mb on chromosome 7q11.23 [29]."
+},
+{
+q: "What is the notable congenital heart disease characteristic of Williams–Beuren syndrome (WBS)?",
+options: ["Patent ductus arteriosus", "Aortic root dilatation", "Supravalvular aortic stenosis", "Mitral valve prolapse"],
+answer: 2,
+explanation: "The syndrome is characterised by... congenital heart disease (notably supravalvular aortic stenosis) [30, 31]."
+},
+{
+q: "Mutations in which two genes, affecting microtubule assembly or function, are reported to underlie Michelin tyre baby syndrome?",
+options: ["FLT4 or VEGFC", "TUBB or MAPRE2", "COL1A1 or COL1A2", "FBN1 or TGFBR2"],
+answer: 1,
+explanation: "Mutations in TUBB or in MAPRE2 that affect microtubule assembly or function underlie this genetic condition [32, 33]."
+},
+{
+q: "According to the revised Ghent nosology, which two findings are now considered cardinal manifestations of Marfan syndrome (MFS)?",
+options: ["Blue sclerae and arachnodactyly", "Scoliosis and hyporeflexia", "Aortic root aneurysm and ectopia lentis", "Pectus excavatum and joint hypermobility"],
+answer: 2,
+explanation: "The diagnostic criteria for MFS were revised in 2010 with aortic root aneurysm and ectopia lentis now considered cardinal manifestations [34, 35]."
+},
+{
+q: "Marfan syndrome (MFS) is primarily caused by mutations in the FBN1 gene, which encodes for which component of the elastin-associated microfibrils?",
+options: ["Fibrillin-1", "Elastin", "Collagen Type III", "Tenascin-X"],
+answer: 0,
+explanation: "Mutations in the FBN1 gene, which is located on chromosome 15q21.1 and encodes fibrillin-1, cause the majority if not all cases of MFS [36]. Fibrillin 1 is one component of the elastin-associated microfibrils [37]."
+},
+{
+q: "What is the most common cause of mortality in Marfan syndrome patients?",
+options: ["Infection secondary to immune deficiency", "Aortic dissection", "Renal failure", "Malignancy"],
+answer: 1,
+explanation: "Aortic dissection is the most common cause of mortality [38]."
+},
+{
+q: "The pathology of Hyaline fibromatosis syndrome is characterized by the deposition of which type of material in the dermis and other tissues?",
+options: ["Calcified elastic fibers", "Amyloid fibrils", "Hyaline eosinophilic material", "Granulomatous inflammation"],
+answer: 2,
+explanation: "The dermis is thickened with deposition of hyaline eosinophilic material which appears fibrogranular on electron microscopy [39]."
+},
+{
+q: "Hyaline fibromatosis syndrome is caused by homozygous or compound heterozygous mutations in which gene, also known as capillary morphogenesis protein 2 (CMG2)?",
+options: ["FBN1", "ANTXR2", "ZMPSTE24", "MMP14"],
+answer: 1,
+explanation: "Hyaline fibromatosis is caused by homozygous or compound heterozygous mutation in the gene encoding the anthrax toxin receptor 2 gene also known as capillary morphogenesis protein 2 (ANTXR2/CMG2) [39, 40]."
+},
+{
+q: "Stiff skin syndrome is an autosomal dominant disorder caused by mutations in the FBN1 gene affecting which protein domain?",
+options: ["Procollagen N-proteinase site", "Integrin-binding domain of fibrillin 1", "Elastin cross-linking site", "Dermatan sulfate epimerase"],
+answer: 1,
+explanation: "This is an autosomal dominant disorder due to mutations in the FBN1 gene region encoding the integrin-binding domain of fibrillin 1 [41]."
+},
+{
+q: "Winchester syndrome is an autosomal recessive condition due to mutations in which matrix metalloproteinase gene (MMP) leading to defective collagen remodelling?",
+options: ["MMP2", "MMP9", "MMP14", "MMP3"],
+answer: 2,
+explanation: "Winchester syndrome is an autosomal recessive condition due to mutations in MMP14, encoding for a matrix metalloproteinase [42]."
+},
+{
+q: "Restrictive dermopathy is usually lethal within what timeframe due to respiratory failure?",
+options: ["Within the first week of life", "Within 6 months", "By age 2 years", "By the second decade"],
+answer: 0,
+explanation: "Death usually occurs within the first week of life due to respiratory failure [43]."
+},
+{
+q: "Hutchinson–Gilford progeria syndrome (Progeria) occurs due to de novo heterozygous mutations in which gene, leading to the production of progerin?",
+options: ["HRAS", "LMNA", "ZMPSTE24", "RECQL2"],
+answer: 1,
+explanation: "It occurs due to de novo heterozygous mutations of the lamin A gene (LMNA) which encodes for a major constituent of the inner membrane lamina [44]."
+},
+{
+q: "Werner syndrome (Pangeria) is distinguished from Progeria by its onset typically occurring after which life stage?",
+options: ["Infancy", "Early childhood (age 2)", "Puberty", "Old age (over 60)"],
+answer: 2,
+explanation: "Werner syndrome is an inherited premature ageing disorder in which the ageing process is accelerated, starting after puberty [45]."
+},
+{
+q: "Acrogeria (Gottron syndrome) is characterized by premature ageing of which specific anatomical area, without a tendency toward atherosclerosis or decreased life expectancy?",
+options: ["The face and neck", "The hands and feet (distal extremities)", "The trunk and abdomen", "The scalp and ears"],
+answer: 1,
+explanation: "The term ‘acrogeria’ refers to premature ageing of the extremities [46]."
+},
+{
+q: "Which clinical sign, referring to the short club-shaped terminal phalanges, is characteristic of Familial Mandibuloacral Dysplasia?",
+options: ["Pseudo-Darier sign", "Tree-frog appearance", "Gorlin sign", "Doughnut sign"],
+answer: 1,
+explanation: "The main features are... club-shaped terminal phalanges associated with acro-osteolysis and atrophy of the skin over the hands and feet (Figure 70.13)... referred to as the ‘tree-frog’ appearance [47, 48]."
+},
+{
+q: "What characteristic finding, sometimes subtle, is present along the margins of the eyelids in Lipoid proteinosis (Urbach–Wiethe disease)?",
+options: ["Xanthomas", "Moniliform blepharosis ('beaded' papules)", "Ectropion", "Arcus senilis"],
+answer: 1,
+explanation: "Characteristic ‘beaded’ papules are present along the margins of the eyelids but they may be subtle (moniliform blepharosis) [49]."
+},
+{
+q: "What is usually the earliest sign of Werner syndrome (Pangeria), developing between the ages of 14 and 18 years?",
+options: ["Diffuse atherosclerosis", "Premature greying at the temples", "Bilateral juvenile cataracts", "Lower limb ulceration"],
+answer: 1,
+explanation: "Greying at the temples is usually the earliest sign and develops between the ages of 14 and 18 years [50]."
+},
+{
+q: "Brittle cornea syndrome (BCS) shows significant phenotypic overlap with kEDS but is caused by biallelic mutations in which two genes that regulate ECM development?",
+options: ["ZNF469 or PRDM5", "COL12A1 or COL3A1", "ELN or FBLN5", "CHST14 or DSE"],
+answer: 0,
+explanation: "Brittle cornea syndrome is a rare autosomal condition due to mutations in ZNF469 or PRDM5 genes [10, 51]."
+},
+{
+q: "Musculocontractural EDS (mcEDS) is caused by biallelic mutations in CHST14 or DSE, which are both enzymes involved in the biosynthesis of which Glycosaminoglycan (GAG)?",
+options: ["Keratan sulfate", "Heparan sulfate", "Chondroitin sulfate", "Dermatan sulfate"],
+answer: 3,
+explanation: "Biallelic mutations in CHST14, encoding D4ST1 (dermatan 4-O-sulfotransferase 1) or dermatan sulfate epimerase (DSE), both enzymes involved in the biosynthesis of the GAG dermatan sulfate [52]."
+},
+{
+q: "Classic-like Ehlers–Danlos syndrome (clEDS), caused by TNXB mutations, is clinically distinguished from cEDS by the absence of which specific major criterion?",
+options: ["Skin hyperextensibility", "Easy bruising", "Joint hypermobility", "Atrophic scarring"],
+answer: 3,
+explanation: "The major diagnostic clinical criteria for clEDS includes 'absence of atrophic scarring' [4]. Patients have hyperextensible skin, bruising and joint laxity, but no scarring [15]."
+},
+{
+q: "The Pterygium syndromes, including the Escobar type, are characterized clinically by what type of lesion involving the joints?",
+options: ["Webbing (pterygium)", "Sclerotic plaques", "Calcinosis cutis", "Aplasia cutis congenita"],
+answer: 0,
+explanation: "The pterygium syndromes are characterised by skin webbing around the joints [53]. Multiple pterygium syndromes present at birth with webbing (pterygium) typically involving the neck, antecubital and popliteal fossae [54]."
+},
+{
+q: "What is the preferred examination for the initial investigation of Osteogenesis imperfecta (OI)?",
+options: ["Molecular testing of COL1A1/2", "Plain radiography", "DEXA scan", "Genetic testing for PLOD1"],
+answer: 1,
+explanation: "The preferred examination for the initial investigation of OI is plain radiography [55]."
+},
+{
+q: "Which early ophthalmic sign of PXE is characterized by a yellowish lesion of the retinal pigment epithelium that tends to become less distinct with age?",
+options: ["‘Peau d’orange’ fundus", "Angioid streaks", "Comet-tail lesions", "Keratoconus"],
+answer: 0,
+explanation: "A ‘peau d’orange’ fundus, which corresponds to yellowish lesions of the retinal pigment epithelium can be present in childhood as the earliest ophthalmic sign, but it tends to become less distinct with age [56, 57]."
+},
+{
+q: "Pseudoxanthoma elasticum (PXE) is caused by mutations in which gene, encoding a transmembrane transporter that facilitates transport of ATP out of hepatocytes?",
+options: ["ELN", "ABCC6", "GNAQ", "COL3A1"],
+answer: 1,
+explanation: "Pseudoxanthoma elasticum is caused by mutations in the ABCC6 gene [58]. This is a member of the adenosine triphosphate binding cassette (ABC) family and acts as a transmembrane transporter [58]."
+},
+{
+q: "Which descriptive term is used for the characteristic small, yellowish papules that coalesce into plaques in the flexural areas in Pseudoxanthoma elasticum (PXE)?",
+options: ["Cigarette paper scars", "Cobblestone or chicken skin appearance", "Café-au-lait macules", "Acrogeria"],
+answer: 1,
+explanation: "There may be a slightly pebbly surface, which has been variously described as a ‘cobblestone’, ‘Moroccan leather’ or ‘chicken skin’ appearance [59]."
+},
+{
+q: "Death in Werner syndrome typically occurs in the fourth to sixth decade due to which two main causes?",
+options: ["Respiratory failure and recurrent infections", "Cardiomyopathy and stroke", "Myocardial infarction or malignancy", "Acute renal failure and gastrointestinal bleeding"],
+answer: 2,
+explanation: "Death usually occurs in the fourth to sixth decade, due to myocardial infarction or malignancy [35, 60]."
+},
+{
+q: "Familial mandibuloacral dysplasia is caused by mutations in which two genes, leading to an alteration of lamin A?",
+options: ["LMNA or ZMPSTE24", "ACTB or HRAS", "PLOD1 or FKBP14", "GATA2 or PTPN11"],
+answer: 0,
+explanation: "The underlying fault in mandibuloacral dysplasia is alteration of lamin A through mutations in either the LMNA or ZMPSTE24 genes [47, 61]."
+},
+{
+q: "Which complication of RAS gene mosaicism, seen most commonly with HRAS mosaicism, is now linked to RAS mutated cells found within the bone?",
+options: ["Basal cell carcinoma", "Hypophosphataemic rickets and osteomalacia", "Central nervous system structural malformations", "Syringocystadenoma papilliferum"],
+answer: 1,
+explanation: "Hypophosphataemic rickets and osteomalacia is a serious and specific complication of RAS gene mosaicism, seen most commonly with HRAS mosaicism... Recently the molecular basis of this has been described with the finding of RAS mutated cells within the bone of affected individuals."
+},
+{
+q: "What is the primary histological feature distinguishing epidermolytic naevi from other keratinocytic naevi?",
+options: ["The presence or absence of epidermolysis", "The degree of dermal mucin deposition", "The presence of a dense dermal lymphocytic infiltrate", "The size of the sebaceous glands"],
+answer: 0,
+explanation: "An important aspect of histopathological examination of keratinocytic naevi is the presence or absence of epidermolysis, as when present this distinguishes epidermolytic naevi."
+},
+{
+q: "What is the commonest finding associated with multiple CMN on MRI?",
+options: ["Cerebral AVMs", "Intraparenchymal melanosis", "Spinal cord lipoma", "Dandy-Walker malformation"],
+answer: 1,
+explanation: "The commonest finding associated with multiple CMN on MRI is intraparenchymal melanosis, located most frequently in which brain region?"
+},
+{
+q: "Which type of vasculitis is associated with saddle-nose deformity?",
+options: ["Granulomatosis with polyangiitis", "Microscopic polyangiitis", "Takayasu arteritis", "Kawasaki disease"],
+answer: 0,
+explanation: "Granulomatosis with polyangiitis causes destructive sinonasal disease leading to saddle-nose deformity."
+},
+{
+q: "What is the genetic basis (mosaic mutation) of McCune–Albright syndrome?",
+options: ["AKT1", "GNAS", "GNAQ", "NRAS"],
+answer: 1,
+explanation: "McCune–Albright syndrome is caused by mosaicism for activating mutations in the gene GNAS."
+},
+{
+q: "Which specific somatotropic mutation is found in patients with Proteus syndrome?",
+options: ["PIK3CA", "RASA1", "AKT1", "GNAQ"],
+answer: 2,
+explanation: "Somatic, activating mutations are found in AKT1 in patients with the Proteus syndrome."
+},
+{
+q: "What is the typical ratio of male to female prevalence in the Scleroedema form associated with diabetes?",
+options: ["1:1 (Equal)", "1:2 (Female predominance)", "5:1 (Male predominance)", "10:1 (Male predominance)"],
+answer: 3,
+explanation: "The form that is associated with diabetes is more prevalent in men (10 : 1), while other forms are seen more commonly in women (2 : 1)."
+},
+{
+q: "What is the dosage of Vitamin A supplementation recommended for adults/children aged 8 or above in the initial 3 days of treating Phrynoderma?",
+options: ["1,000 units daily", "10,000 units daily", "50,000 units daily", "100,000 units daily"],
+answer: 3,
+explanation: "The dosage in children aged 8 years or above and adults is 100 000 units daily for 3 days, followed by 50 000 units daily for 2 weeks."
+},
+{
+q: "Fibrodysplasia ossificans progressiva (FOP) is caused by gain-of-function mutations in which gene encoding a type I bone morphogenetic protein (BMP) receptor?",
+options: ["ACVR1", "ACTB", "IDH1", "PTEN"],
+answer: 0,
+explanation: "Sporadic (95%) or autosomal dominant gain-of-function mutations in the ACVR1 gene encode a type I bone morphogenetic protein (BMP) transmembrane receptor [1, 62, 63]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

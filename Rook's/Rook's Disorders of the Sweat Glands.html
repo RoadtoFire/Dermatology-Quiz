@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Disorders of the Sweat Glands Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which specific substance is secreted by apocrine glands that is odourless on reaching the skin surface, but leads to body odour upon bacterial decomposition?",
+options: ["Lactic acid", "Urea", "Oily fluid", "Cholesterol"],
+answer: 2,
+explanation: "Apocrine glands secrete small quantities of an oily fluid. This secretion is odourless on reaching the surface of the skin. Bacterial decomposition is responsible for the production of odiferous compounds."
+},
+{
+q: "Excessive sweating that is more than required for thermoregulation is defined as what condition?",
+options: ["Bromhidrosis", "Hyperhidrosis", "Anhidrosis", "Miliaria"],
+answer: 1,
+explanation: "Hyperhidrosis is defined as excessive production of sweat, that is, more than is required for thermoregulation."
+},
+{
+q: "Which specific area of the body has the highest density of eccrine sweat glands, at 620/cm²?",
+options: ["The back", "The thighs", "The palms", "The soles"],
+answer: 3,
+explanation: "The number [of eccrine sweat glands] varies greatly with site, from 620/cm2 on the soles, about 120/cm2 on the thighs to 60/cm2 on the back."
+},
+{
+q: "Eccrine sweat glands are morphologically normal at birth but may not function fully until about what age?",
+options: ["6 months", "1 year", "2 years", "5 years"],
+answer: 2,
+explanation: "Sweat glands are morphologically normal at birth but may not function fully until about 2 years of age."
+},
+{
+q: "The large clear cells of the eccrine secretory coil are the main secretory cells and are characterized ultrastructurally by the presence of many of which organelle?",
+options: ["Ribosomes", "Lysosomes", "Mitochondria", "Nuclei"],
+answer: 2,
+explanation: "Ultrastructurally, the large clear cells are characterised by the presence of many mitochondria and by both intricate basal infoldings and intercellular canaliculi."
+},
+{
+q: "What is the name of the rare disorder characterized by hyperhidrosis of the nose and associated skin changes, which usually resolves around puberty?",
+options: ["Granulosis rubra nasi", "Ross syndrome", "Frey syndrome", "Eccrine syringosquamous metaplasia"],
+answer: 0,
+explanation: "Granulosis rubra nasi is a rare disorder characterised by hyperhidrosis of the nose and associated skin changes."
+},
+{
+q: "The commonest cause of drug-induced hyperhidrosis listed in the sources is which class of psychoactive medication?",
+options: ["Opioid analgesics", "Selective serotonin reuptake inhibitors (SSRIs)", "Tricyclic antidepressants", "Calcium channel blockers"],
+answer: 1,
+explanation: "The main culprit drugs are listed in Box 92.2, which includes Selective serotonin reuptake inhibitors and Tricyclic antidepressants."
+},
+{
+q: "Which syndrome is characterized by the triad of segmental anhidrosis, tonic pupils, and absent deep tendon reflexes?",
+options: ["Riley–Day syndrome", "Ross syndrome", "Harlequin syndrome", "Granulosis rubra nasi"],
+answer: 1,
+explanation: "Ross syndrome is characterised by a triad of segmental anhidrosis, tonic pupils and absent deep tendon reflexes."
+},
+{
+q: "Which condition is a common acute or subacute skin disorder that arises due to the occlusion or disruption of eccrine sweat ducts in hot humid conditions?",
+options: ["Miliaria", "Neutrophilic eccrine hidradenitis", "Apocrine miliaria", "Chromhidrosis"],
+answer: 0,
+explanation: "Miliaria is a common acute or subacute skin condition that arises due to the occlusion or disruption of eccrine sweat ducts in hot humid conditions."
+},
+{
+q: "The classification of miliaria where the obstruction is very superficial, within the stratum corneum, resulting in clear, thin-walled vesicles without surrounding inflammation, is known as what?",
+options: ["Miliaria rubra", "Miliaria profunda", "Miliaria crystallina (sudamina)", "Apocrine miliaria"],
+answer: 2,
+explanation: "In miliaria crystallina, the obstruction is very superficial, within the stratum corneum, and the vesicle is subcorneal, producing a vesicle containing clear fluid... Miliaria crystallina. Clear, thin-walled vesicles, 1–2mm in diameter without surrounding inflammation, are usually symptomless."
+},
+{
+q: "What is the commonest site of cutaneous metastasis from breast cancer presenting as dermal infiltration causing sclerosis?",
+options: ["Carcinoma erysipeloides", "Carcinoma telangiectodes", "Carcinoma en cuirasse", "Peau d’orange appearance"],
+answer: 2,
+explanation: "Dermal infiltration causing sclerosis is known as carcinoma en cuirasse."
+},
+{
+q: "Miliaria rubra (prickly heat) is characterized by which specific symptom?",
+options: ["Painless, clear vesicles", "Tumid, non-tender plaques", "An unbearable pricking sensation (pruritus)", "Fever and toxaemia"],
+answer: 2,
+explanation: "Characteristically, the lesions [Miliaria rubra] produce intense discomfort in the form of an unbearable pricking sensation."
+},
+{
+q: "What is the primary aim in the management of miliaria?",
+options: ["Administering systemic antibiotics", "Avoidance of further sweating", "High-dose oral corticosteroids", "Surgical duct ablation"],
+answer: 1,
+explanation: "The only really effective prevention or treatment for miliaria is avoidance of further sweating."
+},
+{
+q: "Neutrophilic eccrine hidradenitis (NEH) is most commonly reported in association with the use of which class of medications?",
+options: ["Topical corticosteroids", "Antifungal agents", "Cytotoxic chemotherapeutic agents", "Non-steroidal anti-inflammatory drugs (NSAIDs)"],
+answer: 2,
+explanation: "In drug-induced NEH this is most commonly reported with the use of cytotoxic chemotherapeutic agents."
+},
+{
+q: "Which drug, typically used to treat bladder instability, has been reported to be effective for generalised and focal hyperhidrosis when used systemically?",
+options: ["Atropine", "Oxybutynin", "Propantheline", "Clonidine"],
+answer: 1,
+explanation: "The oral antimuscarinic agent oxybutynin, usually used to treat bladder instability, has been reported to be effective for generalised and focal hyperhidrosis."
+},
+{
+q: "What characteristic feature is noted when an isolated sebaceous naevus becomes more prominent following puberty?",
+options: ["The formation of a papillomatous surface", "An increase in the size of the sebaceous glands", "Epidermal atrophy and scarring", "Central calcification and ulceration"],
+answer: 1,
+explanation: "Following puberty, the lesion [sebaceous naevi] becomes more prominent with a particular increase in the size of the sebaceous glands."
+},
+{
+q: "What is the most common tumour source for cutaneous metastases that may be quite vascular in appearance and sometimes pulsatile?",
+options: ["Lung carcinoma", "Renal and thyroid cancer", "Colorectal carcinoma", "Breast cancer"],
+answer: 1,
+explanation: "Renal and thyroid cancer metastases may be quite vascular in appearance... Metastases from renal cell carcinoma may even be pulsatile."
+},
+{
+q: "The first-line pharmacological treatment for Reticular erythematous mucinosis (REM) involves which class of drugs?",
+options: ["Systemic corticosteroids", "Oral retinoids", "Antimalarials (e.g., hydroxychloroquine)", "Pulsed dye laser"],
+answer: 2,
+explanation: "Antimalarials (e.g. hydroxychloroquine) are the first line of treatment and they generally result in improvement or healing within 1–2 months."
+},
+{
+q: "Which specific substance is found at an abnormally high concentration in the sweat of patients with cystic fibrosis, forming the basis of a diagnostic test?",
+options: ["Sodium", "Potassium", "Chloride", "Lactate"],
+answer: 2,
+explanation: "An increase in sweat electrolytes occurs in cystic fibrosis and forms the basis of the sweat chloride test. A raised level of chloride in sweat (above 60mmol/L) is considered consistent with a diagnosis of cystic fibrosis."
+},
+{
+q: "Gustatory hyperhidrosis precipitated by eating specific foods can be caused by damage to the sympathetic nerves around the head and neck, most commonly affecting the distribution of which nerve?",
+options: ["Facial nerve", "Glossopharyngeal nerve", "Auriculotemporal nerve", "Vagus nerve"],
+answer: 2,
+explanation: "The commonest site [of damage] is within the distribution of the auriculotemporal nerve, which may be injured by trauma, abscess or surgery in the parotid region (auriculotemporal or von Frey syndrome)."
+},
+{
+q: "Which drug is a potent antiangiogenic agent that can reduce bleeding, pain, ulceration, and vascularity in some Arteriovenous Malformations (AVMs)?",
+options: ["Bevacizumab", "Thalidomide", "Rapamycin", "Alpelisib"],
+answer: 1,
+explanation: "Thalidomide, a potent antiangiogenic drug can reduce bleeding, pain, ulceration and vascularity of some AVMs with a low-dose regimen."
+},
+{
+q: "The intraepidermal sweat unit on the palms and soles has what characteristic structure compared to other sites?",
+options: ["A double layer of cuboidal cells", "A simple uncoiled duct", "A well-developed coil structure", "Absence of myoepithelial cells"],
+answer: 2,
+explanation: "On the palms and soles, it [the intraepidermal sweat unit] has a well-developed coil structure that is not so apparent in other sites."
+},
+{
+q: "What is the mode of action of formaldehyde (formalin) and glutaraldehyde when used topically for hyperhidrosis?",
+options: ["Blocking cholinergic receptors", "Impeding the delivery of sweat to the skin surface (duct-blocking)", "Causing thermal ablation of the eccrine coil", "Stimulating adrenergic terminals"],
+answer: 1,
+explanation: "Eccrine duct-blocking agents... act by impeding the delivery of sweat to the skin surface. Formalin... and Glutaraldehyde... have long been used for treatment of hyperhidrosis of the feet."
+},
+{
+q: "What is the recommended first-line pharmacological therapy for Localized (pretibial) myxoedema?",
+options: ["Oral octreotide", "Intravenous immunoglobulins", "High-potency topical corticosteroids under occlusive dressings", "Surgical shave removal"],
+answer: 2,
+explanation: "The first line of pharmacological therapy is medium- to high-potency topical corticosteroids applied under occlusive dressings or delivered by intralesional injection."
+},
+{
+q: "What specific anatomical structure of the hair follicle do apocrine sweat glands typically open into?",
+options: ["The arrector pili muscle", "The dermal papilla", "The neck of the hair follicle above the sebaceous gland", "The hair bulb"],
+answer: 2,
+explanation: "The apocrine duct... is often quite short and opens into the neck of the hair follicle above the sebaceous gland."
+},
+{
+q: "Which mutation, somatic and activating, has been identified in the GNAQ gene in both common Capillary Malformations (CM) and Sturge–Weber syndrome (SWS)?",
+options: ["c.548G→A; p.Arg183Gln", "p.L914F", "p.R132C", "c.49G>A (Glu17Lys)"],
+answer: 0,
+explanation: "A recurrent somatic activating change (c.548G→A; p.Arg183Gln) has been found in the GNAQ gene in several patients with CMs. The same mutation has been identified in several patients with SWS."
+},
+{
+q: "What is the commonest cause of mortality in Marfan syndrome patients?",
+options: ["Infection secondary to immune deficiency", "Aortic dissection", "Renal failure", "Malignancy"],
+answer: 1,
+explanation: "Aortic dissection is the most common cause of mortality."
+},
+{
+q: "What is the only cutaneous manifestation of *acquired* Vitamin D deficiency?",
+options: ["Alopecia", "Dermatitis", "Phrynoderma", "Petechiae and purpura"],
+answer: 0,
+explanation: "The only cutaneous manifestation of acquired vitamin D deficiency is alopecia."
+},
+{
+q: "Which specific substance accumulates in the dermis and subcutis, causing Calcinosis in SSc patients?",
+options: ["Amyloid fibrils", "Hydroxyapatite crystals", "Keratin-derived amyloid", "Fibrinoid material"],
+answer: 1,
+explanation: "Calcinosis is because of the deposition of hydroxyapatite crystals in the dermis and subcutis."
+},
+{
+q: "What characteristic finding, sometimes subtle, is present along the margins of the eyelids in Lipoid proteinosis (Urbach–Wiethe disease)?",
+options: ["Xanthomas", "Moniliform blepharosis ('beaded' papules)", "Ectropion", "Arcus senilis"],
+answer: 1,
+explanation: "Characteristic ‘beaded’ papules are present along the margins of the eyelids but they may be subtle (moniliform blepharosis)."
+},
+{
+q: "Which enzyme deficiency, encoded by the PLOD1 gene, causes Kyphoscoliotic EDS (kEDS) due to reduced hydroxylation of lysyl residues in collagen?",
+options: ["Procollagen N-proteinase", "Lysyl hydroxylase (procollagen-lysine 2-oxoglutarate 5-dioxygenase)", "Dermatan sulfate epimerase (DSE)", "Galactotransferase I"],
+answer: 1,
+explanation: "The biochemical abnormality is a deficiency of lysyl hydroxylase, now known as procollagen-lysine 2-oxoglutarate 5-dioxygenase, which is encoded by the PLOD1 gene."
+},
+{
+q: "What is the primary mechanism by which eccrine sweat glands allow body cooling?",
+options: ["Conduction to the skin surface", "Radiation of heat", "Evaporation", "Active transport of heat molecules"],
+answer: 2,
+explanation: "They allow body cooling by evaporation and contribute in a major way to adaptation to a hot environment by humans."
+},
+{
+q: "What is the classification term for the secretion of clear sweat that becomes colored after exiting the sweat duct, often due to chromogenic bacteria?",
+options: ["Chromhidrosis", "Pseudochromhidrosis", "Hematidrosis", "Apocrine miliaria"],
+answer: 1,
+explanation: "Pseudochromhidrosis is the secretion of clear sweat that changes to a coloured secretion after it exits the sweat duct. It may occur due to chromogenic or porphyrin-producing bacteria on the skin."
+},
+{
+q: "Which technique, involving electric current in tap water or anticholinergics, is one of the more satisfactory methods for controlling hyperhidrosis of the hands and feet?",
+options: ["Botulinum toxin injection", "Sympathectomy", "Iontophoresis", "Subcutaneous curettage"],
+answer: 2,
+explanation: "One of the more satisfactory methods of controlling hyperhidrosis of the hands and feet is by iontophoresis, using either tap water or anticholinergic drugs."
+},
+{
+q: "Which specific cancer is strongly associated with Necrolytic migratory erythema (NME)?",
+options: ["Gastric adenocarcinoma", "Glucagon-secreting $\alpha$-cell tumour of the pancreas", "Renal cell carcinoma", "Breast cancer"],
+answer: 1,
+explanation: "Necrolytic migratory erythema (NME) is strongly associated with a glucagon-secreting $\alpha$-cell tumour of the pancreas."
+},
+{
+q: "What is the commonest cause of generalized pruritus associated with malignancy, affecting more than 25% of patients?",
+options: ["Breast carcinoma", "Hodgkin disease", "Pancreatic adenocarcinoma", "Chronic lymphocytic leukaemia"],
+answer: 1,
+explanation: "Generalised itching may occur in more than 25% of patients with Hodgkin disease and around 15% in non-Hodgkin lymphoma."
+},
+{
+q: "Which specific autoantibody in SSc is associated with the highest overall mortality?",
+options: ["Anticentromere antibody (ACA)", "Antitopoisomerase-1 (ATA)", "Anti-U1RNP", "Anti-Ku"],
+answer: 1,
+explanation: "Antitopoisomerase (ATA) is associated with the highest overall mortality (80% 10-year, 47% 20-year survival)."
+},
+{
+q: "In the management of intestinal lymphangiectasias associated with Hennekam lymphangiectasia–lymphoedema syndrome, what type of triglycerides should be supplemented?",
+options: ["Long-chain triglycerides", "Medium-chain triglycerides", "Essential fatty acids", "Polyunsaturated fats"],
+answer: 1,
+explanation: "Protein-losing enteropathy secondary to intestinal lymphangiectasias is treated with careful nutritional management, including fat restriction, medium-chain triglyceride supplementation or parenteral nutrition."
+},
+{
+q: "What is the characteristic hair finding in scurvy that represents fractured and coiled hairs due to impaired keratin cross-links?",
+options: ["Corkscrew hairs", "Pili torti", "Monilethrix", "Beaded hair"],
+answer: 0,
+explanation: "The cutaneous manifestations of scurvy include phrynoderma, corkscrew hairs, perifollicular haemorrhage and purpura... Corkscrew hairs represent fractured and coiled hairs due to impaired keratin cross-links by disulfide bonds."
+},
+{
+q: "What is the typical survival prognosis for patients with disseminated skin metastases?",
+options: ["Approximately 5 years", "Typically only about 3 months", "Highly variable, usually over 1 year", "Survival is often comparable to localized disease"],
+answer: 1,
+explanation: "Cutaneous metastases... are usually suggestive of disseminated disease and hence indicate a poor prognosis: survival with disseminated skin metastases is typically only about 3 months."
+},
+{
+q: "The only exception to the typically Blaschkolinear distribution of large or multiple congenital epidermal naevi (CEN) lesions are the multiple but round/ovoid naevi of which syndrome?",
+options: ["CLOVES syndrome", "ILVEN", "Proteus syndrome", "PENS syndrome"],
+answer: 3,
+explanation: "The only exception to [Blaschkolinear distribution] thus far are the recently described naevi of the PENS (papular epidermal naevus with ‘skyline’ basal cell layer) syndrome which are multiple but round/ovoid."
+},
+{
+q: "The earliest cutaneous manifestations of SSc are non-pitting oedema and puffiness, which tend to be seen first in which anatomical area?",
+options: ["The forearms and trunk", "The lower limbs", "The fingers, hands and face", "The scalp and back"],
+answer: 2,
+explanation: "The earliest cutaneous manifestations are non-pitting oedema and puffiness, which tend to be seen first in the fingers, hands and face."
+},
+{
+q: "What is the primary complication of eccrine duct occlusion in miliaria profunda?",
+options: ["Intense pruritus", "Lack of itching or discomfort", "Disturbance of heat regulation", "Focal hyperpigmentation"],
+answer: 2,
+explanation: "The most important complications of miliaria are secondary infection and disturbance of heat regulation."
+},
+{
+q: "Which specific malignancy has the strongest association (over 70% of cases) with acquired ichthyosis?",
+options: ["Lung carcinoma", "Gastrointestinal carcinoma", "Hodgkin disease", "Multiple myeloma"],
+answer: 2,
+explanation: "The strongest association is with Hodgkin disease (accounting for over 70% of cases) and other lymphoreticular tumours."
+},
+{
+q: "What is the commonest SSc overlap syndrome reported in one study?",
+options: ["SSc/SLE overlap", "SSc/Rheumatoid arthritis overlap", "SSc/Myositis overlap", "SSc/Sjögren syndrome overlap"],
+answer: 2,
+explanation: "The commonest SSc overlap was with myositis (42.8%)."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

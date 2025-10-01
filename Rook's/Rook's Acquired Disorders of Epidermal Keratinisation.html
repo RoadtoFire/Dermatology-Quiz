@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Acquired Disorders of Epidermal Keratinisation Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+{
+q: "Acquired ichthyosis (AI) arising in adulthood should raise suspicion of an associated internal disease, particularly which type of condition?",
+options: ["Benign vascular tumours", "Malignancy or endocrinopathy", "Type 1 hypersensitivity reactions", "Chronic bacterial skin infections"],
+answer: 1,
+explanation: "Acquired ichthyosis is rare and should raise the suspicion of an associated internal disease, particularly malignancy, endocrinopathy, infections, autoimmunity or an adverse drug reaction [1]."
+},
+{
+q: "Which systemic medication is explicitly listed as being associated with acquired ichthyosis?",
+options: ["Metformin", "Statins", "Penicillin", "ACE inhibitors"],
+answer: 1,
+explanation: "Medications associated with acquired ichthyosis include statins, nicotinic acid, cimetidine, clofazimine, acitretin, and tyrosine kinase inhibitors [2]."
+},
+{
+q: "In acquired ichthyosis, which specific neoplastic condition is particularly associated with its occurrence?",
+options: ["Basal cell carcinoma", "Hodgkin disease", "Malignant melanoma", "Thyroid adenoma"],
+answer: 1,
+explanation: "Acquired ichthyosis is associated with neoplasia, particularly Hodgkin disease, mycosis fungoides, primary cutaneous CD30+ lymphoproliferative disorders, multiple myeloma, Kaposi and other sarcomas, and carcinomas (lung, breast, ovary, cervix) [3]."
+},
+{
+q: "Which area of the body is typically spared in acquired ichthyosis due to higher humidity in those areas?",
+options: ["Lower limbs", "Trunk/back", "Flexures", "Scalp"],
+answer: 2,
+explanation: "Symmetrical, dark, thick scaling appears on the legs, and the arms and trunk can also be involved, but flexures are spared, due to the higher humidity in these areas [4]."
+},
+{
+q: "Histologically, what characteristic feature does the epidermis show in acquired ichthyosis?",
+options: ["Acantholysis throughout the stratum spinosum", "Compact hyperkeratosis with a thinned or absent granular cell layer", "Psoriasiform hyperplasia with neutrophilic microabscesses", "Intact granular cell layer with basketweave hyperkeratosis"],
+answer: 1,
+explanation: "Histologically, the epidermis shows compact hyperkeratosis with a thinned or absent granular cell layer [5]."
+},
+{
+q: "What is the primary aim in the management of acquired ichthyosis?",
+options: ["Administering oral corticosteroids", "Identifying the underlying cause of the disorder", "High-dose UV therapy", "Surgical removal of affected skin"],
+answer: 1,
+explanation: "The primary aim in the management of acquired ichthyosis is to identify the underlying cause of the disorder. Its treatment can lead to improvement of the dermatosis [6]."
+},
+{
+q: "What is the most common association reported with benign Acanthosis nigricans (AN)?",
+options: ["Thyroid adenocarcinoma", "Insulin resistance", "Chronic renal failure", "Psoriasis"],
+answer: 1,
+explanation: "Insulin resistance is the most common association with AN (previously called pseudo-AN) [7]. The most common associations reported with benign AN are insulin resistance and obesity [8]."
+},
+{
+q: "Benign Acanthosis nigricans (AN) is very common, affecting what percentage of adults?",
+options: ["Less than 1%", "Up to 20%", "Around 50%", "Over 75%"],
+answer: 1,
+explanation: "Benign AN is very common, and affects up to 20% of adults and 7% of children [9]."
+},
+{
+q: "Malignant Acanthosis nigricans (AN) is associated with an extensive range of solid tumours, but over 90% have been seen in patients with cancer arising from which organ system?",
+options: ["Lungs", "Breast", "Gastrointestinal tract", "Kidneys"],
+answer: 2,
+explanation: "Malignant AN has been associated with an extensive range of solid tumours, but over 90% have been seen in patients with gastrointestinal cancer, of which two-thirds are gastric [10]."
+},
+{
+q: "In malignant Acanthosis nigricans, which growth factor produced by tumour-derived cells is implicated in stimulating keratinocyte proliferation?",
+options: ["Vascular endothelial growth factor (VEGF)", "Transforming growth factor α (TGF-α)", "Platelet-derived growth factor (PDGF)", "Basic fibroblast growth factor (bFGF)"],
+answer: 1,
+explanation: "In malignant AN, tumour-derived growth factors are produced, especially TGF-α, which binds to epidermal growth factor receptors [11]."
+},
+{
+q: "Despite its name, Acanthosis nigricans microscopically shows what primary histological feature, responsible for the darkening?",
+options: ["Increased melanocyte numbers", "Hyperkeratosis and papillomatosis", "Dermal amyloid deposits", "Epidermal necrosis"],
+answer: 1,
+explanation: "Histology shows hyperkeratosis and papillomatosis with finger-like upward projections of dermal papillae. Pigmentation is due to the hyperkeratosis; there is no increase in melanocyte numbers or in melanin production [12]."
+},
+{
+q: "Which clinical variant of Acanthosis nigricans is characterized by hyperandrogenism, insulin resistance, and AN, typically presenting in girls with polycystic ovaries?",
+options: ["Type B insulin resistance syndrome", "Acral AN", "HAIR-AN syndrome", "Familial AN"],
+answer: 2,
+explanation: "A familial syndrome, HAIR-AN, manifests as hyperandrogenism, insulin resistance and acanthosis nigricans [13]. HAIR-AN stands for hyperandrogenism, insulin resistance and acanthosis nigricans [10]."
+},
+{
+q: "What is the average survival time from diagnosis for patients with malignant Acanthosis nigricans?",
+options: ["Less than 6 months", "Approximately 2 years", "5 years", "Over 10 years"],
+answer: 1,
+explanation: "The prognosis of patients with malignant AN is poor, with an average survival of only 2 years from diagnosis due to the frequently advanced stage of malignancy at diagnosis [14]."
+},
+{
+q: "Confluent and reticulated papillomatosis (CARP) is characterized by hyperkeratotic papules that coalesce into confluent and reticulated plaques primarily on which area?",
+options: ["Palms and soles", "Face and scalp", "Intertriginous areas (axillae, groins)", "Truncal skin (presternal, interscapular areas)"],
+answer: 3,
+explanation: "CARP is an uncommon disorder characterized by the development of hyperkeratotic papules which coalesce into confluent and, in places, reticulated plaques on truncal skin [15]. Plaques of CARP are located mainly on the trunk, especially on the presternal, interscapular and epigastric areas [16]."
+},
+{
+q: "Which commensal microorganism is postulated to play an aetiological role in the pathogenesis of Confluent and reticulated papillomatosis (CARP)?",
+options: ["Staphylococcus aureus", "P. acnes", "Malassezia organisms", "Candida albicans"],
+answer: 2,
+explanation: "It is thought that an abnormal host reaction to Malassezia organisms may be relevant in some patients [17, 18]."
+},
+{
+q: "What type of bacterium was previously isolated from the skin of a patient with CARP and implicated in the suggestion that skin bacteria may be responsible?",
+options: ["Spirochete", "Mycobacterium", "Actinomycete (Dietzia)", "Chlamydia"],
+answer: 2,
+explanation: "In 2005, a previously unknown actinomycete bacterium of the genus Dietzia was isolated from the skin of a patient with CARP [19]."
+},
+{
+q: "What is the most effective first-line pharmacological treatment reported for Confluent and reticulated papillomatosis (CARP)?",
+options: ["Topical calcineurin inhibitors", "Oral minocycline", "Systemic corticosteroids", "Oral antifungal agents (e.g., fluconazole)"],
+answer: 1,
+explanation: "A wide range of oral antibiotics have been found to be effective in CARP: the most effective appears to be minocycline [20]."
+},
+{
+q: "Pityriasis rotunda (PR) Type 1, typically seen in older individuals of Asian or African origin, is commonly associated with what underlying condition?",
+options: ["Atopic dermatitis", "Systemic lupus erythematosus", "Hepatocellular carcinoma", "Gout"],
+answer: 2,
+explanation: "Type 1 PR is usually associated with underlying systemic disease or malignancy [21]. In a series of 10 black patients from South Africa with PR, 70% were associated with hepatocellular carcinoma [22]."
+},
+{
+q: "Which characteristic best describes the appearance of Pityriasis rotunda (PR) lesions?",
+options: ["Targetoid lesions with central clearing", "Perfectly round, slightly red or hyperpigmented plaques with fine scaling", "Annular lesions with a peripheral keratotic rim", "Linear papules following the lines of Blaschko"],
+answer: 1,
+explanation: "Pityriasis rotunda (PR) presents as perfectly round, slightly red or hyperpigmented plaques, with fine scaling, usually located on the trunk or buttocks, arms and legs [21, 23, 24]."
+},
+{
+q: "Keratosis pilaris (KP) is inherited as an autosomal dominant trait with variable penetrance. Which common condition is often associated with KP?",
+options: ["Pemphigus vulgaris", "Ichthyosis vulgaris and atopic eczema", "Systemic sclerosis", "Vitiligo"],
+answer: 1,
+explanation: "Keratosis pilaris may be associated with ichthyosis vulgaris and atopic eczema [25, 26]."
+},
+{
+q: "Keratosis pilaris is caused by a defect where a plug of excess keratin is formed. This defect involves what structure?",
+options: ["Eccrine glands", "Sebaceous glands", "Follicular orifice", "Dermal-epidermal junction"],
+answer: 2,
+explanation: "A plug of excess keratin is formed, possibly due to a defect of corneocyte adhesion at the follicular orifice, which impedes the hair from emerging [25]."
+},
+{
+q: "Which anatomical area is most commonly affected first by Keratosis pilaris?",
+options: ["The central face", "The palms and soles", "The extensor surfaces of the upper arms", "The genital area"],
+answer: 2,
+explanation: "Keratosis pilaris generally starts in children, most commonly on the extensor surfaces of the upper arms, and can worsen around puberty [27]."
+},
+{
+q: "Keratosis pilaris atrophicans faciei is also known by what synonym?",
+options: ["Keratosis rubra pilaris", "Ulerythema ophryogenes", "Lichen nitidus", "Atrophoderma vermiculatum"],
+answer: 1,
+explanation: "Keratosis pilaris atrophicans faciei, also called ulerythema ophryogenes [28]."
+},
+{
+q: "What is the recommended first-line topical treatment approach for Keratosis pilaris?",
+options: ["High-potency topical steroids", "Keratolytics, particularly salicylic acid", "Topical antifungals", "Systemic immunosuppressants"],
+answer: 1,
+explanation: "First line treatments for KP are Keratolytics, particularly salicylic acid. Lactic and glycolic acid preparations also reduce roughness of the skin [29]."
+},
+{
+q: "Lichen spinulosus (LS) is characterized by hyperkeratotic follicular papules arranged into plaques of what typical size?",
+options: ["Less than 1 mm in diameter", "2–5 cm in diameter", "Greater than 20 cm in diameter", "Widespread, diffuse sheets"],
+answer: 1,
+explanation: "Lichen spinulosus is an acute eruption of grouped keratotic papules which form into plaques. They are coarse to the touch and typically measure 2–5 cm in diameter [30]. Individual papules are follicular, measuring 2–3 mm in diameter and raised 1 mm above the surface of the skin [31]."
+},
+{
+q: "Lichen spinulosus is typically a purely cosmetic disease that resolves spontaneously within what timeframe for most patients?",
+options: ["Lifelong persistence", "1–2 years", "1–2 months", "3–5 days"],
+answer: 1,
+explanation: "Lichen spinulosus is a chronic but purely cosmetic disease. It can persist for many years, but in most patients it resolves spontaneously within 1–2 years [32]."
+},
+{
+q: "Keratosis circumscripta (KC) was first described in members of which ethnic group?",
+options: ["Japanese", "South African Bantu", "Yoruba tribe in Nigeria", "Sardinians"],
+answer: 2,
+explanation: "Keratosis circumscripta (KC) was first described by Shrank in 1966 in 10 members of the Yoruba tribe in Nigeria [33]. It is more common in patients with phototype 6 skin [34]."
+},
+{
+q: "Phrynoderma, also known as 'toad skin', is one of the cutaneous manifestations of deficiency in which essential nutrient?",
+options: ["Iron", "Vitamin B12", "Vitamin A", "Calcium"],
+answer: 2,
+explanation: "Phrynoderma... is one of the cutaneous manifestations of vitamin A deficiency and may also be associated with other nutritional deficiencies [35-37]."
+},
+{
+q: "What is the typical presentation of Phrynoderma lesions?",
+options: ["Vesiculobullous eruption on the trunk", "Groups of papules (3–4 mm) with a central keratotic plug, commonly on elbows and knees", "Annular plaques with central atrophy", "Widespread purpura"],
+answer: 1,
+explanation: "Phrynoderma manifests as groups of papules, each one around 3–4 mm in diameter, with a central keratotic plug [38]. The elbows and knees are the most commonly affected areas [39]."
+},
+{
+q: "What is the dosage of Vitamin A supplementation recommended for adults/children aged 8 or above in the initial 3 days of treating Phrynoderma?",
+options: ["1,000 units daily", "10,000 units daily", "50,000 units daily", "100,000 units daily"],
+answer: 3,
+explanation: "The dosage in children aged 8 years or above and adults is 100 000 units daily for 3 days, followed by 50 000 units daily for 2 weeks [40]."
+},
+{
+q: "Trichodysplasia spinulosa (TS) is a rare disfiguring condition caused by infection of the hair inner root sheath by which specific microorganism?",
+options: ["Human Papillomavirus (HPV)", "Trichodysplasia spinulosa polyomavirus (TSPyV)", "Varicella Zoster Virus (VZV)", "Cytomegalovirus (CMV)"],
+answer: 1,
+explanation: "Trichodysplasia spinulosa is a rare and disfiguring condition caused by infection of the hair inner root sheath by a polyomavirus [41]. It is caused by TSPyV [42]."
+},
+{
+q: "What patient status is a prerequisite for the development of Trichodysplasia spinulosa?",
+options: ["Elderly age", "Immunosuppression", "History of chronic sun exposure", "Nutritional deficiency"],
+answer: 1,
+explanation: "The trichodysplasia spinulosa polyomavirus (TSPyV) is an opportunistic virus: immunosuppression, whether caused by disease or medication, is a prerequisite for the development of trichodysplasia spinulosa [43]."
+},
+{
+q: "Flegel disease (FD) is also known by which synonym?",
+options: ["Grover disease", "Hyperkeratosis lenticularis perstans", "Ichthyosis acquisita", "Dyshidrosis lamellosa sicca"],
+answer: 1,
+explanation: "Flegel disease has the synonym Hyperkeratosis lenticularis perstans [44]."
+},
+{
+q: "If the horny keratotic scale is removed from a Flegel disease papule, what clinical sign is typically observed?",
+options: ["Pus discharge", "Central dimpling (umbilication)", "Clear fluid leakage", "Bleeding"],
+answer: 2,
+explanation: "Each papule measures 1–5 mm in diameter and is topped by a horny keratotic scale, the removal of which causes bleeding [44]."
+},
+{
+q: "What histopathological feature is demonstrated in Flegel disease that suggests a possible mechanism for localized hyperkeratosis?",
+options: ["Presence of epidermal inclusion cysts", "Lack or paucity of Odland bodies in the stratum granulosum", "Abundant melanophages in the upper dermis", "Intense neutrophilic infiltrate"],
+answer: 1,
+explanation: "Electron microscopic studies have demonstrated a lack or paucity of Odland bodies in the stratum granulosum. Odland bodies contain proteases and regulate desquamation of keratinocytes suggesting a possible mechanism for localised hyperkeratosis [45]."
+},
+{
+q: "Multiple minute digitate keratoses (MMDK) is characterized by what appearance of the lesions?",
+options: ["Tiny, flesh-coloured, non-follicular spikes (up to 2 mm in length)", "Large, annular plaques with central clearing", "Hyperpigmented patches in flexural areas", "Diffuse erythema and scaling of the trunk"],
+answer: 0,
+explanation: "The keratoses are typically located on the trunk and proximal limbs and may number in the hundreds. They are tiny flesh-coloured spikes that measure up to 2 mm in length and are non-follicular [46]."
+},
+{
+q: "What is the pathological hallmark found in all forms of porokeratosis, representing the active border?",
+options: ["Acantholytic cleavage plane", "Cornoid lamella", "Lichenoid infiltrate", "Parakeratotic column below an absent granular layer"],
+answer: 1,
+explanation: "All forms of porokeratosis show a thin column of parakeratosis, the cornoid lamella, representing the active border [47-49]."
+},
+{
+q: "Which specific variant of porokeratosis carries the highest risk of malignant change (squamous cell carcinoma)?",
+options: ["Disseminated superficial actinic porokeratosis (DSAP)", "Porokeratosis of Mibelli", "Linear porokeratosis", "Punctate palmoplantar porokeratosis"],
+answer: 2,
+explanation: "The rate of malignant transformation varies between subtypes, with the highest rate (19%) in linear porokeratosis and the lowest in DSAP (3%) [50]. There is a higher risk of malignant change in linear porokeratosis than in other forms of porokeratosis [51]."
+},
+{
+q: "Transient acantholytic dermatosis (TAD), also known as Grover disease, typically affects which demographic?",
+options: ["Infants and toddlers", "Young women (20s–30s)", "Older patients, particularly middle-aged or elderly white males", "Adolescents with severe acne"],
+answer: 2,
+explanation: "It is a disease of older patients with a mean age at diagnosis of 59 years, but may manifest throughout adult life [52]. The disease has a male predominance with a male to female ratio of 3.95 : 1 [52]. The normal presentation is of a papulovesicular red eruption on the trunk of a middle-aged or elderly white male [53]."
+},
+{
+q: "Keratolysis exfoliativa is a common disorder of young adults characterized by superficial skin peeling on the palms. What environmental factor commonly aggravates this condition?",
+options: ["Cold, dry weather", "Topical steroids", "Detergents, solvents and irritants", "Systemic retinoids"],
+answer: 2,
+explanation: "Keratolysis exfoliativa often presents in the summer with warmer weather. It can be aggravated by detergents, solvents and irritants [54]."
+},
+{
+q: "What is the underlying cause for Acute oedema blisters, seen frequently in the elderly following conditions like acute congestive heart failure?",
+options: ["Autoimmune attack against the basement membrane", "Frictional trauma", "Rapid onset of oedema causing acute distension of otherwise normal skin", "Infection by Staphylococcus aureus"],
+answer: 2,
+explanation: "Bullae may also occur in otherwise normal skin as a consequence of the rapid onset of oedema [55]. This is due to acute dependent oedema, as from acute congestive heart failure [55, 56]."
+},
+{
+q: "Xerosis cutis (dry skin) is associated with impaired epidermal barrier function, reflected by which measurement?",
+options: ["Reduced transepidermal water loss (TEWL)", "Increased sebum production", "Increased transepidermal water loss (TEWL)", "Elevated skin surface pH"],
+answer: 2,
+explanation: "Xerosis cutis... is associated with an impaired barrier function of the stratum corneum, as reflected by increased transepidermal water loss (TEWL) and reduced water content [57]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

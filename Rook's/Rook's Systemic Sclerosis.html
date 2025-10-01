@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Systemic Sclerosis Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Systemic sclerosis (SSc) is best classified as an umbrella term for conditions causing fibrosis and vascular issues, alongside which other type of systemic disease?",
+options: ["Metabolic and endocrine disorder", "Malignancy-associated paraneoplastic syndrome", "Multisystem autoimmune disease", "Inherited genodermatosis"],
+answer: 2,
+explanation: "Systemic sclerosis is a multisystem autoimmune disease that causes fibrosis in the skin and internal organs with associated vascular and inflammatory manifestations including the Raynaud phenomenon [1]."
+},
+{
+q: "What term is preferred to encompass both localised forms (morphoea) and systemic forms (SSc) that manifest vascular and internal organ features?",
+options: ["Progressive systemic sclerosis", "CREST syndrome", "Scleroderma", "SSc overlap syndrome"],
+answer: 2,
+explanation: "‘Scleroderma’ is best kept as an umbrella term for the group of conditions that includes both localised forms (morphoea; Chapter 55) and systemic forms that manifest vascular and internal organ features [2]."
+},
+{
+q: "In North America, the acronym CREST is still used, referring to a subgroup of cases of which major SSc classification?",
+options: ["SSc sine scleroderma", "Diffuse cutaneous systemic sclerosis (dcSSc)", "SSc overlap syndrome", "Limited cutaneous systemic sclerosis (lcSSc)"],
+answer: 3,
+explanation: "In North America the acronym CREST (calcinosis, Raynaud phenomenon, oesophageal dysfunction, sclerodactyly and telangiectasia) is still in use, referring to a subgroup of cases of limited systemic sclerosis [2]."
+},
+{
+q: "According to the ACR/EULAR 2013 criteria, skin thickening of the fingers of both hands extending proximal to the metacarpophalangeal (MCP) joints is classified as what type of diagnostic criterion?",
+options: ["Minor criterion only", "A sufficient criterion (score of 9)", "A non-weighted criterion", "An exclusion criterion"],
+answer: 1,
+explanation: "Skin thickening of the fingers of both hands extending proximal to the MCP joints is listed as a sufficient criterion with a score of 9 [3]."
+},
+{
+q: "In the classification of systemic sclerosis, what is the prevalence of limited cutaneous SSc (lcSSc) in most patient series?",
+options: ["Less than 10%", "Around one-third", "Approximately two-thirds", "Over 90%"],
+answer: 2,
+explanation: "In lcSSc, which accounts for two-thirds of SSc cases in most series, skin changes occur distally on the limbs, with or without involvement of the head and neck [4]."
+},
+{
+q: "What is the key difference in cutaneous involvement defining diffuse cutaneous SSc (dcSSc) compared to limited cutaneous SSc (lcSSc)?",
+options: ["Sclerodactyly is present only in dcSSc", "Involvement of the trunk and skin areas proximal to the knees or elbows determine dcSSc", "lcSSc involves only the face, while dcSSc involves limbs", "dcSSc has calcinosis but lcSSc does not"],
+answer: 1,
+explanation: "Involvement of skin areas proximal to the knees or elbows or of the trunk determine dcSSc [4]."
+},
+{
+q: "In diffuse cutaneous systemic sclerosis (dcSSc), maximal activity of the disease typically occurs within which timeframe?",
+options: ["After 10 years of disease onset", "Within the first 3 years", "Only in the later atrophic phase", "During puberty or early adulthood"],
+answer: 1,
+explanation: "In dcSSc, cases have a higher frequency of major internal organ disease, a greater overall mortality and a tendency to maximal activity of the disease within the first 3 years [4]."
+},
+{
+q: "At the time of diagnosis, autoantibodies are detectable in approximately what percentage of SSc patients?",
+options: ["25%", "50%", "75%", "95%"],
+answer: 3,
+explanation: "Autoantibodies are present in 95% of SSc patients at the time of diagnosis, and typically remain unchanged and detectable throughout the course of the disease [5]."
+},
+{
+q: "What is the defining characteristic regarding the co-occurrence of the hallmark SSc autoantibody specificities (ATA, ACA, RNAP) in patients?",
+options: ["They frequently coexist in SSc overlap syndromes", "They are mutually exclusive of each other in over 99% of patients", "The ATA and ACA usually coexist, but RNAP is separate", "They only occur together in SSc sine scleroderma"],
+answer: 1,
+explanation: "These autoantibody specificities are mutually exclusive of each other in over 99% of patients [5]."
+},
+{
+q: "Which specific autoantibody is often associated with a long history of pre-existing Raynaud phenomenon (potentially >10 years)?",
+options: ["Antitopoisomerase-1 (ATA)", "Anti-RNA polymerase III (RNAP)", "Anticentromere (ACA)", "Anti-PmScl"],
+answer: 2,
+explanation: "ACA+ patients generally have a long history of Raynaud phenomenon (may be >10 years) [6]."
+},
+{
+q: "Which systemic sclerosis autoantibody is associated with the highest overall mortality?",
+options: ["Anticentromere antibody (ACA)", "Antitopoisomerase-1 (ATA)", "Anti-U1RNP", "Anti-Ku"],
+answer: 1,
+explanation: "Antitopoisomerase (ATA) is associated with the highest overall mortality (80% 10-year, 47% 20-year survival) [7]."
+},
+{
+q: "Which specific autoantibody is strongly associated with the development of scleroderma renal crisis (SRC) within the first 3 years of disease in 14–51% of patients?",
+options: ["Antitopoisomerase-1 (ATA)", "Anticentromere (ACA)", "Anti-RNA polymerase III (RNAP)", "Anti-PmScl"],
+answer: 2,
+explanation: "Anti-RNA polymerase III antibody (ARA, RNAP) is associated with hypertensive renal crisis (first 3 years) in 14–51% [7]."
+},
+{
+q: "The presence of which autoantibody has been associated with malignancy (11%) within 36 months of SSc diagnosis, particularly breast cancer in females?",
+options: ["Anticentromere (ACA)", "Anti-U3-RNP (Fibrillarin)", "Anti-RNA polymerase III (RNAP)", "Anti-polymyositis-scleroderma (anti-PM-Scl)"],
+answer: 2,
+explanation: "Anti-RNA polymerase III antibody (RNAP) is associated with malignancy (11%) within 36 months of diagnosis, particularly breast cancer in females [7, 8]."
+},
+{
+q: "The ACA+ dcSSc group exhibits what phenotypic trait compared to non-ACA+ dcSSc?",
+options: ["Higher incidence of Scleroderma renal crisis (SRC)", "A comparable overall survival to the ACA+ lcSSc group", "Rapid disease progression with a shorter time to peak MRSS", "Less frequent internal organ involvement"],
+answer: 1,
+explanation: "The course of disease in this group [ACA+ dcSSc] was slower than in non-ACA+ dcSSc, with a longer time to peak modified Rodnan skin score (MRSS) and ILD diagnosis, and a comparable overall survival to the ACA+ lcSSc group, confirming a protective role of ACA positivity, even in diffuse cutaneous disease [9]."
+},
+{
+q: "What is the typical clinical appearance of advanced sclerodactyly in SSc?",
+options: ["Molluscoid pseudotumours", "Loss of fingertip pulps, digital ulceration, and pitted scars", "Doughnut sign over the proximal interphalangeal joints", "Fibrotic lesions resembling keloids"],
+answer: 1,
+explanation: "Figure 54.1 illustrates loss of fingertip pulps, digital ulceration (*), and pitted scars (arrows) as features of advanced-stage sclerodactyly [10]."
+},
+{
+q: "Which cutaneous feature is a hallmark of diffuse skin involvement and may be intense during the early or active stages of SSc?",
+options: ["Telangiectasia", "Calcinosis", "Pruritus (Itch)", "Carcinoma erysipeloides"],
+answer: 2,
+explanation: "Itch is a hallmark of diffuse skin involvement and may be intense during the early or active stages of disease [11, 12]."
+},
+{
+q: "The most commonly measured way to assess the degree of skin sclerosis in SSc in a standardized manner is which method?",
+options: ["Optical coherence tomography", "Durometry", "Modified Rodnan skin score (MRSS)", "Self-assessment skin severity score (PASTUL)"],
+answer: 2,
+explanation: "The extent of skin sclerosis... can be measured, most commonly employing an MRSS. By this method the degree of skin sclerosis is scored from 0 to 3 by manual palpation at 17 different body sites giving a maximum score of 51 [13, 14]."
+},
+{
+q: "What specific pattern of dyspigmentation is commonly seen over the upper chest and back, on the face at the anterior hairline, or at acral sites in SSc?",
+options: ["Diffuse hyperpigmentation with accentuation at sun-exposed sites", "Salt and pepper vitiligo-like focal depigmentation", "Café-au-lait macules", "Acrokeratosis paraneoplastica"],
+answer: 1,
+explanation: "Diffuse hyperpigmentation with or without accentuation at sun-exposed sites, and ‘salt and pepper’ vitiligo-like focal depigmentation occurring over the upper chest and back, on the face at the anterior hairline, at acral sites or in a more generalised distribution are the commonest pigmentary changes seen [15]."
+},
+{
+q: "Digital ulcers occur in up to what percentage of SSc patients?",
+options: ["5%", "20%", "50%", "90%"],
+answer: 2,
+explanation: "Digital ulcers occur in up to 50% of patients with SSc [16]."
+},
+{
+q: "Calcinosis in SSc involves the deposition of which specific substance in the dermis and subcutis?",
+options: ["Amyloid fibrils", "Hydroxyapatite crystals", "Keratin-derived amyloid", "Fibrinoid material"],
+answer: 1,
+explanation: "Calcinosis is because of the deposition of hydroxyapatite crystals in the dermis and subcutis [17]."
+},
+{
+q: "What percentage of SSc cases experience calcinosis?",
+options: ["5–10%", "25–38%", "50–60%", "Over 80%"],
+answer: 1,
+explanation: "It occurs in 25–38% of SSc cases [17]."
+},
+{
+q: "What is often the first symptom described by many SSc patients, followed by symptoms of gastro-oesophageal reflux?",
+options: ["Severe pruritus", "Tendon friction rubs", "Raynaud phenomenon", "Dysphagia"],
+answer: 2,
+explanation: "Most cases have onset in the adult years and many patients describe Raynaud phenomenon... as the first symptom. Another key early symptom is gastro-oesophageal reflux or dysphagia [11, 18]."
+},
+{
+q: "New-onset Raynaud phenomenon occurring over which age is more likely to be associated with an underlying connective tissue disease (CTD)?",
+options: ["20 years", "30 years", "40 years", "60 years"],
+answer: 2,
+explanation: "Any case of new-onset Raynaud phenomenon occurring over the age of 40 years is more likely to be associated with an underlying CTD [18]."
+},
+{
+q: "The earliest cutaneous manifestations of SSc are non-pitting oedema and puffiness, which tend to be seen first in which anatomical area?",
+options: ["The forearms and trunk", "The lower limbs", "The fingers, hands and face", "The scalp and back"],
+answer: 2,
+explanation: "The earliest cutaneous manifestations are non-pitting oedema and puffiness, which tend to be seen first in the fingers, hands and face [19]."
+},
+{
+q: "What structural change is seen in dermal collagen bundles in established skin sclerosis (fibrotic phase) on histology?",
+options: ["They are disintegrated and fragmented", "They are swollen, eosinophilic and orientated parallel to the epidermis", "They show dense neutrophilic infiltration", "They exhibit significant fibrinoid necrosis"],
+answer: 1,
+explanation: "Collagen bundles are seen to be swollen, eosinophilic and orientated parallel to the epidermis [20]."
+},
+{
+q: "What is the most frequent histological pattern of lung fibrosis (ILD) seen in SSc?",
+options: ["Usual interstitial pneumonia (UIP)", "Cryptogenic organizing pneumonia (COP)", "Non-specific interstitial pneumonia (NSIP) pattern", "Diffuse alveolar damage (DAD)"],
+answer: 2,
+explanation: "Lung involvement shows a similarity to other types of lung fibrosis although a non-specific interstitial pneumonia (NSIP) pattern of disease is the most frequent manifestation [21]."
+},
+{
+q: "The presence of tendon friction rubs in early SSc is associated with which clinical finding and prognosis?",
+options: ["Limited cutaneous disease and better survival", "Diffuse disease and reduced 5- and 10-year survival", "Isolated PAH and improved mobility", "SSc sine-scleroderma and no major organ risk"],
+answer: 1,
+explanation: "Their presence in early SSc has been associated with diffuse disease and reduced 5- and 10-year survival. They are a marker of active disease and increased risk of systemic organ complications [22]."
+},
+{
+q: "Which intrinsic gene expression subset of SSc is likely enriched for males, African Americans/black individuals, and Scl-70 (ATA) positivity?",
+options: ["Normal-like subset", "Inflammatory subset", "Fibroproliferative subset", "Vascular subset"],
+answer: 2,
+explanation: "The fibroproliferative subset appears to be enriched for males, African Americans/black individuals and Scl-70 positivity [23]."
+},
+{
+q: "Based on a systematic review of English language literature to October 2020, what was the overall global pooled incidence rate of SSc?",
+options: ["0.2 per 100,000 person-years", "1.4 per 100,000 person-years", "7.2 per 100,000 person-years", "25.9 per 100,000 person-years"],
+answer: 1,
+explanation: "A more recent systematic review... found an overall global pooled incidence rate of 1.4 per 100 000 person years [24, 25]."
+},
+{
+q: "What is the estimated mean age of onset of SSc in many cohort studies?",
+options: ["20–25 years", "35–40 years", "45–55 years", "65–75 years"],
+answer: 2,
+explanation: "Overall, the mean age of onset of SSc in many cohort studies is estimated at 45–55 years [26]."
+},
+{
+q: "What is the overall ratio of female to male predominance observed in SSc?",
+options: ["1:1 (equal)", "2:1 (female predominance)", "4- to 5-fold female predominance", "10-fold male predominance"],
+answer: 2,
+explanation: "Overall, there is a four- to five-fold female predominance in SSc [27]."
+},
+{
+q: "Men diagnosed with SSc are at greater risk of developing which severe organ complications compared to women?",
+options: ["Gastric antral vascular ectasia and ILD", "Scleroderma heart disease, SRC, and digital vasculopathy", "Isolated PAH and benign joint hypermobility", "Sjögren syndrome overlap and calcinosis"],
+answer: 1,
+explanation: "However, males are more likely to have diffuse disease (50%), anti-topoisomerase antibodies, ILD and a higher mortality. They are at greater risk of developing scleroderma heart disease, SRC, digital vasculopathy, digital ulcers and digital gangrene [27]."
+},
+{
+q: "What is the most common associated autoimmune disease reported in SSc patients (occurring in 10.4% of cases)?",
+options: ["Rheumatoid arthritis (RA)", "Systemic lupus erythematosus (SLE)", "Autoimmune thyroid disease (AITD)", "Primary biliary cirrhosis"],
+answer: 2,
+explanation: "The most common associations were autoimmune thyroid disease (AITD, 10.4%), Sjögren syndrome (SjS, 7.7%) and dermatomyositis/polymyositis (5.6%) [28]."
+},
+{
+q: "What is the commonest SSc overlap syndrome reported, accounting for 42.8% of overlap patients in one study?",
+options: ["SSc/SLE overlap", "SSc/Rheumatoid arthritis overlap", "SSc/Myositis overlap", "SSc/Sjögren syndrome overlap"],
+answer: 2,
+explanation: "The commonest SSc overlap was with myositis (42.8%) [29]."
+},
+{
+q: "The highest standardized incidence rate (SIR) for cancer in SSc patients was found for cancers diagnosed within which timeframe after SSc diagnosis?",
+options: ["More than 10 years after SSc diagnosis", "Within the first year after SSc diagnosis", "Between 5 and 10 years after SSc diagnosis", "Only in patients with pre-existing vascular disease"],
+answer: 1,
+explanation: "The pooled standardised incidence rates (SIR) from population-based cohort studies was 1.41... Interestingly, in this analysis, the pooled SIR increased to 2.79... for cancers diagnosed within the first year after SSc diagnosis [30]."
+},
+{
+q: "The term 'SSc sine-scleroderma' refers to patients who present with internal organ involvement but lack which primary feature?",
+options: ["Raynaud phenomenon", "SSc-specific autoantibodies", "Skin sclerosis/thickening", "Gastro-oesophageal reflux"],
+answer: 2,
+explanation: "Roughly 2–8% of SSc cases present with internal organ involvement in the absence of skin sclerosis and have been termed SSc sine-scleroderma (ssSSc) [31-33]."
+},
+{
+q: "Patients with primary Raynaud phenomenon are characterized by normal nail fold capillaroscopy and what serological status?",
+options: ["High-titer Anti-Sm antibodies", "Positive ACA or ATA antibodies", "Positive ANA at low titer", "Negative ANA testing"],
+answer: 3,
+explanation: "Isolated or primary Raynaud phenomenon is very common and is associated with normal nail fold capillaroscopy and negative ANA testing [34]."
+},
+{
+q: "Which scleroderma-like condition typically presents with woody induration sparing the hands and feet, often showing a 'groove sign' overlying vessels?",
+options: ["Pansclerotic morphoea", "Scleromyxoedema", "Eosinophilic fasciitis", "Nephrogenic systemic fibrosis"],
+answer: 2,
+explanation: "Eosinophilic fasciitis... The woody induration classically spares the hands and feet, and the skin overlying vessels shows typical guttering or the ‘groove sign’ [35]."
+},
+{
+q: "What characteristic feature of Scleroedema helps distinguish it clinically from SSc?",
+options: ["The presence of waxy papules and leonine facies", "The non-pitting swelling and induration, characteristically sparing the hands and feet", "Rapid progression to pulmonary fibrosis", "Extreme skin hyperextensibility and delayed recoil"],
+answer: 1,
+explanation: "Scleroedema... typically affects the upper back, neck and face. The skin induration is non-pitting and hard and there is no sharp demarcation between normal and affected skin. The hands and feet are characteristically spared [36]."
+},
+{
+q: "The earliest pathological change in the pathogenesis of SSc is microvascular injury with a reduction in capillary density and evidence of what cellular event?",
+options: ["Keratinocyte apoptosis", "Endothelial cell (EC) activation", "Fibroblast differentiation into myofibroblasts", "Mast cell degranulation"],
+answer: 1,
+explanation: "The earliest pathological change is microvascular injury with a reduction in capillary density and evidence of endothelial cell (EC) activation [24]."
+},
+{
+q: "What is the pathological process by which vascular endothelial cells transdifferentiate into profibrotic myofibroblasts in SSc?",
+options: ["Endothelial-to-mesenchymal transition (Endo-MT)", "Leukocytoclasis", "Efferocytosis", "Pyroptosis"],
+answer: 0,
+explanation: "Endo-MT is a process by which vascular EC transdifferentiate into profibrotic myofibroblasts [37]."
+},
+{
+q: "Which three cytokines are considered to be the main profibrotic cytokines in SSc, enhancing the production of collagen and other extracellular matrix proteins?",
+options: ["IL-1, IFN-γ, TNF-$\alpha$", "IL-4, TGF-$\beta$, and IL-6", "IL-10, IL-12, IL-15", "IL-17, IL-23, IL-31"],
+answer: 1,
+explanation: "IL-4, TGF-$\beta$ and IL-6 are all able to enhance production of collagen and other ECM proteins and are considered to be the main profibrotic cytokines in SSc [38]."
+},
+{
+q: "The severity of pruritus in SSc has been associated with elevated levels of which recognized pruritogen that is also implicated in fibrosis?",
+options: ["IL-1$\beta$", "IL-31", "CCL5", "Endothelin-1"],
+answer: 1,
+explanation: "The identification of raised IL-31 levels in plasma and fibrotic skin and lung lesions in a subset of SSc patients is supportive of this link [39]."
+},
+{
+q: "Which treatment agent for SSc is noted to potentially increase the risk of developing Scleroderma Renal Crisis (SRC) if used at doses greater than 10–15 mg/day?",
+options: ["Prednisolone (oral corticosteroids)", "Cyclophosphamide", "Mycophenolate Mofetil (MMF)", "Nintedanib"],
+answer: 0,
+explanation: "Treatment with oral corticosteroids at doses >10–15mg/day may increase the risk of developing SRC [40]."
+},
+{
+q: "What is the recommended first-line pharmacological treatment for early progressive dcSSc and SSc-ILD due to its efficacy and better safety profile?",
+options: ["Systemic prednisolone (high dose)", "Methotrexate (MTX)", "Mycophenolate Mofetil (MMF)", "Cyclophosphamide (IV or oral)"],
+answer: 2,
+explanation: "Because of its better safety profile, mycophenolate has now become ‘standard of care’ for early progressive dcSSc and SSc-ILD [41]."
+},
+{
+q: "Which new intracellular inhibitor of tyrosine kinases was approved for SSc-ILD based on the SENSCIS randomized clinical trial, showing reduced progression of lung fibrosis?",
+options: ["Tocilizumab", "Abatacept", "Rituximab", "Nintedanib"],
+answer: 3,
+explanation: "Nintedanib... is now approved as treatment for SSc-ILD based upon the results of the large SENSCIS randomised clinical trial [42]."
+},
+{
+q: "Tocilizumab, approved by the FDA for SSc-ILD, belongs to which class of drugs?",
+options: ["PDE5 inhibitor", "IL-6 receptor-$\alpha$ inhibitor", "Endothelin receptor antagonist", "B-cell depleting monoclonal antibody"],
+answer: 1,
+explanation: "Tocilizumab, an IL-6 receptor-$\alpha$ inhibitor, has also been approved by the FDA for treatment of SSc-ILD [43]."
+},
+{
+q: "What is the most common cause of disease-related death in SSc patients (post-2000 data from EUSTAR database)?",
+options: ["Scleroderma Renal Crisis (SRC)", "Infection", "Interstitial Lung Disease (ILD)", "Primary heart disease"],
+answer: 2,
+explanation: "The main causes of death were ILD (16.8%), PAH (14.7%), cancer (13.1%), primary heart disease... (12.0%) and infection (9.1%) [44]."
+},
+{
+q: "In the context of the VEDOSS criteria, which finding, when present alongside Raynaud phenomenon and ANA positivity, confers the progressively higher risk of fulfilling classification criteria for SSc over time?",
+options: ["Sclerodactyly extending past the PIP joints", "Severe gastro-oesophageal reflux disease", "Puffy fingers", "Tendon friction rubs"],
+answer: 2,
+explanation: "The highest risk of progression at 5 years was in those Raynaud cases with SSc-specific autoantibodies and puffy fingers at baseline. The VEDOSS criteria include Raynaud phenomenon, puffy fingers and ANA positivity [45]."
+},
+{
+q: "What is the cornerstone of management for Scleroderma Renal Crisis (SRC) to improve prognosis?",
+options: ["High-dose systemic corticosteroids", "Early, aggressive treatment with angiotensin-converting enzyme (ACE) inhibitors", "Dialysis (long-term)", "Intravenous immunoglobulin therapy (IVIG)"],
+answer: 1,
+explanation: "Early, aggressive treatment with angiotensin-converting enzyme (ACE) inhibitors in patients with accelerated hypertension in the early stages of SRC has improved the prognosis [40]."
+},
+{
+q: "In the ACR/EULAR 2013 classification criteria, what score is assigned to the item 'Raynaud phenomenon'?",
+options: ["1 point", "2 points", "3 points", "9 points"],
+answer: 2,
+explanation: "The Raynaud phenomenon item is assigned a score of 3 [46]."
+},
+{
+q: "Which therapeutic agent is approved for the treatment of SSc-PAH (Pulmonary Arterial Hypertension) and has effects on vascular remodelling and antifibrotic properties?",
+options: ["Sirolimus", "Riociguat", "Mycophenolate Mofetil", "Chlorambucil"],
+answer: 1,
+explanation: "Riociguat, a soluble guanylate cyclase stimulator with effects on vascular remodelling and antifibrotic properties, is approved for the treatment of SSc-PAH [47]."
+},
+{
+q: "Which specific autoantibody is often associated with gastrointestinal disease and malabsorption, and isolated pulmonary arterial hypertension (PAH) late in the disease course?",
+options: ["Anti-PmScl", "Anticentromere (ACA)", "Antitopoisomerase (ATA)", "Anti-Ku"],
+answer: 1,
+explanation: "Anticentromere (ACA) is associated with severe gastrointestinal disease +/- malabsorption and isolated PAH in 10–20% (late in disease course) [6]."
+}
+]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

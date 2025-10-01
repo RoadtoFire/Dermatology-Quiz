@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Dermatoses of Pregnancy Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "What is the commonest specific dermatosis of pregnancy, accounting for 50% of patients with pruritus during gestation?",
+options: ["Pemphigoid gestationis (PG)", "Polymorphic eruption of pregnancy (PEP)", "Atopic eruption of pregnancy (AEP)", "Intrahepatic cholestasis of pregnancy (ICP)"],
+answer: 2,
+explanation: "Atopic eruption of pregnancy (AEP) is the most common specific dermatosis of pregnancy, accounting for 50% of patients."
+},
+{
+q: "Which specific pigmentation change typically develops during the second half of pregnancy in approximately 70% of women, especially those with skin of colour?",
+options: ["Linea nigra", "Melasma (or chloasma)", "Genital hyperpigmentation", "Areola hyperpigmentation"],
+answer: 1,
+explanation: "In approximately 70% of women, especially those with skin of colour, melasma (or chloasma) pigmentation also develops during the second half of pregnancy."
+},
+{
+q: "Melasma (chloasma) usually fades completely after parturition, but prevention during pregnancy includes counselling on what measure?",
+options: ["Avoiding hormonal contraception", "Sun protection", "Dietary restriction of iron", "Use of topical hydroquinone"],
+answer: 1,
+explanation: "Prevention includes counselling on sun protection [1]."
+},
+{
+q: "Which physiological glandular activity decreases during pregnancy?",
+options: ["Eccrine gland activity", "Sebaceous gland activity", "Apocrine gland activity", "Montgomery tubercles enlargement"],
+answer: 2,
+explanation: "Eccrine and sebaceous gland activity typically increases during pregnancy and apocrine gland activity decreases [2, 3]."
+},
+{
+q: "The compensatory shedding of hair post-partum is known as what condition?",
+options: ["Hirsutism", "Alopecia areata", "Telogen effluvium", "Frontoparietal recession"],
+answer: 2,
+explanation: "In the third trimester, the proportion of hair follicles retained in the anagen phase rises, with a compensatory shedding of hair post-partum (telogen effluvium) [3, 4]."
+},
+{
+q: "Pregnancy epulis, a small vascular lesion on the oral mucosa similar to a pyogenic granuloma, occurs in approximately what percentage of pregnant women with gingival changes?",
+options: ["Less than 0.5%", "Approximately 2%", "10%", "20%"],
+answer: 1,
+explanation: "In approximately 2% [of pregnant women], the gingival changes are associated with the appearance of a small vascular lesion on the oral mucosa similar to a pyogenic granuloma, known as a pregnancy epulis or granuloma gravidarum [5]."
+},
+{
+q: "Persistent oedema, particularly of the face and hands, can be a sign of which serious pregnancy complication?",
+options: ["Deep vein thrombosis", "Pre-eclampsia", "Gestational diabetes", "Severe hyperthyroidism"],
+answer: 1,
+explanation: "Persistent oedema, particularly of the face and hands, can be a sign of pre-eclampsia [6]."
+},
+{
+q: "According to the ACR/EULAR 2013 criteria, which skin change is classified as a sufficient diagnostic criterion for systemic sclerosis (SSc)?",
+options: ["Calcinosis", "Raynaud phenomenon", "Skin thickening of the fingers extending proximal to the MCP joints", "Puffy fingers"],
+answer: 2,
+explanation: "Skin thickening of the fingers of both hands extending proximal to the MCP joints is listed as a sufficient criterion with a score of 9."
+},
+{
+q: "What characteristic lesion associated with Human papillomavirus (HPV) infection can dramatically worsen during pregnancy, occasionally obstructing the birth canal?",
+options: ["Molluscum contagiosum", "Condyloma acuminata", "Keratoacanthoma", "Verruca plana"],
+answer: 1,
+explanation: "Condyloma acuminata (due to human papillomavirus (HPV) infection) can dramatically worsen during pregnancy, growing very rapidly particularly in the second trimester and occasionally obstructing the birth canal [7]."
+},
+{
+q: "Which specific treatments for genital warts should never be used during pregnancy due to potential maternal and fetal toxicity?",
+options: ["Cryotherapy and electrocautery", "Podophyllin, imiquimod, and 5-fluorouracil", "Trichloroacetic acid and salicylic acid", "Topical antibiotics"],
+answer: 1,
+explanation: "Podophyllin, imiquimod and 5-fluorouracil should never be used in the treatment of warts during pregnancy because of potential maternal and fetal toxicity [8, 9]."
+},
+{
+q: "What is the primary risk of vertical transmission of Herpes simplex virus (HSV) to the fetus or neonate in women with a primary first episode infection, compared to recurrent infection?",
+options: ["It is the same (around 1%)", "It is zero if suppressive therapy is given", "It is significantly higher (30–60%)", "It occurs only if HSV-1 is the causative agent"],
+answer: 2,
+explanation: "The risk of vertical transmission to the fetus or neonate is higher in women who have a primary first episode infection (30–60%), as compared with 1% in women with a recurrent infection [10]."
+},
+{
+q: "What is the recommended first-line prophylactic treatment regimen for women with a history of genital HSV infection who have an active recurrence after 36 weeks’ gestation?",
+options: ["400 mg oral aciclovir three times daily until delivery", "Intravenous aciclovir until delivery", "Topical aciclovir only", "Caesarean section only"],
+answer: 0,
+explanation: "Treatment should be recommenced from 36 weeks’ gestation... with a suppressive dose of 400 mg of aciclovir three times daily until delivery to suppress viral load and reduce the likelihood of active genital lesions and caesarean section [10, 11]."
+},
+{
+q: "Primary Varicella zoster virus (VZV) infections during weeks 1–20 of pregnancy carry what risk of leading to fetal (congenital) varicella syndrome?",
+options: ["1–2% of cases", "10–20% of cases", "50% of cases", "Risk is negligible after the first trimester"],
+answer: 0,
+explanation: "Infections during weeks 1–20 (highest risk from weeks 13 to 20) can lead to fetal (congenital) varicella syndrome in 1–2% of cases [11]."
+},
+{
+q: "What medication is absolutely contraindicated for the treatment of Scabies in pregnancy?",
+options: ["Topical 5% permethrin", "Benzoyl benzoate 25%", "Oral ivermectin", "Chlorphenamine"],
+answer: 2,
+explanation: "Oral ivermectin is not safe to use during pregnancy [12, 13]."
+},
+{
+q: "Which anti-leprosy medication is absolutely contraindicated in pregnancy?",
+options: ["Dapsone", "Clofazimine", "Rifampicin", "Thalidomide"],
+answer: 3,
+explanation: "Dapsone, clofazimine and rifampicin are considered safe in pregnancy. Thalidomide is not a treatment option [14]."
+},
+{
+q: "What antibiotic is the only one known to be effective in treating syphilis in pregnancy and preventing adverse birth outcomes, even requiring desensitisation if the patient is allergic?",
+options: ["Doxycycline", "Azithromycin", "Erythromycin", "Penicillin"],
+answer: 3,
+explanation: "Penicillin is the only antibiotic known to be effective in treating syphilis in pregnancy and in preventing adverse birth outcomes [15, 16]."
+},
+{
+q: "Pityriasis rosea in early pregnancy has been associated with a high risk of which complication?",
+options: ["Maternal hypertension", "Premature membrane rupture", "Fetal loss", "Severe postnatal haemorrhage"],
+answer: 2,
+explanation: "A small case series of pityriasis rosea... in early pregnancy has suggested that pityriasis rosea in early pregnancy is associated with a high risk of pregnancy complications [16]. An earlier case study... suggested that fetal loss occurred in over half the women who developed pityriasis rosea in the first 15 weeks of pregnancy [16]."
+},
+{
+q: "What percentage of women with pre-existing Systemic lupus erythematosus (SLE) will experience a flare during pregnancy or the puerperium?",
+options: ["10%", "40%", "60%", "90%"],
+answer: 2,
+explanation: "Approximately 60% of women with pre-existing systemic lupus erythematosus (SLE) will have a flare during pregnancy or the puerperium [17]."
+},
+{
+q: "What is the approximate risk of neonatal lupus in women with positive anti-Ro antibodies for the *first* pregnancy?",
+options: ["<1%", "Approximately 2%", "13–18%", "Over 50%"],
+answer: 1,
+explanation: "The risk of neonatal lupus in women with positive Ro antibodies is approximately 2% for the first pregnancy [18]."
+},
+{
+q: "What is the recommended standard medication for women with SLE preconceptionally and throughout pregnancy?",
+options: ["Prednisolone", "Azathioprine", "Hydroxychloroquine", "Cyclosporin"],
+answer: 2,
+explanation: "Hydroxychloroquine is recommended for women with SLE preconceptionally and throughout pregnancy [19, 20]."
+},
+{
+q: "What percentage of pregnancies in women with pre-existing Pemphigus were reported to result in infants with neonatal pemphigus?",
+options: ["10%", "35%", "Approximately 60%", "90%"],
+answer: 2,
+explanation: "Two reviews combining the results of 41 and 47 case reports (respectively) found that approximately 60% of women with pre-existing pemphigus had infants with neonatal pemphigus [20]."
+},
+{
+q: "What is the first-line systemic agent for managing exacerbations of Pemphigus vulgaris during pregnancy?",
+options: ["Azathioprine", "Intravenous immunoglobulin", "Rituximab", "Oral corticosteroids (Prednisolone)"],
+answer: 3,
+explanation: "When exacerbations occur during pregnancy, oral corticosteroids are first line agents [21, 22]."
+},
+{
+q: "What pathological process is generally viewed as the mechanism for Paget disease of the breast?",
+options: ["Local haematogenous spread", "Epidermotropic spread of an underlying ductal adenocarcinoma", "Direct lymphatic invasion", "Distant visceral metastasis"],
+answer: 1,
+explanation: "Paget disease of the breast... is generally viewed as a direct epidermal extension of an underlying ductal adenocarcinoma."
+},
+{
+q: "When evaluating melanocytic naevi during pregnancy, which approach should be taken if there are clinical or histopathological features consistent with melanoma?",
+options: ["Assume changes are pregnancy-related and observe", "Delay biopsy until after delivery", "Perform prompt excisional biopsy without delay", "Begin topical corticosteroids immediately"],
+answer: 2,
+explanation: "Any clinical or histopathological features consistent with melanoma should be viewed as suspicious and not attributed to pregnancy. Prompt excisional biopsy should be performed on any concerning skin lesion [23]."
+},
+{
+q: "What is the safest time to perform non-deferred surgery requiring general anaesthesia during pregnancy?",
+options: ["First trimester", "Second trimester", "Third trimester", "Immediately postpartum"],
+answer: 1,
+explanation: "If surgery requires general anaesthesia and cannot be deferred, the second trimester is the safest time to perform it [24]."
+},
+{
+q: "Which specific biologic agent is recommended as the preferred choice in pregnancy for psoriasis due to less placental transfer?",
+options: ["Infliximab", "Adalimumab", "Etanercept", "Certolizumab"],
+answer: 3,
+explanation: "Certolizumab crosses the placenta less than other biologics and has been recommended as the preferred biologic in pregnancy [25]."
+},
+{
+q: "The condition Generalised pustular psoriasis in pregnancy is also known by which term, although this is best avoided due to the sterile nature of the pustules?",
+options: ["Pruritic urticarial papules and plaques of pregnancy (PUPPP)", "Impetigo herpetiformis", "Pemphigoid gestationis", "Erythema nodosum"],
+answer: 1,
+explanation: "Generalised pustular psoriasis can present in pregnancy. This is also known as impetigo herpetiformis, but the term is best avoided since the pustules are sterile [26]."
+},
+{
+q: "For severe cases of Generalized pustular psoriasis in pregnancy, which systemic agent is currently becoming the preferred first-line treatment by many experts?",
+options: ["Oral corticosteroids", "Methotrexate", "Ciclosporin", "Infliximab"],
+answer: 2,
+explanation: "Systemic treatment is usually required and case reports support the use of moderate- to high-dose corticosteroids, narrow-band UVB and ciclosporin. Ciclosporin is becoming the preferred first line agent by many experts [26, 27]."
+},
+{
+q: "Which topical acne agents should be avoided during pregnancy due to their known teratogenic potential?",
+options: ["Benzoyl peroxide and topical clindamycin", "Topical retinoids (including salicylic acid peels)", "Topical erythromycin and azelaic acid", "Topical metronidazole"],
+answer: 1,
+explanation: "Systemic and topical retinoids should be avoided because of their known teratogenic potential [28]. Trichloroacetic acid and salicylic acid peels are not recommended [29]."
+},
+{
+q: "Which specific oral antibiotic is preferred for Rosacea fulminans in pregnancy, given the need for early treatment to prevent scarring?",
+options: ["Oral erythromycin", "Oral tetracycline", "Azithromycin", "Dapsone"],
+answer: 2,
+explanation: "Rosacea fulminans normally requires treatment with oral antibiotics and oral corticosteroids... Azithromycin is the preferred first line antibiotic [30, 31]."
+},
+{
+q: "What are the preferred second-generation antihistamines considered safe to use from the second trimester onwards for Urticaria in pregnancy?",
+options: ["Hydroxyzine and Diphenhydramine", "Loratadine and Cetirizine", "Fexofenadine and Desloratadine", "Chlorphenamine and Promethazine"],
+answer: 1,
+explanation: "Oral antihistamines are the treatment of choice; the second-generation antihistamines loratadine and cetirizine are safe to use from the second trimester onwards [32]."
+},
+{
+q: "Pruritus gravidarum and Intrahepatic cholestasis of pregnancy (ICP) are distinguished from Atopic Eruption of Pregnancy (AEP) and Polymorphic Eruption of Pregnancy (PEP) by which specific feature?",
+options: ["Onset typically in the first trimester", "The presence of urticarial papules and plaques", "The absence of primary skin lesions", "Resolution only after systemic immunosuppression"],
+answer: 2,
+explanation: "Pruritus gravidarum and intrahepatic cholestasis of pregnancy have no primary skin lesions and may produce intense itching of the palms [33]."
+},
+{
+q: "In Intrahepatic cholestasis of pregnancy (ICP), a serum bile salts level above what threshold is associated with increased risk of preterm delivery, meconium staining, and asphyxial events?",
+options: ["<11.0 μmol/L", ">40 μmol/L", ">100 μmol/L", "Serum bile salts are irrelevant"],
+answer: 1,
+explanation: "Serum bile salts >40 μmol/L are associated with increased preterm delivery, meconium staining of amniotic fluid and asphyxial events [34]."
+},
+{
+q: "Polymorphic eruption of pregnancy (PEP) classically spares which anatomical area, helping to differentiate it from Pemphigoid gestationis (PG)?",
+options: ["The abdomen", "The buttocks and thighs", "The umbilical area", "The face and soles"],
+answer: 2,
+explanation: "PEP typically starts on the abdomen, often within the striae, and classically spares the umbilical area, palms, soles and face. The sparing of the umbilical area helps to differentiate PEP from pemphigoid gestationis [35]."
+},
+{
+q: "What type of lesions, while small vesicles may occur, are never present in Polymorphic eruption of pregnancy (PEP), distinguishing it from Pemphigoid gestationis (PG)?",
+options: ["Urticarial papules", "Tense bullae (frank bullae)", "Non-urticated red patches", "Targetoid lesions"],
+answer: 1,
+explanation: "Whilst small vesicles (1–2 mm) may occur in PEP, tense bullae develop only in PG [35]."
+},
+{
+q: "In Pemphigoid gestationis (PG), what is the definitive diagnostic finding seen in 100% of cases upon direct immunofluorescence of the skin or perilesional skin?",
+options: ["Intercellular IgG deposits", "Linear C3 deposition along the dermal–epidermal junction", "Fibrinoid necrosis of dermal vessels", "Granular IgA deposition in the papillary dermis"],
+answer: 3,
+explanation: "Linear C3 deposition along the dermal–epidermal junction is present in 100% of cases and additional IgG deposition in 30% of cases [36, 37]."
+},
+{
+q: "What systemic treatment for Pemphigoid gestationis (PG) should be increased in dose around the time of delivery to prevent a common flare-up?",
+options: ["Azathioprine", "Intravenous immunoglobulin", "Systemic prednisolone", "Plasma exchange"],
+answer: 2,
+explanation: "After delivery, the lesions usually resolve... but the dose [of systemic prednisolone] should be increased in time to prevent the flare postpartum [38, 39]."
+},
+{
+q: "In the setting of Pemphigoid gestationis, ultraviolet light therapy (UV) is relatively contraindicated because it may promote what outcome?",
+options: ["Hyperpigmentation (melasma)", "The spread of lymphangitis", "New blister formation", "Fetal distress"],
+answer: 2,
+explanation: "Ultraviolet light therapy is relatively contraindicated as it may promote new blister formation [39]."
+},
+{
+q: "The use of which class of topical steroids, especially in high doses during pregnancy, has been associated with a potential relation to low birth weight?",
+options: ["Mild topical steroids", "Moderate topical steroids", "Potent or very potent topical steroids", "Topical calcineurin inhibitors"],
+answer: 2,
+explanation: "There was some evidence indicating a relation between low birth weight and maternal use of potent or very potent topical steroids, especially when high doses are used in pregnancy [40]."
+},
+{
+q: "What is the systemic corticosteroid of choice in pregnancy because it is inactivated enzymatically in the placenta?",
+options: ["Dexamethasone", "Betamethasone", "Prednisolone", "Hydrocortisone"],
+answer: 2,
+explanation: "Prednisolone is the systemic corticosteroid of choice in pregnancy. Cortisol, prednisone and prednisolone are inactivated enzymatically in the placenta, but betamethasone and dexamethasone are not [41]."
+},
+{
+q: "When treating infectious causes of rashes in pregnancy, which antibiotic is contraindicated after 15 weeks’ gestation due to the risk of dental staining in the infant?",
+options: ["Erythromycin", "Penicillins", "Tetracyclines", "Clindamycin"],
+answer: 2,
+explanation: "Tetracyclines [are] Avoid[ed] after 15 weeks’ gestation [42]."
+},
+{
+q: "In the management of advanced melanoma during pregnancy, which two agents are noted as being the least likely to cause harm to the fetus among systemic therapies?",
+options: ["Dacarbazine and Interferon $\alpha$", "Vemurafenib and Ipilimumab", "Dabrafenib and Trametinib", "Nivolumab and Pembrolizumab"],
+answer: 1,
+explanation: "Vemurafenib and ipilimumab are the agents less likely to cause harm to the fetus [43]."
+},
+{
+q: "Which treatment for acne vulgaris in pregnancy is noted to be acceptable to use on small surface areas, despite it being a chemical peel agent?",
+options: ["Salicylic acid peels", "Trichloroacetic acid", "2% Salicylic acid (Topical) [Lotion]", "Jessner peel"],
+answer: 2,
+explanation: "2% Salicylic acid is considered appropriate in pregnancy on small surface areas [44]."
+},
+{
+q: "Which specific systemic agent for severe inflammatory skin disease requires monitoring for potential adrenal insufficiency in the newborn if continued up to delivery?",
+options: ["Azathioprine", "Ciclosporin", "Systemic corticosteroids", "Dapsone"],
+answer: 2,
+explanation: "Should this therapy [Systemic corticosteroids] be continued up to delivery, possible adrenal insufficiency of the newborn must be kept in mind and treated accordingly [41]."
+},
+{
+q: "For women taking biologics exposed in utero during the third trimester, what special consideration is required for the neonate regarding vaccinations?",
+options: ["They must receive all live vaccines immediately", "They should not be given live vaccines for the first 6 months of life", "They require only the BCG vaccine at birth", "Vaccination schedule is accelerated"],
+answer: 1,
+explanation: "Neonates who have been exposed to biologics in utero in the third trimester should not be given live vaccines for the first 6 months of life due to persistence of biologic antibodies in the neonate [25]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

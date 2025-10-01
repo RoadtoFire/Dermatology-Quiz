@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Cutaneous Markers of Internal Malignancy Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "What is the dermatological term for nodular infiltration causing sclerosis, most commonly associated with breast cancer?",
+options: ["Carcinoma erysipeloides", "Carcinoma telangiectodes", "Carcinoma en cuirasse", "Peau d’orange appearance"],
+answer: 2,
+explanation: "Dermal infiltration causing sclerosis is known as carcinoma en cuirasse [1]. It may have an early inflammatory stage but at a later stage is sclerodermoid in appearance [2]."
+},
+{
+q: "Carcinoma erysipeloides resembles which infectious condition, presenting as an extensive, warm, oedematous, tender plaque but typically without pyrexia or toxaemia?",
+options: ["Cellulitis", "Erysipelas", "Necrotizing fasciitis", "Lichen planus"],
+answer: 1,
+explanation: "Carcinoma erysipeloides resembles erysipelas [3]. This pattern accounts for nearly a third of cases of cutaneous metastases from breast cancer [3]."
+},
+{
+q: "What is the mechanism underlying the clinical picture of carcinoma erysipeloides in the majority of cases?",
+options: ["Intratumoural lymphatic invasion", "Plugging of dermal lymphatics by tumour cell emboli", "Haematogenous spread causing small vessel vasculitis", "Direct tumour spread causing dermal necrosis"],
+answer: 1,
+explanation: "In the majority of cases, the clinical picture of carcinoma erysipeloides is due to the plugging of dermal lymphatics by tumour cell emboli rather than intratumoural lymphatic invasion [3, 4]."
+},
+{
+q: "Which specific cancer is typically associated with telangiectatic metastatic carcinoma?",
+options: ["Renal cell carcinoma", "Lung carcinoma", "Breast cancer", "Prostate carcinoma"],
+answer: 2,
+explanation: "Telangiectatic metastatic carcinoma is typically associated with breast cancer [4]."
+},
+{
+q: "Metastases to the skin generally present as nodules. What characteristic helps to detect dermal or subcutaneous nodules that are not initially apparent or symptomatic?",
+options: ["A fine overlying scale", "Associated pain and redness", "Palpation (being firm to hard)", "Central ulceration"],
+answer: 2,
+explanation: "Cutaneous metastases generally present as painless, firm to hard nodules. Dermal or subcutaneous nodules may be more readily detected by palpation as they may not initially be apparent or symptomatic [5]."
+},
+{
+q: "What is the commonest tumor source for cutaneous metastases that are quite vascular in appearance, possibly pulsatile, and sometimes misdiagnosed as benign haemangiomas or pyogenic granulomas?",
+options: ["Renal and thyroid cancer", "Colonic adenocarcinoma", "Melanoma", "Ovarian cancer"],
+answer: 0,
+explanation: "Renal and thyroid cancer metastases may be quite vascular in appearance... Metastases from renal cell carcinoma may even be pulsatile [6]."
+},
+{
+q: "What is the typical survival prognosis for patients with disseminated skin metastases?",
+options: ["Approximately 5 years", "Typically only about 3 months", "Highly variable, usually over 1 year", "Survival is often comparable to localized disease"],
+answer: 1,
+explanation: "Cutaneous metastases... are usually suggestive of disseminated disease and hence indicate a poor prognosis: survival with disseminated skin metastases is typically only about 3 months [7, 8]."
+},
+{
+q: "Paget disease of the breast is generally viewed as what type of spread of an underlying ductal adenocarcinoma?",
+options: ["Local haematogenous spread", "Epidermotropic spread", "Direct lymphatic invasion", "Distant visceral metastasis"],
+answer: 1,
+explanation: "Paget disease of the breast... is generally viewed as a direct epidermal extension of an underlying ductal adenocarcinoma [9]."
+},
+{
+q: "Extramammary Paget disease (EMPD) occurs in apocrine gland-bearing areas. What percentage of vulval Paget disease is associated with an invasive malignancy?",
+options: ["25%", "50%", "75%", "90%"],
+answer: 0,
+explanation: "Extramammary Paget disease (EMPD)... The histogenesis is less certain and only about 25% of patients appear to have an associated invasive malignancy [10]."
+},
+{
+q: "Howel–Evans syndrome is the association of autosomal dominantly inherited focal palmoplantar keratoderma (tylosis) with the eventual development of which malignancy?",
+options: ["Basal cell carcinoma", "Oesophageal carcinoma", "Renal cell carcinoma", "Pancreatic cancer"],
+answer: 1,
+explanation: "This syndrome is the association of autosomal dominantly inherited focal palmoplantar keratoderma (tylosis) with the eventual development of oesophageal carcinoma [11], [12]."
+},
+{
+q: "Patients with Naevoid basal cell carcinoma syndrome (Gorlin syndrome) are at risk of developing medulloblastoma and which other specific tumors?",
+options: ["Ovarian tumours", "Phaeochromocytomas", "Gliomas", "Sarcomas"],
+answer: 0,
+explanation: "Patients with this syndrome are at risk of developing medulloblastoma and ovarian tumours [13]."
+},
+{
+q: "Mutations that impair p16 function in Familial melanoma syndrome are linked with an increased risk in which internal cancer?",
+options: ["Lung cancer", "Breast cancer", "Pancreatic cancer", "Colorectal cancer"],
+answer: 2,
+explanation: "Mutations that impair p16 function are linked with an increased risk in pancreatic cancer, and specific mutations have been linked with breast cancer in some populations [14, 15]."
+},
+{
+q: "What is the mode of inheritance for Xeroderma pigmentosum (XP)?",
+options: ["Autosomal dominant", "X-linked recessive", "Autosomal recessive", "Somatic mosaicism"],
+answer: 2,
+explanation: "The mode of inheritance is autosomal recessive [16]. XP is characterised by defective DNA nucleotide excision repair [17]."
+},
+{
+q: "Von Hippel–Lindau disease type 2 is characterized by the presence of which tumor, often bilateral, that distinguishes it from type 1?",
+options: ["Renal carcinoma", "Haemangioblastomas of the CNS", "Phaeochromocytoma", "Pancreatic carcinoma"],
+answer: 2,
+explanation: "Families may be characterised by the absence of phaeochromocytoma (type 1, deletions/protein-truncating mutations) or the presence of phaeochromocytoma (type 2, missense mutations) [18]."
+},
+{
+q: "Which specific ocular finding, found with slit lamp analysis in 90% of adult patients, is fairly specific for Neurofibromatosis type 1 (NF1)?",
+options: ["Posterior subcapsular cataracts", "Optic gliomas", "Retinal angiomatosis", "Lisch nodules (pigmented iris hamartomas)"],
+answer: 3,
+explanation: "Lisch nodules (pigmented iris hamartomas) are found with slit lamp analysis in 90% of adult patients with NF1 and are fairly specific for NF1 [19]."
+},
+{
+q: "What is the commonest neoplasm associated with neurofibromatosis (NF1/NF2)?",
+options: ["Astrocytoma", "Malignant neurofibrosarcoma", "Vestibular schwannoma", "Leukaemia"],
+answer: 1,
+explanation: "Perhaps the commonest neoplasm associated with neurofibromatosis is a malignant neurofibrosarcoma [20]."
+},
+{
+q: "Tuberous sclerosis complex (TSC) involves mutations in TSC1 or TSC2 genes, both functioning as what type of genes?",
+options: ["Proto-oncogenes", "Tumour suppressor genes", "DNA repair genes", "Cell cycle promoting genes"],
+answer: 1,
+explanation: "TSC1 and TSC2 genes... both genes function as tumour suppressor genes [21]."
+},
+{
+q: "Multiple endocrine neoplasia type 1 (MEN1) is characterised by tumours of the parathyroid, anterior pituitary, and which specific cell type in the pancreas?",
+options: ["Acinar cells", "Ductal cells", "Islet cells (neuroendocrine tumours)", "Spindle cells"],
+answer: 2,
+explanation: "MEN1 is characterised by tumours of the parathyroid, anterior pituitary, pancreatic islet cells (NETs) [22]."
+},
+{
+q: "Which cutaneous lesions may be present symmetrically and bilaterally overlying the scapular area in Multiple endocrine neoplasia type 2A (MEN2A), histologically showing keratin-derived amyloid deposits?",
+options: ["Mucosal neuromas", "Angiofibromas", "Pruritic hyperpigmented and hyperkeratotic skin lesions", "Café-au-lait macules"],
+answer: 2,
+explanation: "In MEN2A there may be symmetrical, bilateral, pruritic skin lesions found overlying the scapular area, with hyperpigmentation and hyperkeratosis clinically suggestive of amyloidosis; deposits of keratin-derived amyloid are typically found histologically [23]."
+},
+{
+q: "Multiple mucocutaneous myxomas are the most specific cutaneous marker for which syndrome?",
+options: ["Neurofibromatosis type 2", "Carney complex", "Birt–Hogg–Dubé syndrome", "Werner syndrome"],
+answer: 1,
+explanation: "Multiple mucocutaneous myxomas are the most specific cutaneous marker for Carney complex [24]."
+},
+{
+q: "Which features are pathognomonic cutaneous criteria for PTEN hamartoma tumour syndrome (Cowden disease)?",
+options: ["Multiple sebaceous adenomas, multiple keratoacanthomas", "Facial trichilemmomas (at least three), acral keratosis (at least six), and mucosal lesions", "Café-au-lait macules, axillary freckling", "Blue naevi and lentigines"],
+answer: 1,
+explanation: "Pathognomonic criteria for the PTEN (phosphatase and tensin homologue) hamartoma tumour syndrome are mucocutaneous lesions, facial trichilemmomas (at least three), acral keratosis (at least six palmar lesions), papillomatous lesions and mucosal lesions [24]."
+},
+{
+q: "Which specific internal malignancy occurs in almost 50% of patients with Muir–Torre syndrome (Sebaceous tumours, keratoacanthomas and visceral malignancy)?",
+options: ["Pancreatic adenocarcinoma", "Colonic adenocarcinoma", "Small intestine adenocarcinoma", "Breast cancer"],
+answer: 1,
+explanation: "The most important internal malignancy is colonic adenocarcinoma, which occurs in almost 50% [25]."
+},
+{
+q: "Hereditary leiomyomatosis and renal cell cancer (HLRCC) syndrome is caused by heterozygous germline mutations in which gene?",
+options: ["COL3A1", "Fumarate hydratase (FH)", "PTEN", "Birt–Hogg–Dubé"],
+answer: 1,
+explanation: "Hereditary leiomyomatosis and renal cell cancer (HLRCC) forms an autosomal dominant tumour syndrome caused by heterozygous germline mutations in the fumarate hydratase (FH) gene [26]."
+},
+{
+q: "Bloom, Rothmund–Thomson and Werner syndromes are considered together because they are all caused by mutations in which class of genes?",
+options: ["Tumour suppressor genes (e.g., p53)", "RecQ helicase genes", "DNA ligase genes", "Cytokeratin genes"],
+answer: 1,
+explanation: "These conditions are considered together as they are all caused by RecQ helicase gene mutations [27]."
+},
+{
+q: "What is the most characteristic cutaneous feature of Paraneoplastic acanthosis nigricans?",
+options: ["Tumid and oedematous plaques on the upper limbs", "Symmetrical, hyperpigmented, rugose, velvety plaques in flexures", "Diffuse erythema and scaling of the trunk", "Hard, painless nodules on the extremities"],
+answer: 1,
+explanation: "Malignancy-associated acanthosis nigricans... may produce symmetrical, hyperpigmented, rugose, velvety plaques [28]. The axillae and other flexures are particularly affected [28]."
+},
+{
+q: "By far the commonest site of underlying neoplasm associated with malignant acanthosis nigricans is which organ system?",
+options: ["Lung", "Breast", "Gastrointestinal tract (stomach most frequently)", "Kidney"],
+answer: 2,
+explanation: "By far the commonest site of underlying neoplasm is the gastrointestinal tract (70–90%), most frequently gastric adenocarcinoma [29]."
+},
+{
+q: "Acanthosis palmaris (Tripe palms) is associated with neoplasia in about 90% of cases. Which two underlying tumors account for over 50% of the associated malignancies?",
+options: ["Lung and gastric carcinoma", "Ovarian and breast cancer", "Melanoma and lymphoma", "Thyroid and renal carcinoma"],
+answer: 0,
+explanation: "Most commonly, the underlying tumour is bronchial or gastric, together accounting for over 50% of the associated malignancies [30]."
+},
+{
+q: "The sign of Leser–Trélat is the sudden development of numerous lesions of what type, with or without pruritus, as an indicator of internal malignancy?",
+options: ["Lentigines", "Seborrhoeic keratoses", "Acrochordons", "Psoriasiform papules"],
+answer: 1,
+explanation: "This is the sudden development of numerous seborrhoeic keratoses in an eruptive fashion, with or without pruritus, as an indicator of internal malignancy [31]."
+},
+{
+q: "Which specific malignancy has the strongest association (over 70% of cases) with acquired ichthyosis?",
+options: ["Lung carcinoma", "Gastrointestinal carcinoma", "Hodgkin disease", "Multiple myeloma"],
+answer: 2,
+explanation: "The strongest association is with Hodgkin disease (accounting for over 70% of cases) and other lymphoreticular tumours [32]."
+},
+{
+q: "What is the commonest tumor site associated with paraneoplastic hypertrichosis lanuginosa acquisita in men?",
+options: ["Colo-rectal cancer", "Lung cancer", "Testicular cancer", "Prostate cancer"],
+answer: 1,
+explanation: "The commonest tumour sites in men are lung followed by colo-rectal [33]."
+},
+{
+q: "What feature, associated with nail clubbing, is a high incidence complication particularly noted with mesothelioma, but also with other malignancies?",
+options: ["Raynaud phenomenon", "Hypertrophic osteoarthropathy", "Perifollicular haemorrhage", "Onycholysis"],
+answer: 1,
+explanation: "A high incidence of hypertrophic osteoarthropathy occurs particularly with mesothelioma but it may also occur with malignancies of the pulmonary, cardiovascular, gastrointestinal and hepatobiliary systems [34]."
+},
+{
+q: "Acrokeratosis paraneoplastica (Bazex syndrome) is particularly associated with which type of cancer and location?",
+options: ["Adenocarcinoma of the colon", "Squamous cell carcinoma of the upper respiratory or gastrointestinal tracts (above the diaphragm)", "Malignant melanoma of the skin", "Renal cell carcinoma"],
+answer: 1,
+explanation: "It is particularly associated with squamous cell carcinoma of the upper respiratory or gastrointestinal tracts, especially when there are metastases in the cervical lymph nodes [35], [36]."
+},
+{
+q: "Erythema gyratum repens has a strong association with internal malignancy (over 80% of cases), particularly which cancer, present in about a third of cases?",
+options: ["Breast cancer", "Lung cancer", "Oesophageal cancer", "Haematological neoplasia"],
+answer: 1,
+explanation: "It has a strong association with internal malignancy (over 80% of cases), particularly lung cancer [37]."
+},
+{
+q: "Necrolytic migratory erythema (NME) is strongly associated with an underlying tumor of which specific cell type?",
+options: ["Insulin-secreting $\beta$-cell tumour of the pancreas", "Gastrinoma of the pancreas", "Glucagon-secreting $\alpha$-cell tumour of the pancreas", "Vasoactive intestinal peptide (VIP) secreting tumour"],
+answer: 2,
+explanation: "Necrolytic migratory erythema (NME) is strongly associated with a glucagon-secreting $\alpha$-cell tumour of the pancreas [38]."
+},
+{
+q: "The association with neoplasia is significantly stronger for which rheumatological condition, reported around 25–30% in various adult studies, compared to polymyositis?",
+options: ["Systemic sclerosis", "Lupus erythematosus", "Dermatomyositis", "Panniculitis"],
+answer: 2,
+explanation: "The reported likelihood of finding a neoplasm varies widely, but around 25–30% has been reported in various studies of dermatomyositis, hence indicating a significant association with underlying malignancy [39]."
+},
+{
+q: "Which specific cancer is significantly overrepresented in large series of malignancy associated with dermatomyositis, although more common cancers generally reflect population prevalence?",
+options: ["Ovarian carcinoma", "Naso-pharyngeal carcinoma", "Stomach cancer", "Leukaemia"],
+answer: 0,
+explanation: "The one exception to this generalisation is ovarian carcinoma, which appears to be significantly overrepresented and potentially overlooked [40]."
+},
+{
+q: "Which specific antibodies are frequently present in patients with cancer-associated dermatomyositis, especially in males?",
+options: ["Anti-NXP-2 and anti-TIF-1γ antibodies", "Anti-Mi-2 and anti-Jo-1 antibodies", "Anti-MDA-5 antibodies", "Anti-dsDNA antibodies"],
+answer: 0,
+explanation: "It has been demonstrated that anti-NXP-2 (nuclear matrix protein 2) and anti-TIF-1γ (transcription intermediary factor 1γ) antibodies... are present in most patients (83%) with cancer-associated dermatomyositis, especially in males [41]."
+},
+{
+q: "Paraneoplastic pemphigus (PNP) is distinguished from other blistering diseases by its clinical features and the presence of serum autoantibodies to a range of antigens, characteristically with severe involvement of which area?",
+options: ["Scalp", "Trunk", "Oral mucosa", "Palms and soles"],
+answer: 2,
+explanation: "Paraneoplastic pemphigus... display a spectrum of mucocutaneous manifestations... characteristically with oral involvement [42]."
+},
+{
+q: "Bullous pemphigoid patients are at increased risk of developing which two specific malignancies, according to recent registry-based studies?",
+options: ["Myeloma and Hodgkin lymphoma", "Cutaneous squamous cell cancer and lymphoma", "Ovarian and breast cancer", "Astrocytoma and leukaemia"],
+answer: 1,
+explanation: "Recently, registry-based studies showed that patients with bullous pemphigoid are at increased risk of developing cutaneous squamous cell cancer and lymphoma [43]."
+},
+{
+q: "What is the commonest form of malignancy associated with Dyskeratosis congenita, secondary to the mucous membrane lesions?",
+options: ["Oropharyngeal carcinomas (squamous cell carcinoma)", "Acute myeloid leukaemia", "Intestinal lymphoma", "Basal cell carcinoma"],
+answer: 0,
+explanation: "Oro-pharyngeal carcinomas secondary to the mucous membrane lesions are the commonest form of malignancy [44]."
+},
+{
+q: "Which deposition disorder is characterized by chronic urticarial whealing, bone pain, and monoclonal IgM gammopathy, carrying a significant risk of developing a B-cell lymphoproliferative disorder?",
+options: ["Scleromyxoedema", "Necrobiotic xanthogranuloma", "POEMS syndrome", "Schnitzler syndrome"],
+answer: 3,
+explanation: "Schnitzler syndrome... is a distinct autoinflammatory disorder characterised by chronic urticarial whealing, bone pain... monoclonal IgM gammopathy (usually IgM-$\kappa$) and a significant risk of AA amyloidosis. Around 10–15% of patients develop a B-cell lymphoproliferative disorder [45]."
+},
+{
+q: "The vasculitis associated with neoplasia, especially in myeloproliferative disorders, accounts for approximately what percentage of cutaneous vasculitis cases?",
+options: ["Less than 1%", "5%", "15%", "30%"],
+answer: 1,
+explanation: "About 5% of cutaneous vasculitis occurs in patients with underlying malignancies [46]."
+},
+{
+q: "Which type of thrombosis is recurrent and migratory (Trousseau sign) and associated with malignancy in 50% of cases, particularly with carcinomas of the pancreas, stomach, colon, and lung?",
+options: ["Deep-vein thrombosis (DVT)", "Migratory thrombophlebitis", "Mondor disease", "Arterial thrombosis"],
+answer: 1,
+explanation: "Migratory thrombophlebitis is often recurrent and migratory (Trousseau sign). Migratory thrombophlebitis is associated with malignancy in 50% of cases [47]."
+},
+{
+q: "What is the most common cause of generalized pruritus associated with malignancy, affecting more than 25% of patients?",
+options: ["Breast carcinoma", "Hodgkin disease", "Pancreatic adenocarcinoma", "Chronic lymphocytic leukaemia"],
+answer: 1,
+explanation: "Generalised itching may occur in more than 25% of patients with Hodgkin disease and around 15% in non-Hodgkin lymphoma [48]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

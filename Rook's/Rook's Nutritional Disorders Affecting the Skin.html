@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Nutritional Disorders Affecting the Skin Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+{
+q: "Kwashiorkor is classically recognized as a syndrome resulting from deficient intake of which specific macronutrient, despite sufficient caloric intake?",
+options: ["Carbohydrate", "Protein", "Fat", "Vitamins and Minerals"],
+answer: 1,
+explanation: "Kwashiorkor is a syndrome resulting from deficient protein intake despite sufficient caloric intake, leading to wasting and oedema [1, 2]."
+},
+{
+q: "Which characteristic cutaneous finding in Kwashiorkor is often likened to 'cracked skin' or 'flaky paint' due to scale and irregular fissuring?",
+options: ["Follicular hyperkeratosis", "Atrophic cribriform scarring", "Dermatosis with typical scale and irregular fissuring", "Deep skin fissuring (dermomalacia)"],
+answer: 2,
+explanation: "The skin findings in kwashiorkor include a dermatosis that has been likened to 'cracked skin', 'peeling paint', 'enamel paint', 'flaky paint' or 'crazy paving' due to the typical scale and irregular fissuring noted on examination [3]."
+},
+{
+q: "The 'flag sign' in Kwashiorkor corresponds to alternating periods of significant undernutrition and improved nutrition affecting which part of the body?",
+options: ["Nail beds (Beau lines)", "Hair color, showing red-brown alternation", "Tongue (atrophic papillae)", "Palmar creases (hyperpigmentation)"],
+answer: 1,
+explanation: "The 'flag sign' corresponds to alternating periods of significant undernutrition and improved nutrition, resulting in hair that develops a lustreless, red–brown colour that may show alternation with more normal colour [3, 4]."
+},
+{
+q: "Which phenotypic form of protein–energy malnutrition is defined by globally decreased intake of all macronutrients, including carbohydrate, protein, and fat?",
+options: ["Kwashiorkor", "Marasmic kwashiorkor", "Marasmus", "Nutritional oedema syndrome"],
+answer: 2,
+explanation: "Marasmus refers to the disease state resulting from globally decreased intake of all macronutrients, including carbohydrate, protein and fat [5]."
+},
+{
+q: "The presence of oedema in Kwashiorkor is primarily due to which physiological imbalance?",
+options: ["Increased capillary permeability", "Hypoproteinaemia", "Hyperglycaemia", "Renal sodium retention"],
+answer: 1,
+explanation: "As a result of hypoproteinaemia, affected individuals with Kwashiorkor manifest signs of growth retardation and most notably oedema [2, 6]."
+},
+{
+q: "In Marasmus, patients typically show growth retardation and loss of subcutaneous fat, resulting in what appearance when the buccal fat pads are affected?",
+options: ["Leonine face", "Moon facies", "Wizened or prematurely aged appearance", "Shar-Pei sign"],
+answer: 2,
+explanation: "Those with marasmus tend to show loss of subcutaneous fat which may result in a wizened or prematurely aged appearance when the buccal fat pads are affected [7]."
+},
+{
+q: "According to the WHO (1999) definition for children aged 6–60 months, severe malnutrition is noted when the weight-for-height z-score is below what value?",
+options: ["<–1", "<–2", "<–3", "<–5"],
+answer: 2,
+explanation: "For children 6–60 months of age, severe malnutrition is noted when the weight-for-height z-score was <–3 [8]. Severe malnutrition is defined as weight-for-height z-score <–3 [9, 10]."
+},
+{
+q: "The earliest sign of Vitamin A deficiency is defective dark vision adaptation, known as what?",
+options: ["Xerophthalmia", "Nyctalopia", "Bitot spots", "Keratomalacia"],
+answer: 1,
+explanation: "The earliest sign of vitamin A deficiency is defective dark vision adaptation and night blindness (nyctalopia) [11]. Night blindness affected 5.2 million preschool-aged children globally according to WHO estimates in 2009 [12]."
+},
+{
+q: "Phrynoderma, or 'toad-like appearance', characterized by keratotic follicular papules, is associated with Vitamin A deficiency, but also deficiencies in which other category of nutrients?",
+options: ["Vitamin D only", "Vitamin K and Iron only", "B-complex vitamins, Vitamin C, Vitamin E, and essential fatty acids", "Selenium and Manganese only"],
+answer: 2,
+explanation: "Phrynoderma is not specific to vitamin A deficiency and has been described in association with deficiencies in B-complex vitamins, vitamin C, vitamin E and essential fatty acids [13]. Zinc deficiency has also been linked to phrynoderma [13]."
+},
+{
+q: "Vitamin A toxicity that occurs due to excessive $\beta$-carotene intake (carotenaemia) typically results in yellow-orange pigmentation that spares which area?",
+options: ["Palms and soles", "Face", "Glabella", "Conjunctiva and other mucous membranes"],
+answer: 3,
+explanation: "In carotenaemia, carotenoderma can mimic jaundice and medication-induced pigmentation. Unlike jaundice, carotenoderma spares the conjunctiva and other mucous membranes [14]."
+},
+{
+q: "Which active metabolite of Vitamin A modulates cell differentiation?",
+options: ["Retinal", "Retinol-binding protein", "Retinoic acid", "$\beta$-carotene"],
+answer: 2,
+explanation: "Important active metabolites of vitamin A include retinal which functions in rhodopsin generation, and retinoic acid which modulates cell differentiation [12]."
+},
+{
+q: "A deficiency of Vitamin D is defined by most experts as a 25-hydroxyvitamin D level below what threshold?",
+options: ["<5 ng/mL", "<10 ng/mL", "<20 ng/mL", "<50 ng/mL"],
+answer: 2,
+explanation: "A deficiency of vitamin D is defined by most experts as a 25-hydroxyvitamin D level of <20 ng/mL [15]."
+},
+{
+q: "What is the only cutaneous manifestation of *acquired* Vitamin D deficiency?",
+options: ["Alopecia", "Dermatitis", "Phrynoderma", "Petechiae and purpura"],
+answer: 0,
+explanation: "The only cutaneous manifestation of acquired vitamin D deficiency is alopecia [16]."
+},
+{
+q: "Children with Vitamin D deficiency may develop poor mineralisation of bone, leading to prominent costochondral joints known by what name?",
+options: ["Wimberger ring", "Trummerfeld zone", "Rachitic rosary", "Pelkan spurs"],
+answer: 2,
+explanation: "Resultant poor mineralisation of bone accounts for the various skeletal defects, including fraying and widening of the metaphysis, prominent costochondral joints (rachitic rosary), craniotabes, bowing of the lower extremities, frontal bossing, scoliosis and fractures [17]."
+},
+{
+q: "What is the primary clinical consequence of Vitamin E deficiency?",
+options: ["Skeletal deformities (rickets)", "Severe haemorrhage", "Neurological sequelae including hyporeflexia and ataxia", "Macrocytic anaemia"],
+answer: 2,
+explanation: "Vitamin E deficiency primarily leads to neurological sequelae [18]. Both acquired vitamin E deficiency and AVED can present with devastating neurological manifestations including hyporeflexia, ataxia, weakness, decreased proprioception and vibratory sense [19]."
+},
+{
+q: "Vitamin E toxicity may predispose patients to develop purpura and haemorrhage due to its inherent effect on what component of the blood system?",
+options: ["Prothrombin time", "Red blood cell structure", "Antiplatelet effects", "Fibrinogen levels"],
+answer: 2,
+explanation: "Vitamin E toxicity may predispose patients to develop purpura and haemorrhage due to its inherent antiplatelet effects [20]."
+},
+{
+q: "Which specific acquired vitamin deficiency is noted to have no described cutaneous manifestations?",
+options: ["Vitamin A deficiency", "Vitamin C deficiency", "Vitamin E deficiency", "Vitamin B1 deficiency"],
+answer: 2,
+explanation: "There are no cutaneous manifestations of vitamin E deficiency [19]."
+},
+{
+q: "What is the primary role of Vitamin K that leads to impaired coagulation and haemorrhage when deficient?",
+options: ["Co-factor in the synthesis of coagulation factors II, VII, IX and X, and proteins C and S", "Absorption of dietary iron", "Synthesis of red blood cells", "Metabolism of branched chain amino acids"],
+answer: 0,
+explanation: "Vitamin K is a necessary co-factor in the synthesis of coagulation factors II, VII, IX and X, and proteins C and S [21]. A deficiency results in impaired coagulation and haemorrhage [21]."
+},
+{
+q: "Which classification of Vitamin K deficiency bleeding (VKDB) in neonates is associated with delayed or insufficient feeding (24 hours to 7 days after birth)?",
+options: ["Early VKDB", "Classical VKDB", "Late VKDB", "Chronic VKDB"],
+answer: 1,
+explanation: "In the neonatal period, VKDB is classified according to age of onset: early (24 hours after birth), classical (24 hours to 7 days after birth) and late (2–12 weeks after birth) [21]. Classical VKDB is associated with delayed or insufficient feeding [22]."
+},
+{
+q: "Vitamin K deficiency in older children and adults primarily presents with purpura, ecchymoses, and haemorrhage in which systems?",
+options: ["Central nervous system and lungs", "Joints and muscles", "Gastrointestinal, genitourinary, and retroperitoneal hemorrhage", "Skin only (petechiae)"],
+answer: 2,
+explanation: "Vitamin K deficiency in older children and adults can present with purpura, ecchymoses and gastrointestinal, genitourinary and retroperitoneal haemorrhage [23]."
+},
+{
+q: "Thiamine deficiency (beriberi) results in 'wet beriberi', which has prominent involvement of which organ system?",
+options: ["Neurological system (ataxia, peripheral neuropathy)", "Cardiovascular system (cardiomegaly, congestive heart failure)", "Gastrointestinal tract (severe diarrhoea)", "Skeletal system (fractures)"],
+answer: 1,
+explanation: "Wet beriberi has prominent cardiovascular involvement, including cardiomegaly, cardiomyopathy, congestive heart failure, pulmonary hypertension, tachycardia, dyspnoea, cyanosis and peripheral oedema [24]."
+},
+{
+q: "A characteristic feature of infantile beriberi is aphonia, secondary to paralysis of which nerve?",
+options: ["Facial nerve", "Accessory nerve", "Laryngeal nerve", "Trigeminal nerve"],
+answer: 2,
+explanation: "Aphonia, secondary to laryngeal nerve paralysis, is a characteristic feature of infantile beriberi [25]."
+},
+{
+q: "Riboflavin deficiency (Vitamin B2) results in the oculo-orogenital syndrome, which includes a seborrhoeic dermatitis-like eruption and which specific mucosal finding?",
+options: ["Strawberry tongue", "Magenta-coloured tongue (glossitis)", "Beefy red tongue", "White curd-like lesions"],
+answer: 1,
+explanation: "Clinical signs of chronic riboflavin deficiency include angular stomatitis, cheilitis, glossitis, dyssebacia... Glossitis is characterised by prominent lingual papillae early on, with transition to a smooth magenta-coloured tongue over time [26]."
+},
+{
+q: "What characteristic finding is observed in acute riboflavin deficiency after acute borate ingestion?",
+options: ["Peripheral neuropathy", "Deep red skin, epidermal necrolysis, and mucositis", "Wernicke encephalopathy", "Severe hypotonia"],
+answer: 1,
+explanation: "Acute riboflavin deficiency presents with deep red skin (or other variations in skin of colour), epidermal necrolysis and mucositis [27]."
+},
+{
+q: "Pellagra (Niacin deficiency) is classically characterized by the four Ds. Which of the following is *not* one of the four Ds?",
+options: ["Dermatitis", "Diarrhoea", "Deafness", "Dementia"],
+answer: 2,
+explanation: "A deficiency of niacin results in pellagra, classically characterised by the four Ds: (1) dermatitis, (2) diarrhoea, (3) dementia and (4) death [28]."
+},
+{
+q: "The distinctive presentation of Niacin deficiency dermatitis involving the neck and upper chest is referred to by what eponymous name?",
+options: ["Casal necklace", "Collar of Venus", "Fitzpatrick patch", "Casal's sign"],
+answer: 0,
+explanation: "Involvement of the neck and upper chest is frequently referred to as the Casal necklace [29, 30]."
+},
+{
+q: "Hartnup disease, a rare metabolic disorder that can cause a pellagra-like presentation, is characterized by a defective transport system for which class of nutrients?",
+options: ["Fat-soluble vitamins", "Monosaccharides", "Neutral amino acids (leading to tryptophan malabsorption)", "Copper"],
+answer: 2,
+explanation: "Hartnup disease results in impaired absorption of tryptophan, a necessary precursor in the synthesis of niacin [31]. Hartnup disease is a rare autosomal recessive disorder characterised by a defective neutral amino acid transport system [32]."
+},
+{
+q: "Pyridoxine (Vitamin B6) deficiency classically presents with a seborrhoeic dermatitis-like eruption, angular stomatitis, and can overlap with the dermatitis seen in which other B vitamin deficiency?",
+options: ["Thiamine deficiency", "Riboflavin deficiency", "Niacin deficiency", "Cobalamin deficiency"],
+answer: 2,
+explanation: "Classically, patients [with pyridoxine deficiency] present with a seborrhoeic dermatitis-like eruption... There can be significant overlap with niacin deficiency and a pellagra-like dermatitis has been reported [33]."
+},
+{
+q: "What severe neurological complication is associated with pyridoxine deficiency (Vitamin B6)?",
+options: ["Korsakoff syndrome", "Wernicke encephalopathy", "Refractory seizures", "Subacute combined degeneration"],
+answer: 2,
+explanation: "Pyridoxine deficiency has been associated with refractory seizures [34]."
+},
+{
+q: "Folate deficiency and Vitamin B12 deficiency share which mucocutaneous manifestation?",
+options: ["Subacute combined degeneration", "Psoriasiform dermatitis of the hands", "Mucocutaneous hyperpigmentation and Hunter's glossitis", "Only haematological changes"],
+answer: 2,
+explanation: "The mucocutaneous manifestations [of Folate deficiency] include glossitis with atrophic filiform papillae (Hunter’s glossitis), angular cheilitis, mucosal ulceration... and mucocutaneous hyperpigmentation [35]. Vitamin B12 deficiency is also characterised by... Hunter glossitis, angular cheilitis, localised or diffuse hair depigmentation and mucocutaneous hyperpigmentation [36]."
+},
+{
+q: "What key feature distinguishes Vitamin B12 deficiency from Folate deficiency?",
+options: ["Megaloblastic anaemia", "Angular cheilitis", "Gastrointestinal symptoms", "Neurological findings (e.g., subacute combined degeneration)"],
+answer: 3,
+explanation: "The distinguishing feature of vitamin B12 deficiency is its important neurological findings [37]. Vitamin B12 deficiency is distinguished from folate deficiency by the development of neurological symptoms [36]."
+},
+{
+q: "The localized cutaneous hyperpigmentation in Vitamin B12 deficiency, often seen accentuated on the dorsal hands and feet, is known by what descriptive term?",
+options: ["Acanthosis nigricans", "Knuckle hyperpigmentation", "Casal necklace", "Flag sign"],
+answer: 1,
+explanation: "The morphology of the cutaneous hyperpigmentation can present as homogeneous or reticulate ‘honeycomb’ patterns when diffuse, and accentuation on the joints known as ‘knuckle hyperpigmentation’ when localised to the dorsal hands and feet [36]."
+},
+{
+q: "Scurvy is caused by Vitamin C deficiency, which is essential for the hydroxylation of proline residues on procollagen, compromising the integrity of what structures?",
+options: ["Mitochondria and cell membranes", "Ribosomes and DNA", "Skin, mucous membranes, blood vessels, and bone", "Nerve sheaths and Schwann cells"],
+answer: 2,
+explanation: "Vitamin C is required for the hydroxylation of proline residues on procollagen... The lack of a stable triple helical structure compromises the integrity of the skin, mucous membranes, blood vessels and bone [38]."
+},
+{
+q: "What characteristic hair finding in scurvy represents fractured and coiled hairs due to impaired keratin cross-links?",
+options: ["Corkscrew hairs", "Pili torti", "Monilethrix", "Beaded hair"],
+answer: 0,
+explanation: "The cutaneous manifestations of scurvy include phrynoderma, corkscrew hairs, perifollicular haemorrhage and purpura... Corkscrew hairs represent fractured and coiled hairs due to impaired keratin cross-links by disulfide bonds [39]."
+},
+{
+q: "Oral disease in scurvy includes a haemorrhagic gingivitis, prominent among individuals with what pre-existing condition?",
+options: ["Pre-existing poor dentition", "Diabetes mellitus", "Systemic lupus erythematosus", "Inflammatory bowel disease"],
+answer: 0,
+explanation: "Oral disease is prominent among those with pre-existing poor dentition. Individuals may develop a haemorrhagic gingivitis [40]."
+},
+{
+q: "Acquired Biotin deficiency is often associated with excessive intake of which food item, due to its avidin content binding free biotin?",
+options: ["Fortified cereal", "Green leafy vegetables", "Raw egg white", "Whole grains"],
+answer: 2,
+explanation: "Acquired biotin deficiency is often associated with excessive intake of raw egg white. Avidin is a glycoprotein found in egg whites which binds to free biotin and prevents its absorption [41]."
+},
+{
+q: "The cutaneous features of acquired Biotin deficiency are similar to Acrodermatitis enteropathica, typically appearing in which distribution?",
+options: ["Tumid, oedematous plaques on the upper trunk", "Painful, rapidly expanding ulcers with undermined borders", "Pink to red, scaly periorificial dermatitis", "Generalized erythroderma"],
+answer: 2,
+explanation: "The cutaneous features of acquired biotin deficiency are similar to acrodermatitis enteropathica and essential fatty acid deficiency. It normally consists of a pink to red, scaly periorificial dermatitis around the eyes, nose, mouth and anus [42]."
+},
+{
+q: "What specific nail change is characteristically observed as iron deficiency progresses?",
+options: ["Onycholysis", "Spoon-shaped nails (koilonychia)", "Pitting (onychodystrophy)", "Yellow nails"],
+answer: 1,
+explanation: "As iron deficiency progresses, nails become thin, flat and often spoon shaped (koilonychia) [43]."
+},
+{
+q: "Acrodermatitis enteropathica is an autosomal recessive disorder caused by a mutation in the SLC39A4 gene, which encodes for which specific transporter found on enterocytes?",
+options: ["Ferrous iron transporter (DMT-1)", "Zinc transporter (ZIP4)", "Copper transporter (ATP7A)", "Neutral amino acid transporter"],
+answer: 1,
+explanation: "Acrodermatitis enteropathica is an autosomal recessive disorder caused by a mutation in the intestinal zinc transporter gene, SLC39A4, found on chromosome 8q24.3. This gene encodes for a ZIP4 transporter on enterocytes [44]."
+},
+{
+q: "In Acrodermatitis enteropathica, the perioral eruption usually spares which area, giving it a 'U-shaped' appearance?",
+options: ["The corners of the mouth (angular cheilitis)", "The chin", "The lower lip", "The upper lip"],
+answer: 3,
+explanation: "The perioral eruption usually spares the upper lip, giving it a ‘U-shaped’ or ‘horseshoe-shaped’ appearance [45]."
+},
+{
+q: "Menkes disease (Copper deficiency) is characterized by loss of developmental milestones, hypotonia, and a characteristic hair change visible on trichogram, known as what?",
+options: ["Pili torti (kinky hair)", "Corkscrew hairs", "Beaded hair", "Hair banding (flag sign)"],
+answer: 0,
+explanation: "Hair changes can be the first sign of disease... Pili torti (Chapter 66) is the classic finding on trichogram [46]. Neurological deterioration can be mitigated if treatment is initiated during the neonatal period or early infancy [47]."
+},
+{
+q: "What finding is described in Scleroedema, referring to deep longitudinal folding of the skin, typical when it involves the glabella?",
+options: ["Shar-Pei sign", "Orange peel appearance", "Leonine face", "Doughnut sign"],
+answer: 2,
+explanation: "The glabella typically is involved with deep longitudinal folding that gives the appearance of a leonine face."
+},
+{
+q: "Which specific selenium-containing disorder is characterized by a multifocal myocarditis that can progress to a fatal cardiomyopathy, commonly found in endemic areas of China?",
+options: ["Kashin–Beck disease", "Keshan disease", "Wilson disease", "Gorham–Stout Disease"],
+answer: 1,
+explanation: "Selenium deficiency, also known as Keshan disease, is caused by inadequate intake... Keshan disease is characterised by a multifocal myocarditis that can progress to a fatal cardiomyopathy [48, 49]."
+},
+{
+q: "In the context of protein–energy malnutrition, what feature is often associated with chronic malnutrition (long-term imbalance)?",
+options: ["Wasting (decreased weight for height)", "Stunting (decreased height for age)", "Acute renal failure", "Hypermetabolism"],
+answer: 1,
+explanation: "Stunting: decreased height for age; since height deceleration is often a later indicator of undernutrition, this is often associated as a feature of chronic malnutrition [1]."
+},
+{
+q: "What histological feature may be present in skin biopsies from those with protein–energy malnutrition, alongside psoriasiform hyperplasia and hyperkeratosis, particularly if there is accompanying micronutrient deficiency?",
+options: ["Granulomas", "Subcorneal pustules", "Parakeratosis and epidermal pallor", "Fibrinoid necrosis"],
+answer: 2,
+explanation: "Histologically, skin biopsies from those with protein–energy malnutrition show psoriasiform hyperplasia, hyperkeratosis and epidermal pigmentation... If there is accompanying micronutrient deficiency, parakeratosis and epidermal pallor may also be present [50]."
+},
+{
+q: "Hospitalized adults have reported prevalence rates of malnutrition falling into what range?",
+options: ["1–5%", "8–12%", "17–50%", "75–90%"],
+answer: 2,
+explanation: "Prevalence rates of malnutrition of 17–50% have been reported among hospitalised adults, depending on the population of patients studied [51]."
+},
+{
+q: "What is the recommended range for surgical excision margins around a clinically apparent primary MCC tumor, provided it does not result in functional impairment?",
+options: ["0.5 cm", "1–2 cm", "3–4 cm", "5 cm or more"],
+answer: 1,
+explanation: "The National Comprehensive Cancer Network recommends excision with 1–2 cm margins around the clinically apparent primary tumour if this does not result in functional impairment."
+},
+{
+q: "What percentage of hospitalized adult patients with Covid-19 in the Philippines were reported to have malnutrition?",
+options: ["10%", "34%", "50%", "71%"],
+answer: 3,
+explanation: "In the Philippines, malnutrition among adult patients hospitalised with coronavirus disease (Covid-19) was as high as 71% [3, 51]."
+},
+{
+q: "Refeeding syndrome, a potentially fatal complication of treating malnutrition, involves the rapid depletion of which critical electrolytes?",
+options: ["Sodium, chloride, and bicarbonate", "Phosphorus, magnesium, and potassium", "Calcium, iron, and zinc", "Copper, selenium, and manganese"],
+answer: 1,
+explanation: "Refeeding provides a glycaemic load that then initiates production of glycogen, fat and protein, requiring vitamin co-factors and electrolytes such as phosphorus and magnesium which can be rapidly depleted during the refeeding process. Acute electrolyte disturbances can occur leading to hypophosphataemia, hypomagnesaemia and hypokalaemia [52, 53]."
+},
+{
+q: "What clinical feature is often observed in the lower extremities of scurvy patients due to vascular congestion, which may occasionally be palpable, mimicking a cutaneous vasculitis?",
+options: ["Livedo reticularis", "Perifollicular haemorrhage and oedema", "Non-pitting dermal induration", "Erythema nodosum"],
+answer: 1,
+explanation: "With time, significant vascular congestion occurs, particularly in the lower extremities, leading to perifollicular haemorrhage and oedema... This purpura is occasionally palpable, mimicking a cutaneous vasculitis [39]."
+},
+{
+q: "What is the typical ratio considered diagnostic of Essential Fatty Acid Deficiency (EFAD), appearing before clinical signs?",
+options: ["LA:ALA ratio > 5.0", "Tryptophan:Niacin ratio < 0.1", "Retinol:Carotene ratio > 2.0", "Triene:Tetraene (T:T) ratio > 0.2"],
+answer: 3,
+explanation: "Traditionally, a T : T ratio >0.2 is considered to be diagnostic of EFAD and will manifest before any other laboratory anomalies or clinical symptoms [54]."
+},
+{
+q: "Patients with Hereditary Haemorrhagic Telangiectasia (HHT) who have ACVRL1 mutations are characterized by a higher frequency of involvement in which specific organ compared to those with ENG mutations?",
+options: ["Brain", "Lungs", "Liver", "Spleen"],
+answer: 2,
+explanation: "However, patients with ACVRL1 mutations are characterised by later onset, lower penetrance, less frequent cerebral and pulmonary AVMs, more frequent liver involvement and a risk of developing pulmonary arterial hypertension."
+},
+{
+q: "Which specific deficiency is associated with Koilonychia (spoon-shaped nails)?",
+options: ["Vitamin C", "Vitamin B12", "Iron", "Zinc"],
+answer: 2,
+explanation: "As iron deficiency progresses, nails become thin, flat and often spoon shaped (koilonychia) [43]. Koilonychia: iron deficiency [55]."
+},
+{
+q: "Manganese deficiency results in non-specific cutaneous manifestations including mild dermatitis and lightening of hair colour, but neurological symptoms predominantly mimic which condition?",
+options: ["Huntington's chorea", "Multiple sclerosis", "Parkinson disease", "Alzheimer disease"],
+answer: 2,
+explanation: "Neurological symptoms predominate [in Manganism], ranging from hyperactivity and oppositional behaviour to Parkinson-like symptoms [56]. Manganism can result in neurological symptoms that mimic Parkinson disease [57]."
+},
+{
+q: "Which specific inherited disorder is characterized by lymphoedema in the lower extremities and genitalia, associated with myelodysplasia, and caused by loss-of-function heterozygous mutations in the GATA2 gene?",
+options: ["Lymphoedema–distichiasis syndrome", "Hennekam lymphangiectasia–lymphoedema syndrome", "MCLMR syndrome", "Primary lymphoedema with myelodysplasia (Emberger syndrome)"],
+answer: 3,
+explanation: "It is caused by loss-of-function heterozygous mutations in the transcription factor gene GATA2."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

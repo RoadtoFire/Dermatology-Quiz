@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Disorders Affecting Cutaneous Vasculature Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "The localised structural abnormalities that lead to vascular anomalies develop during which biological processes?",
+options: ["Vasculogenesis, angiogenesis, and/or lymphangiogenesis", "Epithelial-mesenchymal transition and apoptosis", "Neurogenesis and axon guidance", "Collagen deposition and elastin breakdown"],
+answer: 0,
+explanation: "The localised structural abnormalities that develop during vasculogenesis, angiogenesis and/or lymphangiogenesis lead to vascular anomalies [1]."
+},
+{
+q: "The classification of vascular anomalies adopted by the International Society for the Study of Vascular Anomalies (ISSVA) divides them into vascular tumours and which other main category?",
+options: ["Vascular malformations", "Dermal neoplasms", "Fibroblastic sarcomas", "Neurocutaneous syndromes"],
+answer: 0,
+explanation: "On the basis of clinical and biological criteria, vascular anomalies are divided into vascular tumours and vascular malformations [1]."
+},
+{
+q: "Which signalling pathway, implicated in cellular growth and proliferation, is frequently hyperactive due to genetic defects associated with vascular anomalies, alongside the PI3K/AKT/mTOR pathway?",
+options: ["TGF-β signalling pathway", "RAS/MAPK/ERK pathway", "WNT/β-catenin pathway", "JAK/STAT signalling pathway"],
+answer: 1,
+explanation: "The genetic mutations associated with inherited and sporadically occurring vascular anomalies lead to hyperactivity of two major signalling pathways: the RAS/mitogen-activated protein kinase (MAPK)/extracellular signal-regulated kinase (ERK) pathway and the phosphatidylinositol 3-kinase (PI3K)/protein kinase B (AKT)/mammalian target of rapamycin (mTOR) pathway [2]."
+},
+{
+q: "What is the estimated prevalence of Capillary Malformation (CM), commonly known as Port-wine stain, in newborns?",
+options: ["One in 10,000 newborns", "Approximately three of 1000 newborns", "One in 50,000 newborns", "Less than 0.1% of newborns"],
+answer: 1,
+explanation: "Capillary malformation is the most common vascular malformation. It is present at birth in approximately three of 1000 newborns [3]."
+},
+{
+q: "Capillary Malformations (CMs) are characterized pathologically by the dilatation of normal numbers of capillaries combined with what other change in the papillary and upper reticular dermis?",
+options: ["Fibrinoid necrosis of vessel walls", "Areas of increased numbers of normal-looking capillaries", "Endothelial cell hyperplasia (tumor formation)", "Loss of basement membrane proteins"],
+answer: 1,
+explanation: "A CM is characterised by the dilatation of normal numbers of capillaries of the papillary and upper reticular dermis combined with areas of increased numbers of normal-looking capillaries [4]."
+},
+{
+q: "What is the recommended first-line treatment for Capillary Malformations (CMs)?",
+options: ["Systemic corticosteroids", "Pulsed-dye laser", "Surgical excision", "Topical imiquimod"],
+answer: 1,
+explanation: "Pulsed-dye laser is the first line treatment for Capillary malformations [5]."
+},
+{
+q: "Sturge–Weber syndrome (SWS) is defined by a capillary malformation located on the territory of the first branch of the trigeminal nerve associated with which other ipsilateral finding?",
+options: ["Leptomeningeal and/or retinal capillary–venous malformation", "Skeletal deformities and bone hypertrophy", "Multiple subcutaneous lipomas", "Pulmonary arteriovenous fistulae"],
+answer: 0,
+explanation: "Sturge–Weber syndrome... is characterised by a CM located on the territory of the first branch of the trigeminal nerve. It is associated with a leptomeningeal and/or retinal capillary–venous malformation on the same side [6]."
+},
+{
+q: "What key mutation, somatic and activating, has been identified in the GNAQ gene in both common Capillary Malformations (CM) and Sturge–Weber syndrome (SWS)?",
+options: ["c.548G→A; p.Arg183Gln", "p.L914F", "p.R132C", "c.49G>A (Glu17Lys)"],
+answer: 0,
+explanation: "A recurrent somatic activating change (c.548G→A; p.Arg183Gln) has been found in the GNAQ gene in several patients with CMs [4]. The same mutation has been identified in several patients with SWS [7]."
+},
+{
+q: "Capillary malformation with dilated veins (CMDV) is a sporadic macule typically located on which part of the body, associated with prominent veins?",
+options: ["The upper face (V1 territory)", "The trunk and chest midline", "The upper or lower limb", "The glabella and forehead"],
+answer: 2,
+explanation: "Capillary malformation with dilated veins (CMDV) is a sporadic, usually homogeneous light pink, macule present at birth located on the upper or lower limb, and associated with prominent veins [8]."
+},
+{
+q: "Angioma serpiginosum, or progressive patchy CM, is a rare congenital skin disorder where females are affected more often than males with approximately what sex ratio?",
+options: ["1:1", "3:1", "9:1", "1:9"],
+answer: 2,
+explanation: "Females are more often affected than males with a sex ratio of 9 : 1 [9]."
+},
+{
+q: "Capillary malformation–arteriovenous malformation (CM-AVM) is an autosomal dominant disorder caused by heterozygous loss-of-function mutations in RASA1 (CM-AVM1) or which other gene (CM-AVM2)?",
+options: ["PIK3CA", "EPHB4", "TEK", "PTEN"],
+answer: 1,
+explanation: "Capillary malformation–arteriovenous malformation is caused by heterozygous loss-of-function mutations in the RASA1 or EPHB4 genes (CM-AVM1 and CM-AVM2, respectively) [10]."
+},
+{
+q: "What characteristic feature is often seen around the CM lesions in about half of the patients with CM-AVM?",
+options: ["A central ulceration", "A peripheral area of hyperpigmentation", "A characteristic white halo around the lesion", "Deep purpura and petechiae"],
+answer: 2,
+explanation: "The CMs are pink, red or brownish, homogeneous or telangiectatic, and about half of them have a characteristic white halo around the lesion [11]."
+},
+{
+q: "In CM-AVM, fast-flow vascular malformations (AVM, AVF, or Parkes Weber syndrome) are observed in approximately what proportion of CM-AVM1 patients?",
+options: ["Less than 5%", "About one-third", "Two-thirds", "Nearly all (90%+)"],
+answer: 1,
+explanation: "In about one-third of patients with CM-AVM1, and 18% of patients with CM-AVM2, fast-flow vascular malformations are observed [12]."
+},
+{
+q: "Cutis marmorata telangiectatica congenita (CMTC) is characterized by persistent reticulated, marbled, dark purple skin patches that have what response to temperature modification?",
+options: ["The aspect does not change in regard to modification in temperature", "They blanch completely when cold", "They intensify significantly when warm", "They develop petechiae when exposed to cold"],
+answer: 0,
+explanation: "Cutis marmorata telangiectatica congenita is... characterised by a reticulated, marbled, dark purple skin patch which blanches with pressure, but its aspect does not change in regard to modification in temperature [13]."
+},
+{
+q: "Which inherited pattern characterizes Microcephaly–capillary malformation syndrome (MIC-CAP)?",
+options: ["Autosomal dominant", "X-linked recessive", "Autosomal recessive", "Somatic mosaicism"],
+answer: 2,
+explanation: "Microcephaly–capillary malformation (MIC-CAP) syndrome is an autosomal recessive congenital disorder [14]."
+},
+{
+q: "The term PI3K-related overgrowth syndromes (PROS) is used for various overgrowth syndromes related to a somatic mutation in which gene?",
+options: ["STAMBP", "GNAQ", "PIK3CA", "RASA1"],
+answer: 2,
+explanation: "PI3K-related overgrowth syndromes (PROS) is a term used for various overgrowth syndromes related to a somatic PIK3CA mutation [15]."
+},
+{
+q: "Macrocephaly–capillary malformation (M-CM) syndrome is associated with somatic activating PIK3CA mutations. What primary feature is responsible for the macrocephaly observed in this syndrome?",
+options: ["Hydrocephalus secondary to ventricular obstruction", "Macrocephaly is secondary to a large brain and perisylvian polymicrogyria", "Accumulation of cerebral cavernous malformations", "Diffuse lipomatous overgrowth"],
+answer: 1,
+explanation: "The disorder is characterised by macrocephaly (megalencephaly) and capillary malformation... Subsequently, as macrocephaly is secondary to a large brain and perisylvian polymicrogyria, the name of megalencephaly–capillary malformation–polymicrogyria syndrome was proposed [16]."
+},
+{
+q: "Klippel–Trenaunay–Weber syndrome (KTS) is characterized by capillaro-lymphatico-venous malformation with overgrowth most commonly affecting which extremity?",
+options: ["One upper extremity", "One lower extremity", "The central trunk", "All four limbs symmetrically"],
+answer: 1,
+explanation: "Klippel–Trenaunay–Weber syndrome (KTS) is characterised by capillaro-lymphatico-venous malformation with overgrowth most commonly affecting one lower extremity [17]."
+},
+{
+q: "What systemic treatment has demonstrated improvement in mobility, bleeding, oozing, and reduced coagulation abnormalities in patients with KTS refractory to conventional treatments?",
+options: ["Low-molecular-weight heparin (LMWH) alone", "Sirolimus (mTOR inhibitor)", "High-dose systemic corticosteroids", "Trametinib (MEK inhibitor)"],
+answer: 1,
+explanation: "KTS can be treated with sirolimus when refractory to conventional treatments. A recent trial demonstrated that the patients experienced improvement in mobility, bleeding and oozing, and an improvement in their general quality of life [18]."
+},
+{
+q: "CLOVES syndrome is characterized by lipomatous overgrowth associated with vascular malformations. Which specific symptom is regularly present and progressive?",
+options: ["Peripheral neuropathy", "Scoliosis", "Intractable epilepsy", "Severe microcephaly"],
+answer: 1,
+explanation: "CLOVES is characterised by lipomatous overgrowth associated with vascular malformations in different parts of the body... Epidermal naevi and scoliosis are also regularly present. Scoliosis is progressive [19]."
+},
+{
+q: "Which specific somatic activating mutation is found in patients with Proteus syndrome?",
+options: ["PIK3CA", "RASA1", "AKT1", "GNAQ"],
+answer: 2,
+explanation: "Somatic, activating mutations are found in AKT1 in patients with the Proteus syndrome [20]."
+},
+{
+q: "Arteriovenous Malformations (AVMs) are destructive, fast-flow vascular malformations that tend to worsen with time. They typically consist of distorted arteries and veins with thickened muscle walls due to what physiological process?",
+options: ["Arteriovenous shunting and fibrosis", "Chronic inflammation and immune cell infiltration", "High pressure hydrostatic oedema", "Lymphatic stasis"],
+answer: 0,
+explanation: "Arteriovenous malformations consist of distorted arteries, and veins with thickened muscle walls due to arteriovenous shunting and fibrosis [21]."
+},
+{
+q: "In neonates, how do large cerebral Arteriovenous Malformations (AVMs) usually present?",
+options: ["Severe microcephaly", "Congestive cardiac failure", "Intractable epistaxis", "Focal neurological deficit"],
+answer: 1,
+explanation: "In neonates, large cerebral AVMs usually present with congestive cardiac failure [22]."
+},
+{
+q: "Which antiangiogenic drug can reduce bleeding, pain, ulceration, and vascularity in some AVMs?",
+options: ["Bevacizumab", "Thalidomide", "Rapamycin", "Alpelisib"],
+answer: 1,
+explanation: "Thalidomide, a potent antiangiogenic drug can reduce bleeding, pain, ulceration and vascularity of some AVMs with a low-dose regimen [23]."
+},
+{
+q: "Hereditary Haemorrhagic Telangiectasia (HHT) is an autosomal dominant disorder characterized by mucocutaneous and gastrointestinal telangiectasias, associated with AVMs/AVFs in which three main organ systems?",
+options: ["Eyes, kidneys, and spleen", "Lungs, liver, or brain", "Muscles, bones, and skin", "Heart, thyroid, and pancreas"],
+answer: 1,
+explanation: "Hereditary haemorrhagic telangiectasia is an autosomal dominant disorder characterised by mucocutaneous and gastrointestinal telangiectasias, associated with AVMs/AVFs in the lungs, liver or brain [24]."
+},
+{
+q: "Patients with HHT who have ACVRL1 mutations are characterized by a higher frequency of involvement in which specific organ compared to those with ENG mutations?",
+options: ["Brain", "Lungs", "Liver", "Spleen"],
+answer: 2,
+explanation: "However, patients with ACVRL1 mutations are characterised by later onset, lower penetrance, less frequent cerebral and pulmonary AVMs, more frequent liver involvement and a risk of developing pulmonary arterial hypertension [25]."
+},
+{
+q: "What percentage of vascular anomalies in PTEN Hamartoma Tumour Syndrome (PHTS) patients are fast-flowing?",
+options: ["14%", "45%", "60%", "86%"],
+answer: 3,
+explanation: "Most vascular anomalies (86%) in PHTS patients are fast-flowing [26, 27]."
+},
+{
+q: "Venous Malformations (VMs) are congenital, sporadic, slow-flow vascular lesions. What is the key tactile characteristic distinguishing them from AVMs?",
+options: ["They are warmer than non-lesional areas", "They have no thrill or bruit", "They are characterized by deep pulsation", "They always cause ulceration"],
+answer: 1,
+explanation: "There is no thrill or bruit, and the malformation is not warmer than non-lesional areas [28]."
+},
+{
+q: "In sporadic Venous Malformations (VMs), somatic mutations in the TEK gene (encoding TIE2) are present in approximately what percentage of cases?",
+options: ["10%", "20%", "50%", "90%"],
+answer: 2,
+explanation: "Somatic mutations in TEK encoding the endothelial cell tyrosine kinase receptor TIE2 are present in about 50% of VMs [29-31]."
+},
+{
+q: "What is the common method of preventing bleeding during interventional or surgical procedures in VM patients with severe localised intravascular coagulopathy (LIC)?",
+options: ["High-dose aspirin therapy", "Long-term prophylactic systemic antibiotics", "Low-molecular-weight heparin (LMWH)", "Pulsed-dye laser treatment"],
+answer: 2,
+explanation: "LMWH (100 anti-Xa/kg/day) is used to relieve pain associated with elevated D-dimer levels and to prevent bleeding during a surgical procedure [32-34]."
+},
+{
+q: "Cutaneo-mucosal Venous Malformation (VMCM) is an inherited, autosomal dominant anomaly caused by activating TEK mutations, specifically p.R849W. What unique genetic mechanism explains the multifocal lesions in VMCM?",
+options: ["Germline deletion of the TEK gene", "Somatic second-hits on the normal allele", "Epigenetic silencing of the PIK3CA pathway", "Mitochondrial DNA mutations"],
+answer: 1,
+explanation: "The multifocal localised lesions in VMCM probably result from somatic second-hits on the normal allele [35]."
+},
+{
+q: "Blue rubber bleb naevus (BRBN) syndrome is pathognomic for numerous VMs, especially found on the palms and soles, and in which specific internal location, causing chronic iron deficiency?",
+options: ["Gastrointestinal tract", "Thyroid gland", "Spleen", "Adrenal glands"],
+answer: 0,
+explanation: "Pathognomic are small, rubbery, dark bluish, palmoplantar lesions and gastrointestinal VMs [36]. Gastrointestinal VMs are most commonly located in the small intestine, but may be found anywhere on the mucosae from the mouth to anus. They can cause gastrointestinal haemorrhage with chronic iron deficiency and severe anaemia [37]."
+},
+{
+q: "Glomuvenous Malformation (GVM) is caused by loss-of-function dominant mutations in the GLMN gene, encoding glomulin. What acquired genetic event acts as the somatic second-hit needed for GVM development?",
+options: ["Acquired uniparental isodisomy", "A new germline mutation", "Reciprocal translocation", "Somatic duplication of the normal allele"],
+answer: 1,
+explanation: "In addition to the inherited mutation, a somatic second-hit is needed for GVM to develop [38, 39]. The most common second-hit is acquired uniparental isodisomy, which leads to cellular homozygosity for the inherited mutation [39, 40]."
+},
+{
+q: "Which specific type of cutaneous lesion is frequently associated with familial Cerebral Cavernous Malformations (CCMs), especially in patients with KRIT1 mutations?",
+options: ["Glomuvenous malformations", "Hyperkeratotic cutaneous capillaro-venous malformations (HCCVM)", "Blue rubber blebs", "Lipomas"],
+answer: 1,
+explanation: "Associated cutaneous vascular lesions are found in approximately 9% of patients, mainly with KRIT1 mutations. They consist of CMs (34%), VMs (21%) or, more specifically, hyperkeratotic cutaneous capillaro-venous malformations (39%) [41]."
+},
+{
+q: "Verrucous venous malformation (VVM) is a non-hereditary vascular anomaly caused by somatic activating mutations in which gene?",
+options: ["GNA11", "TEK", "MAP3K3", "PIK3CA"],
+answer: 2,
+explanation: "Somatic activating mutations have been identified in the MAP3K3 gene [42]."
+},
+{
+q: "Maffucci syndrome is characterized by multiple enchondromas associated with superficial and deep, slow-flow, venous-like malformations, which contain areas with what specific cell type, known as spindle cell haemangiomas?",
+options: ["Spindle cells (fibroblastic cells)", "Glomus cells", "Adipocytes", "Lymphocytes"],
+answer: 0,
+explanation: "Maffucci syndrome is characterised by multiple enchondromas associated with superficial and deep, slow-flow, venous-like malformations, containing areas with spindle cells (Figure 71.13) [43]."
+},
+{
+q: "Somatic mutations in which two genes have been identified in enchondromas and spindle cell haemangiomas of Maffucci patients?",
+options: ["GATA2 and FOXC2", "FLT4 and VEGFC", "IDH1 and IDH2", "KRAS and HRAS"],
+answer: 2,
+explanation: "Somatic mutations in IDH1 and IDH2 encoding isocitrate dehydrogenase 1 and 2, respectively, have been identified in enchondromas and spindle cell haemangiomas of Maffucci patients [27]."
+},
+{
+q: "Lymphatic Malformations (LMs) are focal lesions composed of dilated lymphatic channels. How are microcystic LMs characterized clinically?",
+options: ["Multilobulated, well-defined, soft, translucent lesions", "Ill-defined vesicular plaques, often invading adjacent structures", "Deeply pigmented patches with scaling", "Rapidly involuting bright red nodules"],
+answer: 1,
+explanation: "Microcystic LMs are mostly located on the head and neck. They are ill-defined vesicular plaques, which often invade adjacent structures [33]."
+},
+{
+q: "Which specific markers are expressed by the endothelial cells of Lymphatic Malformations (LMs)?",
+options: ["Factor VIII and S100", "GLUT1 and TIE2", "Podoplanin, D2-40, and VEGFR-3", "Melan-A and HMB-45"],
+answer: 2,
+explanation: "Endothelial cells express specific lymphatic markers, such as podoplanin, D2-40 and VEGFR-3 [44]."
+},
+{
+q: "Complicated Lymphatic Anomalies (CLAs) are a group of severe sporadic disorders including Generalised Lymphatic Anomaly (GLA) and Gorham–Stout Disease (GSD). GSD is also known by what descriptive synonym?",
+options: ["Giant haemangioma", "Vanishing bone disease", "Cavernous lymphangioma", "Blue rubber bleb naevus"],
+answer: 1,
+explanation: "Gorham–Stout disease or ‘vanishing bone disease’ is characterised by progressive destruction and resorption of bones [31]."
+},
+{
+q: "Kaposiform lymphangiomatosis (KLA), a subtype of GLA, is often associated with a severe, life-threatening coagulopathy characterized by which hematologic findings?",
+options: ["Hyperfibrinogenaemia and polycythaemia", "Hypofibrinogenaemia and thrombocytopenia", "Disseminated intravascular coagulation and thrombocytosis", "Elevated D-dimer and normal fibrinogen"],
+answer: 1,
+explanation: "Kaposiform lymphangiomatosis... is often associated with severe, life-threating coagulopathy (hypofibrinogenaemia and thrombocytopenia) [45]."
+},
+{
+q: "Schimmelpenning–Feuerstein–Mims (SFM) syndrome is caused by postzygotic activating mutations in genes encoding which two RAS pathway proteins?",
+options: ["PTEN and RASA1", "KRAS and HRAS", "BRAF and MAP2K1", "AKT1 and PIK3CA"],
+answer: 1,
+explanation: "The syndrome is due to postzygotic activating mutations in genes encoding HRAS (Harvey murine sarcoma virus oncogene) and KRAS (Kirsten rat sarcoma viral oncogene) [46]."
+},
+{
+q: "Hereditary lymphoedema type IA (LMPH1A), or Nonne–Milroy disease, is caused by loss-of-function dominant mutations affecting which receptor?",
+options: ["VEGFR-2", "VEGFR-3", "TSH receptor", "TIE2"],
+answer: 1,
+explanation: "Hereditary lymphoedema type IA is caused by loss-of-function dominant mutations in FLT4 affecting the intracellular tyrosine kinase domains of VEGFR-3 [47]."
+},
+{
+q: "Lymphoedema–distichiasis syndrome, characterized by lower limb lymphoedema and double rows of eyelashes (distichiasis), is caused by loss-of-function mutations in which gene?",
+options: ["PSTPIP1", "GATA2", "FOXC2", "PIEZO1"],
+answer: 2,
+explanation: "Lymphoedema–distichiasis and yellow nail syndrome are caused by loss-of-function mutations in FOXC2 encoding the forkhead box C2 transcription factor [48]."
+},
+{
+q: "Hennekam lymphangiectasia–lymphoedema syndrome, an autosomal recessive generalized lymphatic dysplasia, is caused by homozygous or compound heterozygous mutations in which gene, among others?",
+options: ["KIF11", "CCBE1", "PTPN14", "SOX18"],
+answer: 1,
+explanation: "Hennekam lymphangiectasia–lymphoedema syndrome is caused by homozygous or compound heterozygous mutations in CCBE1... or FAT4... or ADAMTS3 [49]."
+},
+{
+q: "In the management of intestinal lymphangiectasias associated with Hennekam lymphangiectasia–lymphoedema syndrome, nutritional management should include restriction of fat and supplementation of which type of triglycerides?",
+options: ["Long-chain triglycerides", "Medium-chain triglycerides", "Essential fatty acids", "Polyunsaturated fats"],
+answer: 1,
+explanation: "Protein-losing enteropathy secondary to intestinal lymphangiectasias is treated with careful nutritional management, including fat restriction, medium-chain triglyceride supplementation or parenteral nutrition [50]."
+},
+{
+q: "Microcephaly with or without chorioretinopathy, lymphoedema and mental retardation (MCLMR) is caused by heterozygous mutations in which gene, encoding a kinesin family member?",
+options: ["KIF11", "FLT4", "GATA2", "PDCD10"],
+answer: 0,
+explanation: "This syndrome is caused by heterozygous mutations in KIF11 encoding kinesin family member 11 [51]."
+},
+{
+q: "Primary lymphoedema with myelodysplasia (Emberger syndrome) is characterized by lymphoedema in the lower extremities and genitalia and is caused by loss-of-function heterozygous mutations in which transcription factor gene?",
+options: ["FOXC2", "GATA2", "KRIT1", "GLMN"],
+answer: 1,
+explanation: "It is caused by loss-of-function heterozygous mutations in the transcription factor gene GATA2 [39]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

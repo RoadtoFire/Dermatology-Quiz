@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Dermatoses Resulting from Disorders of the Veins and Arteries Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [ { q: "What is the process by which endothelial cells differentiate from mesodermal precursors, leading to the formation of a primary capillary plexus?", options: ["Vasculogenesis", "Angiogenesis", "Arteriogenesis", "Neoangiogenesis"], answer: 0, explanation: "Vasculogenesis is the first step in the development of blood vessels and is the process by which endothelial cells differentiate from their mesodermal precursors, leading to the formation of a primary capillary plexus." }, { q: "Which group of growth factors is pivotal in permitting migration of budding endothelial cells during angiogenesis?", options: ["Basic fibroblast growth factor family", "Transforming growth factor $\beta$ family", "Vascular endothelial growth factors (VEGF) A, B, C, D and E", "Angiopoietins (Ang1 and Ang2)"], answer: 2, explanation: "Migration of budding endothelial cells occurs under the influence of angiogenic stimuli, particularly the family of vascular endothelial growth factors (VEGF) A, B, C, D and E, plus placental growth factor and their tyrosine kinase receptors." }, { q: "Arteriogenesis, which produces rapid circumferential growth in pre-existing collateral vessels, is mainly induced by which factors?", options: ["Ischaemia and hypoxia", "Vasculogenesis and sprouting", "Inflammation and sheer stress", "MMPs and growth factor receptors"], answer: 2, explanation: "While local tissue ischaemia or hypoxia stimulates angiogenesis, arteriogenesis is mainly induced by inflammation and sheer stress." }, { q: "In the Western world, what percentage of all arterial disease is atherosclerosis responsible for?", options: ["Approximately 50%", "More than 90%", "Exactly 75%", "Around 60%"], answer: 1, explanation: "Atherosclerosis is responsible for more than 90% of all arterial disease in the Western world." }, { q: "Which risk factor for lower extremity arterial disease is considered important and modifiable?", options: ["Family history of arterial disease", "Chronic kidney disease", "Tobacco smoking", "Autoimmune conditions"], answer: 2, explanation: "Smoking is an important modifiable risk factor for lower extremity arterial disease. Other important risk factors include hypertension, dyslipidaemia, and diabetes." }, { q: "What is the underlying mechanism thought to be the basis for the development of the lipid-rich atheroma core?", options: ["Direct arterial injury by hypertension", "Immunological disorder leading to foam cells", "Genetic predisposition", "Viral infection"], answer: 1, explanation: "The underlying mechanism of peripheral ischaemic disorders is thought to be immunological. Monocytes scavenge modified lipids to produce foam cells, which is the basis for the development of the lipid-rich atheroma core." }, { q: "In the history taking for peripheral vascular disease, what finding is indicative of critical ischaemia?", options: ["Claudication (cramping pain on walking)", "Erythematous or dusky mottled hue to legs", "Rest pain at night usually in the foot", "Trophic changes (loss of hair, thickened nails)"], answer: 2, explanation: "Rest pain at night usually in the foot is an indication of critical ischaemia in peripheral vascular disease." }, { q: "What physical sign is associated with the Buerger test in an ischaemic foot when the leg is elevated?", options: ["A white foot", "A red foot", "A dusky mottled hue", "A blue foot"], answer: 0, explanation: "The Buerger test shows postural colour change in an ischaemic foot, appearing white when the foot is elevated." }, { q: "What Ankle–Brachial Doppler Pressure Index (Ratio) range indicates moderate peripheral vascular disease?", options: ["Ratio >1.4", "Ratio 1.0–1.4", "Ratio 0.5–0.8", "Ratio <0.3"], answer: 2, explanation: "A ratio of 0.5–0.8 indicates moderate peripheral vascular disease." }, { q: "A Transcutaneous Oxygen Pressure (TCPO2) value less than 10 mmHg is indicative of what clinical outcome in lower extremity arterial disease?", options: ["Normal wound healing capacity", "Increased risk of thrombosis", "Critical ischaemia", "Wound healing unlikely after amputation"], answer: 3, explanation: "TCPO2 less than 10 mmHg is a determinant indicating wound healing is unlikely after amputation." }, { q: "What investigation is often the initial screening test used to confirm major sites of stenosis or occlusion in the vascular tree for suspected peripheral vascular disease?", options: ["Digital subtraction angiography", "Computed tomography angiography (CTA)", "Duplex ultrasound", "Magnetic resonance angiography (MRA)"], answer: 2, explanation: "Duplex ultrasound is often the initial investigation and is used as a screening test to confirm the major sites of stenosis or occlusion in the vascular tree." }, { q: "In the management of claudication associated with peripheral ischaemia, which pharmacological class is preferred because agents reduce the risk of cardiovascular events and cause peripheral arterial dilatation?", options: ["Statins", "Single antiplatelet therapy (Clopidogrel)", "Antihypertensive agents", "Naftidrofuryl oxalate"], answer: 2, explanation: "Antihypertensive agents reduce the risk of cardiovascular events and are preferred as they cause peripheral arterial dilatation. Verapamil, in particular, has been shown to increase walking distance." }, { q: "Thromboangiitis obliterans is defined as a non-atherosclerotic segmental inflammatory disease primarily affecting which vessel types?", options: ["Large arteries of the trunk", "Small- and medium-sized arteries of the distal extremities", "Deep veins of the lower limbs", "Capillary loops of the dermal papillae"], answer: 1, explanation: "Thromboangiitis obliterans (Buerger disease) is a non-atherosclerotic segmental inflammatory disease of the small- and medium-sized arteries of the distal extremities of predominantly young male smokers." }, { q: "Thromboangiitis obliterans most commonly affects individuals under what age?", options: ["Under 30", "Under 45", "Under 55", "Under 65"], answer: 1, explanation: "Most individuals affected by Thromboangiitis obliterans are under the age of 45." }, { q: "Which statement accurately reflects the epidemiology of Thromboangiitis obliterans regarding sex?", options: ["It is equally common in males and females.", "It is much more common in males (70–91% of those diagnosed).", "It is more common in females due to hormonal factors.", "The sex ratio varies widely based on geographic location."], answer: 1, explanation: "The condition is much more common in males, with 70–91% of those diagnosed being male." }, { q: "Which specific type of autoantibodies have been identified in high titre in the active disease state of Thromboangiitis obliterans?", options: ["Anticardiolipin antibodies", "Anti-neutrophil cytoplasmic antibodies (ANCA)", "Anti-endothelial cell antibodies", "Anti-nuclear antibodies (ANA)"], answer: 2, explanation: "Circulating autoantibodies have been identified, in particular anti-endothelial cell antibodies are present in high titre in active disease." }, { q: "Which pulse is classically lost early in Thromboangiitis obliterans, despite proximal pulses being present?", options: ["Femoral pulse", "Popliteal pulse", "Brachial pulse", "Carotid pulse"], answer: 2, explanation: "Proximal pulses are present, but dorsalis pedis, posterior tibial and brachial pulses are lost early in thromboangiitis obliterans." }, { q: "What characteristic radiological finding may be seen on angiography in patients with Thromboangiitis obliterans?", options: ["Aortic dissection", "Multiple aneurysms", "Corkscrew collaterals", "Severe atherosclerotic plaques"], answer: 2, explanation: "Angiography may be used to identify and establish the extent of the disease, showing arterial occlusion and the development of corkscrew collaterals." }, { q: "What is the only intervention of proven value in the management of Thromboangiitis obliterans?", options: ["Prostacyclin analogue infusions", "Surgical revascularisation", "Cessation of smoking", "Sympathectomy"], answer: 2, explanation: "Cessation of smoking. This is the only intervention of proven value and is most beneficial if undertaken before the onset of gangrene or tissue loss." }, { q: "Erythromelalgia is a rare neurovascular disorder characterized by episodic pain and redness in the extremities, associated with what sensation?", options: ["Pruritus", "Numbness", "Burning", "Throbbing"], answer: 2, explanation: "A sensation of burning is associated with vasodilatation of the small blood vessels in the affected area in Erythromelalgia." }, { q: "In primary erythromelalgia, which gene mutation has been identified in approximately 15% of patients?", options: ["TIE2", "RASA1", "FOXC2", "SCN9A"], answer: 3, explanation: "In 15% of cases of primary erythromelalgia, genetic mutations have been identified in the SCN9A gene, which codes for the $\alpha$-subunit of the NaV1.7 sodium channel." }, { q: "What is the effect of the SCN9A mutation in primary erythromelalgia on the sodium channels?", options: ["The channels are closed for a longer period of time.", "The channels are hyperactive due to reduced membrane potential.", "The mutations alter the activation profile to produce channels that are open for a longer period of time.", "The channels are found predominantly in sensory receptors, not nociceptors."], answer: 2, explanation: "The mutations alter the activation profile to produce channels that are open for a longer period of time, leading to more prolonged changes in the membrane potential." }, { q: "Which set of criteria are helpful in making the clinical diagnosis of erythromelalgia?", options: ["Thompson criteria", "Wells scoring system", "CEAP classification", "Schobinger staging system"], answer: 0, explanation: "The Thompson criteria (burning pain of the extremities, symptoms exacerbated by warmth and relieved by cooling, redness and warmth of the affected area) can be helpful in making the diagnosis of erythromelalgia." }, { q: "Telangiectases are defined as chronically dilated vessels of what type?", options: ["Arteries", "Arterioles", "Capillaries or venules", "Lymphatic channels"], answer: 2, explanation: "Telangiectases are chronically dilated capillaries or venules." }, { q: "CREST syndrome is associated with secondary telangiectasia and refers to Calcinosis, Raynaud phenomenon, Oesophageal dysmotility, Sclerodactyly, and what fifth component?", options: ["Erythema nodosum", "Telangiectasia", "Thrombophlebitis", "Ulceration"], answer: 1, explanation: "CREST stands for calcinosis, Raynaud phenomenon, oesophageal dysmotility, sclerodactyly and telangiectasia." }, { q: "Spider telangiectases are characteristically found in patients with which underlying condition, often thought due to oestradiol excess?", options: ["Diabetes", "Chronic Kidney Disease", "Liver disease", "Vasculitis"], answer: 2, explanation: "Spider naevi are characteristically found in patients with liver disease, thought to be due to a state of oestradiol excess relative to free testosterone." }, { q: "Where on the body are spider telangiectases most commonly found?", options: ["Lower legs and feet", "Face, neck, arms, and chest (territory of the superior vena cava)", "Mucous membranes", "Hands and fingers"], answer: 1, explanation: "Spider telangiectases are found on the upper body: neck, face, arms and chest, etc. (in the territory of the superior vena cava)." }, { q: "Cherry angiomas, or Campbell de Morgan spots, are most prevalent in which age group?", options: ["Adolescents", "Adults aged 20–40", "Adults over 75 years of age", "Children"], answer: 2, explanation: "One study reported that cherry angiomas were observed in 75% of adults over 75 years of age." }, { q: "Angiokeratomas are characterized by superficial vascular ectasia and overlying changes in the epidermis, specifically what?", options: ["Hyperpigmentation", "Atrophy", "Acanthosis or hyperkeratosis", "Ulceration"], answer: 2, explanation: "Angiokeratomas are characterized by superficial vascular ectasia and overlying acanthosis or hyperkeratosis." }, { q: "Which specific subtype of angiokeratoma is characteristic of Fabry disease?", options: ["Angiokeratoma of Mibelli", "Angiokeratoma of Fordyce", "Angiokeratoma corporis diffusum", "Angiokeratoma circumscriptum"], answer: 2, explanation: "Angiokeratoma corporis diffusum is seen in Fabry disease." }, { q: "Venous lakes are dark purple/blue papules typically found in elderly patients. What clinical feature helps exclude malignant melanoma?", options: ["Their large size", "Their rough surface", "They are soft and compressible", "Their location on the trunk"], answer: 2, explanation: "The fact that venous lakes can be emptied by compression usually excludes malignant melanoma on clinical grounds. They are soft and compressible." }, { q: "Angioma serpiginosum, a rare naevoid disorder, occurs in 90% of cases in which sex?", options: ["Males", "Females", "Equal distribution", "Infants"], answer: 1, explanation: "Ninety per cent of cases of Angioma serpiginosum occur in females." }, { q: "Generalised essential telangiectasia is characterized by red confluent sheets of blanching telangiectasias, with a predilection for which area of the body?", options: ["Upper limbs", "Head and neck", "Lower body", "Trunk"], answer: 2, explanation: "Generalised essential telangiectasia has a predilection for the lower body, though it can occur anywhere." }, { q: "Unilateral naevoid telangiectasia syndrome lesions are most commonly distributed in which dermatomes?", options: ["T1/T2", "L5/S1", "C3/C4", "Thoracolumbar"], answer: 2, explanation: "The telangiectases are often distributed in the third and fourth cervical dermatomes (C3/C4) in a Blaschkoid distribution." }, { q: "What is the anatomical characteristic of arteriovenous malformations (AVMs)?", options: ["Abnormal growth of capillaries", "Arterial and venous vessels connected directly without an intervening capillary bed", "Dilated venules surrounded by fibrous tissue", "Anomalous ectatic venous channels"], answer: 1, explanation: "AVMs are fast-flow vascular lesions composed of malformed arterial and venous vessels connected directly to one another without an intervening capillary bed." }, { q: "In the Schobinger staging system for arteriovenous malformations, which stage is defined by deep destruction of tissues with spontaneous necrosis, chronic ulceration, pain, and haemorrhage?", options: ["Stage I (quiescent phase)", "Stage II (progressive stage)", "Stage III", "Stage IV (cardiac decompensation)"], answer: 2, explanation: "Stage III involves deep destruction of tissues with spontaneous necrosis, chronic ulceration, pain and haemorrhage." }, { q: "What type of flow characterizes venous malformations, which are composed of anomalous ectatic venous channels?", options: ["Fast-flow", "High-velocity flow", "Slow-flow", "Pulsatile flow"], answer: 2, explanation: "Venous malformations are classified as ‘slow-flow’ lesions." }, { q: "Which syndrome involves multiple cutaneous and gastrointestinal venous malformations, potentially leading to severe gastrointestinal haemorrhage?", options: ["Common/sporadic malformation", "Cutaneo-mucosal malformation", "Glomuvenous malformation", "Blue rubber bleb naevus syndrome"], answer: 3, explanation: "Blue rubber bleb naevus syndrome involves multiple cutaneous and gastrointestinal venous malformations; gastrointestinal venous malformations may bleed and cause anaemia." }, { q: "Klippel–Trenaunay syndrome (KTS) is characterized by a triad of features. Which feature below is NOT part of the classic KTS triad?", options: ["Capillary malformation (port-wine stain)", "Soft tissue and bone overgrowth/hypertrophy", "Arteriovenous fistula", "Varicose veins (with or without deep venous and lymphatic abnormalities)"], answer: 2, explanation: "KTS is characterized by a capillary malformation, soft tissue and bone overgrowth/hypertrophy, and varicose veins (with or without deep venous and lymphatic abnormalities). The presence of an arteriovenous fistula distinguishes Parkes Weber syndrome from KTS." }, { q: "Virchow's triad, which relates to thrombus formation in deep-vein thrombosis (DVT), consists of damage to the vessel wall, hypercoagulability, and which third factor?", options: ["Increased blood viscosity", "Alterations in blood flow (stasis)", "Decreased fibrinolysis", "Genetic deficiency in Protein C"], answer: 1, explanation: "Virchow postulated that the main causes of thrombus formation were damage to the vessel wall, alterations in blood flow, and hypercoagulability ('Virchow’s triad')." }, { q: "According to current NICE guidelines, what is the recommended minimum duration of anticoagulation for proximal Deep-Vein Thrombosis (DVT) following diagnosis?", options: ["6 weeks", "3 months", "6 months", "1 year"], answer: 1, explanation: "The current guidelines recommend treatment for 3 months following diagnosis of DVT." } ]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
