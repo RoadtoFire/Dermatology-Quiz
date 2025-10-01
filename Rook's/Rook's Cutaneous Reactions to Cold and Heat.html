@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Cutaneous Reactions to Cold and Heat Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which specific peptide, synthesized by the endothelium, mediates the direct mechanism of vasoconstriction upon exposure to cold?",
+options: ["Nitric oxide (NO)", "Endothelin-1", "Prostacyclin", "Thromboxane A2"],
+answer: 1,
+explanation: "Exposure to cold causes constriction of the arterioles and veins by a direct mechanism mediated in part by endothelial synthesis of the vasoconstrictor peptide endothelin-1 [1]."
+},
+{
+q: "What term describes the phenomenon of repeated cycles of vasodilation following periods of vasoconstriction observed upon persistent exposure of fingers to cold?",
+options: ["Raynaud phenomenon", "Livedo reticularis", "Acrocyanosis", "The 'hunting reaction' of Lewis"],
+answer: 3,
+explanation: "Persistent exposure of fingers to cold leads to the ‘hunting reaction’ of Lewis in which there are repeated cycles of vasodilation following periods of vasoconstriction [2]."
+},
+{
+q: "Which physiological effect of cold exposure results in haemoconcentration and a reduction in plasma volume?",
+options: ["Decreased blood viscosity", "Cold-induced vasoconstriction causing increased filtration of fluid into the interstitium", "Slowing of oxyhaemoglobin dissociation", "Increased conduction velocity in cutaneous nerves"],
+answer: 1,
+explanation: "Cold-induced vasoconstriction causes a rise in intracapillary pressure and increased filtration of fluid into the interstitium, resulting in haemoconcentration and a reduction in plasma volume [3]."
+},
+{
+q: "Which two conditions are classified as 'diseases of cold exposure'?",
+options: ["Raynaud phenomenon and Cold urticaria", "Frostbite and Trench foot", "Perniosis and Acrocyanosis", "Livedo reticularis and Cold agglutinins"],
+answer: 1,
+explanation: "Diseases of cold exposure include Frostbite and Trench foot [4]."
+},
+{
+q: "What is the term for a milder form of cutaneous cold damage than frostbite, characterized by reversible redness of the skin?",
+options: ["First-degree frostbite", "Frostnip", "Trench foot", "Erythema ab igne"],
+answer: 1,
+explanation: "Frostnip – this is a milder form of cutaneous cold damage than frostbite and is characterised by reversible redness of the skin [5]."
+},
+{
+q: "In the pathology of freeze-induced damage, what type of freezing tends to produce intracellular ice?",
+options: ["Slow freezing", "Rapid rewarming", "Fast freezing", "Reflex vasoconstriction"],
+answer: 2,
+explanation: "Fast freezing tends to produce intracellular ice, while slow freezing causes the formation of extracellular ice [6]."
+},
+{
+q: "Superficial frostbite involves the skin and subcutis, characterized by redness accompanied initially by pain and then a sense of warmth. What is the typical appearance of the affected skin?",
+options: ["Blistered and haemorrhagic", "Waxy and white", "Mottled and cyanotic", "Indurated and violaceous"],
+answer: 1,
+explanation: "In superficial frostbite there is involvement of the skin and subcutis with redness accompanied initially by pain and then a sense of warmth. The affected skin becomes waxy and white [7]."
+},
+{
+q: "Which degree of frostbite severity is characterized by full-thickness skin freeze, vesiculation, blistering, a black eschar, and requires only soft-tissue amputation?",
+options: ["First-degree", "Second-degree", "Third-degree", "Fourth-degree"],
+answer: 1,
+explanation: "Second-degree frostbite is a full-thickness skin freeze, with reddening, substantial oedema, vesiculation, blistering and a black eschar, requiring soft-tissue amputation only [8]."
+},
+{
+q: "Damage to nerves and blood vessels following severe frostbite can lead to which persistent long-term complication?",
+options: ["Alopecia and scarring", "Telangiectasia and atrophy", "Abnormal sensitivity to cold and hyperhidrosis", "Development of granulomas and necrobiosis"],
+answer: 2,
+explanation: "Damage to nerves and blood vessels can lead to paraesthesiae, abnormal sensitivity to cold and hyperhidrosis, which may last for months to years [9]."
+},
+{
+q: "Which imaging technique, performed early at day 2–4 with a comparison study at day 7–10 after exposure, may be helpful in evaluating the outcome and indicating the level of amputation needed in severe frostbite?",
+options: ["Digital subtraction angiography", "Magnetic resonance imaging (MRI)", "Technetium-99 bone scintigraphy", "Duplex vascular ultrasound"],
+answer: 2,
+explanation: "Technetium-99 bone scintigraphy may be helpful in evaluating outcome in frostbite injury and indicating the level of amputation needed in severe cases [6, 10]."
+},
+{
+q: "What is the temperature range recommended for the immersion water during the rapid rewarming of a frostbite injury?",
+options: ["25–29°C", "37–39°C", "45–50°C", "55–60°C"],
+answer: 1,
+explanation: "Rapid rewarming by immersion in water at 37–39°C is recommended [11]."
+},
+{
+q: "What should be done to non-haemorrhagic blisters that develop in frostbite injury?",
+options: ["Debrided immediately to prevent infection", "Left completely intact and untouched", "Aspirated, with the blister roof kept intact", "Treated with topical aloe vera only"],
+answer: 2,
+explanation: "It is recommended that non-haemorrhagic blisters should be aspirated as the blister fluid may also contain prostaglandins and thromboxanes. The blister roof should be kept intact and not debrided [12]."
+},
+{
+q: "In the hospital setting, a retrospective study indicated that digital amputation could be reduced if intra-arterial infusion of which agent was given within 48 hours of frostbite injury?",
+options: ["Low-molecular-weight heparin", "Iloprost", "Tissue plasminogen activator (tPA)", "Nifedipine"],
+answer: 2,
+explanation: "A retrospective study has indicated a reduction in the need for digital amputation if intra-arterial infusion of tissue plasminogen activator (tPA) is given within 48 h of the injury [9, 13]."
+},
+{
+q: "Which pharmacological combination is specifically recommended for third-degree frostbite?",
+options: ["Ibuprofen and Aspirin", "Aspirin and buflomedil", "Aspirin and iloprost", "tPA and low-molecular-weight heparin"],
+answer: 2,
+explanation: "The authors recommend aspirin with iloprost for third-degree frostbite, with consideration of tPA on a case-by-case basis for fourth-degree frostbite [14, 15]."
+},
+{
+q: "Trench foot is characterized by a combination of stasis, wet conditions, and which type of cold injury?",
+options: ["Freezing cold injury", "Non-freezing cold injury", "Cryoglobulinaemia", "Raynaud phenomenon"],
+answer: 1,
+explanation: "Trench foot describes a combination of stasis, non-freezing cold injury and wet conditions leading to numbness and skin changes on the distal legs and feet [16]."
+},
+{
+q: "The pathological changes observed in trench foot include dependent oedema, lymphovenous stasis, and damage to which type of nerve fibers?",
+options: ["Only unmyelinated nerve fibres", "Only myelinated nerve fibres", "Both myelinated and unmyelinated nerve fibres", "No nerve fibres are involved"],
+answer: 2,
+explanation: "There is damage to both myelinated and unmyelinated nerve fibres [17]."
+},
+{
+q: "What symptom occurs on rewarming an affected limb in trench foot?",
+options: ["Rapid resolution of numbness and oedema", "Worsening oedema, hyperaemia and painful paraesthesiae", "Immediate skin necrosis and gangrene", "Permanent loss of the ability to sweat"],
+answer: 1,
+explanation: "On rewarming there is worsening oedema, hyperaemia and painful paraesthesiae [18]."
+},
+{
+q: "Perniosis is defined as localized inflammatory lesions on the acral skin. What is its common synonym?",
+options: ["Chilblains", "Frostnip", "Lupus pernio", "Trench foot"],
+answer: 0,
+explanation: "Perniosis describes localised inflammatory lesions on the acral skin... Synonyms and inclusions: Chilblains [19]."
+},
+{
+q: "Perniosis most typically presents in individuals within which age and sex demographic?",
+options: ["Adolescent boys", "Late thirties women", "Middle-aged men", "Elderly individuals over 65"],
+answer: 1,
+explanation: "Presentation is typically in the late thirties, with a large female preponderance (79%) [20]."
+},
+{
+q: "Which specific underlying pathological mechanism is responsible for the lesions in perniosis?",
+options: ["Complete arterial occlusion leading to necrosis", "Persistent, cold-induced vasoconstriction of deep cutaneous arterioles", "Acute, widespread vasodilatation of all cutaneous vessels", "Immune complex deposition causing leukocytoclastic vasculitis"],
+answer: 1,
+explanation: "In perniosis there is a persistent, cold-induced vasoconstriction of the deep cutaneous arterioles with concomitant dilatation of the smaller, superficial vessels [20]."
+},
+{
+q: "The histopathology of deep perniosis (e.g., on the lateral thigh) often demonstrates an intense mononuclear cell infiltrate extending into the subcutaneous fat, accompanied by what specific finding in the vessel walls?",
+options: ["Fibrinoid necrosis", "'Fluffy oedema'", "Calcium deposits", "Endothelial proliferation"],
+answer: 1,
+explanation: "Perniosis occurring on the lateral thigh is characterised by an intense mononuclear cell infiltrate extending throughout the dermis and into the subcutaneous fat, with ‘fluffy oedema’ of the blood vessel walls [7, 21]."
+},
+{
+q: "What percentage of patients with Chilblain Lupus Erythematosus (LE) are reported to develop systemic LE?",
+options: ["Less than 5%", "Up to 20%", "Approximately 50%", "Over 75%"],
+answer: 1,
+explanation: "Up to 20% of patients with chilblain LE develop systemic LE [10, 22]."
+},
+{
+q: "Which class of drug, in a double-blind, placebo-controlled study, demonstrated efficacy in clearing existing perniosis lesions and preventing new ones?",
+options: ["Topical corticosteroids", "Oral antibiotics (e.g., Minocycline)", "Calcium-channel antagonists (e.g., Nifedipine)", "Selective serotonin reuptake inhibitors (SSRIs)"],
+answer: 2,
+explanation: "A double-blind, placebo-controlled study demonstrated the efficacy of nifedipine in clearing existing lesions and preventing the development of new ones [13, 23]."
+},
+{
+q: "Acrocyanosis is defined as a persistent cyanotic or erythrocyanotic mottled discoloration affecting which main anatomical sites?",
+options: ["The trunk and proximal limbs", "The hands, and less commonly, feet and face", "The lower legs and thighs only", "The ears and nose only"],
+answer: 1,
+explanation: "Acrocyanosis is a persistent cyanotic or erythrocyanotic mottled discoloration of the hands and, less commonly, feet and face [24]."
+},
+{
+q: "Acrocyanosis pathophysiology involves vasospasm of peripheral arterioles aggravated by cold, and dilatation of which specific structure?",
+options: ["Deep dermal veins", "Subpapillary venous plexus", "Arteriovenous anastamoses", "Lymphatic capillaries"],
+answer: 1,
+explanation: "There is vasospasm of peripheral arterioles, aggravated by cold, and dilatation of the subpapillary venous plexus [25]."
+},
+{
+q: "In primary acrocyanosis, which finding is typically absent, helping to distinguish it from severe secondary vascular disorders?",
+options: ["Painful mottled duskiness", "Vasospasm of peripheral arterioles", "Normal peripheral pulses", "Trophic changes, such as ulceration"],
+answer: 3,
+explanation: "Trophic changes, such as ulceration, are absent [26]."
+},
+{
+q: "What is the general efficacy of vasodilatory therapies, such as calcium-channel antagonists, in the management of acrocyanosis?",
+options: ["Highly effective and first-line treatment", "Beneficial only in secondary causes", "Do not appear to be beneficial", "Effective only when combined with physical therapy"],
+answer: 2,
+explanation: "There is no effective medical treatment for acrocyanosis. Vasodilator therapies, such as the calcium-channel antagonists, do not appear to be beneficial [27]."
+},
+{
+q: "Erythrocyanosis is characterized by persistent, dusky redness occurring primarily at sites with what underlying feature?",
+options: ["Thick stratum corneum", "Sparse hair follicle density", "Abundant eccrine glands", "A thick layer of underlying subcutaneous fat"],
+answer: 3,
+explanation: "Erythrocyanosis is a persistent, dusky redness of the skin occurring at sites with a thick layer of underlying subcutaneous fat, such as the thighs and lower legs [27]."
+},
+{
+q: "Livedo reticularis is characterized by a mottled, cyanotic discoloration of the skin with a network pattern. By what mechanism is this pattern created?",
+options: ["Ischaemic necrosis of dermal vessels", "Low blood flow within anastomoic areas of the skin", "Direct thermal injury leading to thrombosis", "Localized activation of the complement cascade"],
+answer: 1,
+explanation: "Livedo reticularis is a lace-like pattern on the surface of the skin created by low blood flow within anastomoic areas of the skin [28]."
+},
+{
+q: "What is the term for physiological livedo reticularis, a transient cyanotic mottling that occurs as a response to cold and usually disappears with warming, often encountered in healthy infants?",
+options: ["Livedo racemosa", "Cutis marmorata", "Erythema ab igne", "Acrocyanosis"],
+answer: 1,
+explanation: "Physiological livedo reticularis. Also known as cutis marmorata, this is a transient cyanotic mottling of the skin that occurs as a physiological response to cold exposure and disappears with warming [29]."
+},
+{
+q: "Livedoid vasculopathy is characterized by vascular occlusion by intraluminal thrombi in the upper and mid dermis, but is distinguished histologically by the absence of what feature?",
+options: ["Dermal oedema", "Epidermal atrophy", "Hyalinisation of the vessels", "True vasculitis"],
+answer: 3,
+explanation: "Histologically, a true vasculitis is not seen, although there may be mild leukocytoclasis and hyalinisation of the vessels [30]."
+},
+{
+q: "What is the sequential order of colour changes required for the diagnosis of Raynaud phenomenon, with the first colour being essential for the diagnosis?",
+options: ["White, Blue, Red", "Red, White, Blue", "Blue, White, Red", "White, Red, Blue"],
+answer: 0,
+explanation: "Raynaud phenomenon is characterised by sequential colour changes: white (pallor), blue (cyanosis) and red (rubor) [31]. Pallor is essential for the diagnosis [32]."
+},
+{
+q: "The presence of symmetrical or bilateral distribution is a criterion used for the diagnosis of which type of Raynaud phenomenon?",
+options: ["Secondary Raynaud phenomenon only", "Raynaud phenomenon secondary to SSc", "Primary Raynaud phenomenon", "Overlap Raynaud phenomenon"],
+answer: 2,
+explanation: "Criteria for the diagnosis of primary Raynaud phenomenon include Symmetrical or bilateral distribution [33]."
+},
+{
+q: "Primary Raynaud phenomenon is commoner in women by what approximate ratio?",
+options: ["1:1", "2:1", "At least 5:1", "10:1"],
+answer: 2,
+explanation: "Primary Raynaud phenomenon is commoner in women, in the proportion of at least 5 : 1 [5, 34]."
+},
+{
+q: "In secondary Raynaud phenomenon, particularly associated with systemic sclerosis, what structural changes are seen in the blood vessels?",
+options: ["Functional changes only", "Severe intimal hyperplasia and intravascular thrombi", "Angiogenesis and vessel dilatation", "Perivascular foam cell infiltration"],
+answer: 1,
+explanation: "In contrast, in secondary Raynaud phenomenon there are structural vascular changes, most clearly delineated in patients with systemic sclerosis. Severe intimal hyperplasia consisting of collagen deposits is often associated with intravascular thrombi, which can completely occlude the lumen [35]."
+},
+{
+q: "In secondary Raynaud phenomenon, necrosis of the digits is considered what in frequency?",
+options: ["Extremely rare", "Not uncommon", "Never occurs", "Occurs only in Type I cryoglobulinaemia"],
+answer: 1,
+explanation: "Skin necrosis is extremely rare in primary Raynaud phenomenon but not uncommon in secondary Raynaud phenomenon and may result in destruction of the digits [36]."
+},
+{
+q: "Which class of drugs is considered first-line pharmacological treatment for Raynaud phenomenon?",
+options: ["Beta-blockers", "Angiotensin II receptor antagonists", "Calcium-channel antagonists", "Anti-TNF agents"],
+answer: 2,
+explanation: "Calcium-channel antagonists can be useful in decreasing the frequency, duration and severity of attacks [37]."
+},
+{
+q: "Which prostacyclin analogue is commonly administered intravenously to patients with severe digital ulceration secondary to Raynaud phenomenon?",
+options: ["Nifedipine", "Sildenafil", "Iloprost", "Bosentan"],
+answer: 2,
+explanation: "Intravenous infusion of vasodilatory prostaglandins can reverse ischaemic complications in Raynaud phenomenon. Iloprost, a prostacyclin analogue, is commonly administered to patients with severe digital ulceration [38]."
+},
+{
+q: "Cryoglobulinaemia is defined by the presence of immunoglobulin complexes that precipitate *in vitro* when cooled below what temperature?",
+options: ["0°C", "10°C", "Body temperature", "Room temperature (20°C)"],
+answer: 2,
+explanation: "Cryoglobulinaemia refers to the presence of immunoglobulin complexes that precipitate in vitro when cooled below body temperature [39]."
+},
+{
+q: "Type I cryoglobulins are single monoclonal immunoglobulins associated with haematological disorders, and cause ischaemia primarily through what mechanism?",
+options: ["Systemic vasculitis", "Immune complex deposition", "Vascular occlusion", "Complement consumption"],
+answer: 2,
+explanation: "Type I cryoglobulins... precipitate in blood vessels, leading to ischaemia from vascular occlusion [40]."
+},
+{
+q: "Mixed cryoglobulinaemia is most commonly associated with which viral infection?",
+options: ["Human immunodeficiency virus (HIV)", "Epstein–Barr virus (EBV)", "Hepatitis B virus (HBV)", "Hepatitis C virus (HCV)"],
+answer: 3,
+explanation: "Mixed cryoglobulinaemia is most commonly associated with hepatitis C virus (HCV) infection and is mainly of type III [40]."
+},
+{
+q: "What finding will histology reveal in cryoglobulinaemia without associated vasculitis?",
+options: ["Leukocytoclastic vasculitis of small vessels", "Granulomas with necrobiotic collagen", "Homogeneous eosinophilic material within the vascular lumina", "Hyalinisation and atrophy of the epidermis"],
+answer: 2,
+explanation: "Histopathology of cryoglobulinaemia without vasculitis will reveal homogeneous eosinophilic material within the vascular lumina of dermal vessels, which corresponds to cryoglobulin deposits [41]."
+},
+{
+q: "What is one of the dominant symptoms of cold agglutinin disease, affecting about 90% of patients?",
+options: ["Severe headache", "Fatigue", "Visual impairment", "Joint instability"],
+answer: 1,
+explanation: "Fatigue is one of the dominant symptoms of cold agglutinin disease, affecting about 90% of patients [42]."
+},
+{
+q: "Infrared (IR) radiation can penetrate up to what depth in the skin?",
+options: ["1 mm", "5 mm", "15 mm", "30 mm"],
+answer: 3,
+explanation: "Transmitted IR can penetrate up to 30 mm [1, 43]."
+},
+{
+q: "What is the characteristic appearance of Erythema ab igne lesions?",
+options: ["Reticular telangiectatic and pigmented dermatosis", "Sheets of non-follicular sterile pustules", "Annular polycyclic plaques with scaling", "Target lesions with three concentric zones"],
+answer: 0,
+explanation: "This is a characteristic reticular telangiectatic and pigmented dermatosis, resulting from repeated or prolonged exposure to IR radiation, insufficient to produce a burn [44]."
+},
+{
+q: "Since the introduction of central heating, Erythema ab igne has become rare, but what specific factor has caused a resurgence of the condition among younger populations, particularly students?",
+options: ["Increased occupational exposure in foundries", "Widespread use of sunbeds", "The high cost of central heating, leading to closer proximity to fires", "A rise in chronic back pain requiring heat pads"],
+answer: 2,
+explanation: "A resurgence of the condition in the USA affects not only the elderly but also impecunious students [45], because of the high cost of central heating [44]."
+},
+{
+q: "What is a characteristic clinical feature of Erythema ab igne often observed in chronic cases?",
+options: ["Subcutaneous calcification", "Fibrosis and lymphoedema", "Development of poikiloderma (reticulate telangiectasia, atrophy, melanosis)", "Hypopigmented macules following Blaschko lines"],
+answer: 2,
+explanation: "The changes caused by repeated and prolonged exposure to IR radiation eventually resemble those of poikiloderma, with reticulate telangiectasia, atrophy, melanosis and diffuse hyperkeratosis [46]."
+},
+{
+q: "Which type of carcinoma is known to develop in areas of heat damage, such as the Kang cancer or Kangri cancer?",
+options: ["Basal cell carcinoma", "Squamous carcinoma", "Merkel cell carcinoma", "Melanoma"],
+answer: 1,
+explanation: "Squamous carcinomas of the skin occurring in areas of heat damage have been known from ancient times [20, 47]."
+},
+{
+q: "In the management of Erythema ab igne, what topical treatment has been used to eliminate the dyskeratotic keratinocytes?",
+options: ["Topical corticosteroids", "Topical 5-Fluorouracil cream", "Topical antifungals", "Topical tacrolimus"],
+answer: 1,
+explanation: "5-Fluorouracil cream has been used to eliminate the dyskeratotic keratinocytes [25, 48]."
+},
+{
+q: "What is the key clinical feature that helps differentiate Erythema ab igne from Livedo reticularis?",
+options: ["Erythema ab igne shows associated ulceration, while Livedo reticularis does not.", "Erythema ab igne is pigmented, while Livedo reticularis is strictly symmetrical and telangiectatic.", "Erythema ab igne is always asymptomatic, unlike Livedo reticularis.", "Livedo reticularis is transient, while Erythema ab igne is permanent."],
+answer: 1,
+explanation: "Although diagnosis is usually straightforward, there may be confusion with livedo reticularis, in which changes are strictly symmetrical and telangiectatic rather than pigmented [49]."
+},
+{
+q: "Livedo racemosa is characterized by what specific pattern?",
+options: ["A complete, closed network pattern", "A branching configuration (incomplete circles)", "A diffuse, non-reticular mottling", "Targetoid lesions with central clearing"],
+answer: 1,
+explanation: "In many cases livedo reticularis forms a complete network, in other cases there is a branching configuration known as livedo racemosa [50]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

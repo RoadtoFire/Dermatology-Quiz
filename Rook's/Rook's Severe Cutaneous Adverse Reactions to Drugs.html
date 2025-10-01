@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Severe Cutaneous Adverse Reactions to Drugs Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which characteristic distinguishes Severe Cutaneous Adverse Reactions (SCARs) from benign cutaneous adverse reactions?",
+options: ["The presence of vesicles or bullae", "The restriction of lesions to mucosal surfaces", "Significant systemic involvement causing considerable morbidity and risk of mortality", "An onset time greater than 14 days after drug exposure"],
+answer: 2,
+explanation: "SCARs are characterized by significant systemic involvement causing considerable morbidity and a risk of mortality [1]."
+},
+{
+q: "Which three clinical entities are classified as Severe Cutaneous Adverse Reactions (SCARs)?",
+options: ["Erythema Multiforme, Fixed Drug Eruption, and Drug Hypersensitivity Syndrome", "Acute Generalized Exanthematous Pustulosis, DRESS, and SJS/TEN", "Neutrophilic Eccrine Hidradenitis, Pustular Psoriasis, and Vasculitis", "Stevens–Johnson syndrome, Lyell syndrome, and Toxic Pustuloderma"],
+answer: 1,
+explanation: "The entities classified as SCARs are acute generalised exanthematous pustulosis (AGEP), drug reaction with eosinophilia and systemic symptoms (DRESS) and Stevens–Johnson syndrome/toxic epidermal necrolysis (SJS/TEN) [1]."
+},
+{
+q: "Acute generalised exanthematous pustulosis (AGEP) is characterized by the rapid appearance of sheets of what kind of lesion?",
+options: ["Non-follicular sterile pustules", "Purpuric macules that coalesce rapidly", "Target lesions with dark centers", "Deep-seated, tender nodules"],
+answer: 0,
+explanation: "AGEP is characterised by the rapid appearance of sheets of non-follicular sterile pustules, usually localised to the major flexures, in response to a drug [2]."
+},
+{
+q: "What term was initially coined by Baker and Ryan in 1968 for the drug-related pustular eruption now known as AGEP?",
+options: ["Toxic pustuloderma", "Exanthemic pustular psoriasis", "Pustular drug rash", "Pustulose exanthemique aiguë generalisée (PEAG)"],
+answer: 1,
+explanation: "In describing a series of patients with pustular psoriasis, Baker and Ryan identified a subgroup with a pustular eruption they termed 'exanthemic pustular psoriasis' [3]."
+},
+{
+q: "What is the estimated incidence of Acute Generalised Exanthematous Pustulosis (AGEP)?",
+options: ["1–2 cases per 100,000 per year", "1–5 cases per million per year", "1 in 1000 to 1 in 10,000 per year", "Approximately 10–20 cases per million per year"],
+answer: 1,
+explanation: "The incidence of AGEP is estimated to be 1–5 per million per year [4]."
+},
+{
+q: "Based on the EuroSCAR registry, what is the mean age of onset for Acute Generalised Exanthematous Pustulosis (AGEP)?",
+options: ["28 years", "42 years", "56 years", "68 years"],
+answer: 2,
+explanation: "A case–control study... demonstrated the mean age of onset to be 56 years [4]."
+},
+{
+q: "What is the typical latency period between exposure to the culprit drug and the onset of the eruption in AGEP?",
+options: ["2 to 5 days", "7 to 10 days", "14 to 28 days", "2 to 6 weeks"],
+answer: 0,
+explanation: "Exposure to the culprit drug typically occurs between 2 and 5 days prior to the onset of the eruption. This short latency is typical of AGEP [5]."
+},
+{
+q: "Which class of antibiotics was identified in the EuroSCAR registry as highly associated with causing AGEP?",
+options: ["Tetracyclines", "Aminopenicillins", "Cephalosporins", "Macrolide antibiotics (non-pristinamycin)"],
+answer: 1,
+explanation: "In the largest study to date of this disease, the most commonly associated agents were pristinamycin, aminopenicillins, quinolones, chloroquine and hydroxychloroquine, sulphonamides, terbinafine and diltiazem [6]."
+},
+{
+q: "Which drug, commonly prescribed and known to predispose to SJS/TEN, does *not* appear to trigger AGEP?",
+options: ["Carbamazepine", "Phenytoin", "Allopurinol", "Terbinafine"],
+answer: 2,
+explanation: "A number of commonly prescribed drugs which predispose to SJS/TEN do not appear to trigger AGEP. This included... allopurinol [6]."
+},
+{
+q: "The sheets of sterile, non-follicular pustules in AGEP are seen arising most commonly in which anatomical sites?",
+options: ["The palms and soles", "The major flexures (neck, axillae, inguinal folds)", "The head and trunk (morbilliform pattern)", "The lower limbs, resembling vasculitis"],
+answer: 1,
+explanation: "Sheets of hundreds of sterile, non-follicular pustules are seen arising most commonly in the major flexures such as the neck, axillae and inframammary and inguinal folds [5]."
+},
+{
+q: "How does Acute Generalised Exanthematous Pustulosis (AGEP) typically resolve after the acute phase?",
+options: ["With keloid formation", "With postpustular desquamation", "With permanent scarring and hair loss", "With persistent atrophy and dyspigmentation"],
+answer: 1,
+explanation: "The disease resolves rapidly, within days, leaving postpustular desquamation [7]."
+},
+{
+q: "A study of 58 patients with AGEP suggested that involvement of internal organs may be present in up to what percentage of patients?",
+options: ["5%", "18%", "45%", "80%"],
+answer: 1,
+explanation: "A study of 58 patients with AGEP has suggested that involvement of internal organs may be present in up to 18% of patients with AGEP, including hepatic, renal and pulmonary dysfunction [8, 9]."
+},
+{
+q: "Mutations in which gene, coding for the IL-36 receptor antagonist (IL-36Ra), indicate a possible genetic predisposition common to AGEP and pustular psoriasis?",
+options: ["CARD14", "IL36RN", "HLA-B*5701", "GNAQ"],
+answer: 1,
+explanation: "Mutations in the IL36RN gene, which codes for the IL-36 receptor antagonist (IL-36Ra), have been identified in a subgroup of patients with AGEP [9-12]."
+},
+{
+q: "What does the acronym DRESS stand for, describing the components of this severe drug hypersensitivity syndrome?",
+options: ["Drug reaction with Exfoliation and Severe Seizures", "Drug rash with Erythema and Severe Septic Shock", "Drug reaction with Eosinophilia and Systemic Symptoms", "Drug reaction with Epidermal Necrolysis and Systemic Sclerosis"],
+answer: 2,
+explanation: "The acronym DRESS was proposed by Bocquet et al. in 1996, and is preferred by this author in that it has a mnemonic purpose, describing the component parts of the syndrome [13, 14]."
+},
+{
+q: "The incidence of DRESS in a population taking anticonvulsants was estimated to be in which range?",
+options: ["1 in 100 to 1 in 500", "1 in 1000 to 1 in 10 000", "1 in 50,000 to 1 in 100,000", "5 to 10 cases per million per year"],
+answer: 1,
+explanation: "The incidence of DRESS was estimated to be 1 in 1000 to 1 in 10 000 in one study examining the risk of the disease in a population taking anticonvulsants [15]."
+},
+{
+q: "The first descriptions of the syndrome now known as DRESS, following the introduction of hydantoin anticonvulsants, coined which initial term?",
+options: ["Anticonvulsant hypersensitivity syndrome", "Drug-induced pseudolymphoma", "Drug-induced hypersensitivity syndrome (DIHS)", "Toxic epidermal necrolysis"],
+answer: 1,
+explanation: "Early reports associated with anticonvulsant drugs led to the term 'drug-induced pseudolymphoma' due to the resemblance of skin biopsies to cutaneous lymphoma [16]."
+},
+{
+q: "The systemic involvement in DRESS includes haematological disturbance, with which specific finding being the most consistent?",
+options: ["Thrombocytopenia", "Neutrophilia", "Pancytopenia", "Eosinophilia"],
+answer: 3,
+explanation: "The latter [systemic involvement] includes haematological disturbance, with eosinophilia being the most consistent finding [13]."
+},
+{
+q: "Reactivation of which type of virus, often occurring in a sequential fashion (HHV-6 being earlier), has been reproducibly demonstrated in DRESS pathogenesis?",
+options: ["Parvovirus B19", "Herpesvirus (e.g., HHV-6, CMV)", "Hepatitis B and C viruses", "Human papillomavirus (HPV)"],
+answer: 1,
+explanation: "Herpesvirus reactivation has been reproducibly demonstrated to occur in DRESS [17, 18]. The implicated viruses have included human herpesvirus 6 (HHV-6), CMV, Epstein–Barr virus (EBV) and HHV-7 [18]."
+},
+{
+q: "The appearance of DRESS symptoms typically follows drug ingestion after what considerable period of time?",
+options: ["Within 48 hours", "7 to 10 days", "Between 2 and 6 weeks", "More than 6 months"],
+answer: 2,
+explanation: "A considerable period of time, between 2 and 6 weeks, may have elapsed between ingestion of the culprit drug and the onset of symptoms [19]."
+},
+{
+q: "Which internal organ is the most common viscera to be involved in DRESS, demonstrating abnormalities in 70% to 95% of cases?",
+options: ["The kidneys", "The lungs", "The liver", "The thyroid"],
+answer: 2,
+explanation: "The liver is the most common viscera to be involved, with both hepatocellular and obstructive patterns of hepatitis reported. Between 70% and 95% of cases of DRESS demonstrate liver abnormalities [20]."
+},
+{
+q: "What is the primary cause of mortality from Drug reaction with eosinophilia and systemic symptoms (DRESS)?",
+options: ["Severe cardiac insufficiency (Myocarditis)", "Fulminant hepatic failure", "Sepsis secondary to skin infection", "Scleroderma renal crisis"],
+answer: 1,
+explanation: "Mortality has been estimated at 5–10%, with hepatic failure being the predominant cause of death. Liver dysfunction is the primary cause of mortality from DRESS [20, 21]."
+},
+{
+q: "What important clinical finding in the majority of DRESS patients is often most noticeable around the ears and can give a 'leonine appearance'?",
+options: ["Diffuse hair loss", "Head and neck oedema (Facial oedema)", "Widespread purpuric macules", "Bullae and epidermal sloughing"],
+answer: 1,
+explanation: "An important clinical finding in the majority of patients with DRESS is head and neck oedema... The face may be uniformly swollen, or have a more leonine appearance [22]."
+},
+{
+q: "Which cutaneous presentation of DRESS, resembling atypical targets or purpuric lesions, is associated with a more severe systemic phenotype, including liver failure?",
+options: ["Urticated papular exanthem", "Morbilliform eruption", "Erythroderma", "Erythema multiforme-like features (EM-like presentation)"],
+answer: 3,
+explanation: "The EM-like presentation may be associated with a more severe systemic phenotype [23]. Walsh et al. found a correlation between the presence of EM-like changes histopathologically and more severe liver dysfunction [24]."
+},
+{
+q: "Which endocrine organ may be involved in the convalescent phase of DRESS, with both hyper- and hypothyroidism recognized?",
+options: ["Adrenal gland", "Thyroid gland", "Pancreatic islets", "Pituitary gland"],
+answer: 1,
+explanation: "Involvement of the endocrine system is more usual in the latter phase of DRESS than the acute phase, with the thyroid gland being most frequently involved. Both hyper- and hypothyroidism are recognised in the convalescent phase [25]."
+},
+{
+q: "What is the estimated mortality rate for Drug reaction with eosinophilia and systemic symptoms (DRESS)?",
+options: ["Less than 1%", "5–10%", "20–25%", "Over 50%"],
+answer: 1,
+explanation: "Mortality has been estimated at 5–10%, with hepatic failure being the predominant cause of death [21]."
+},
+{
+q: "In the RegiSCAR DRESS scoring system, what criteria must lymphadenopathy meet to gain a diagnostic point?",
+options: ["Must be painful and warm", "Must be non-tender and firm", "Involvement of at least two sites and nodules $\ge$1 cm in diameter", "Involvement of at least two sites and nodules $\ge$2 cm in diameter"],
+answer: 3,
+explanation: "Lymphadenopathy: $\ge$2 sites, $\ge$1 cm. A maximum of 1 point gained from lymphadenopathy [26]."
+},
+{
+q: "SJS and TEN are severe mucocutaneous reactions characterized by blistering and what generalized process?",
+options: ["Hyperkeratosis", "Epithelial sloughing", "Fibrotic scarring", "Hyalinization of the dermis"],
+answer: 1,
+explanation: "Stevens–Johnson syndrome (SJS) and toxic epidermal necrolysis (TEN) are severe mucocutaneous reactions, usually to drugs, characterised by blistering and epithelial sloughing [27]."
+},
+{
+q: "The incidence of SJS/TEN is approximately in which range?",
+options: ["10–20 cases per 100,000 per year", "1–2 cases per million per year", "5–10 cases per million per year", "1 in 1000 to 1 in 10,000 per year"],
+answer: 1,
+explanation: "The incidence of SJS/TEN is approximately one to two cases per million per year [28]."
+},
+{
+q: "Which pro-apoptotic molecule, found in high concentrations in TEN blister fluid, is currently favored as the key mediator of keratinocyte death in SJS/TEN?",
+options: ["Tumour necrosis factor $\alpha$ (TNF-$\alpha$)", "Interleukin 8 (IL-8)", "Granulysin", "Soluble Fas ligand"],
+answer: 2,
+explanation: "Current evidence favours granulysin as the key mediator of apoptosis in SJS/TEN. A study by Chung et al. demonstrated the presence of high concentrations of secretory 15 kDa granulysin in TEN blister fluid [29-31]."
+},
+{
+q: "The latent period between initiation of the culprit drug and onset of SJS/TEN is typically how long?",
+options: ["2 to 5 days", "7 to 10 days, ranging from 5 to 28 days", "2 to 6 weeks", "More than 3 months"],
+answer: 1,
+explanation: "This latency is typically 7–10 days, but ranges from 5 to 28 days [32, 33]."
+},
+{
+q: "The earliest skin lesions in SJS/TEN are typically which type of macules, occurring on the face, upper torso, and proximal limbs?",
+options: ["Firm, flesh-colored dermal nodules", "Sheets of non-follicular pustules", "Atypical targets or purpuric macules", "Urticarial wheals with central pallor"],
+answer: 2,
+explanation: "The earliest skin lesions are atypical targets or purpuric macules which occur on the face, upper torso and proximal limbs [34]."
+},
+{
+q: "What is the validated prognostic scoring system used to predict hospital mortality in SJS/TEN?",
+options: ["RegiSCAR score", "SCORTEN (SCORe of Toxic Epidermal Necrolysis)", "Nikolsky score", "Beighton score"],
+answer: 1,
+explanation: "Bastuji-Garin et al. published a validated prognostic scoring system for SJS/TEN, called SCORTEN (SCORe of Toxic Epidermal Necrolysis) [35, 36]."
+},
+{
+q: "According to the SJS/TEN classification system, Overlap SJS–TEN is defined by epidermal detachment covering what percentage of the Body Surface Area (BSA)?",
+options: ["Less than 10% BSA", "10–30% BSA", "Greater than 30% BSA", "50% or more BSA"],
+answer: 1,
+explanation: "Overlap SJS–TEN: detachment of 10–30% BSA, plus widespread purpuric macules or flat atypical targets [37]."
+},
+{
+q: "What is the approximate overall mortality rate reported for Toxic Epidermal Necrolysis (TEN)?",
+options: ["Less than 5%", "Approximately 10%", "Approximately 30%", "Greater than 60%"],
+answer: 2,
+explanation: "In SJS less than 10% of patients die from the acute illness, while in TEN the mortality is approximately 30% [35]."
+},
+{
+q: "What is the usual cause of death in SJS/TEN?",
+options: ["Primary cardiac failure (myocarditis)", "Fulminant hepatic failure", "Septicaemia-induced multiorgan failure", "Exsanguination from vascular lesions"],
+answer: 2,
+explanation: "The cause of death in SJS/TEN is usually septicaemia-induced multiorgan failure [35, 38]."
+},
+{
+q: "Which HLA allele has been demonstrated to confer a strong genetic predisposition to carbamazepine-induced SJS/TEN in individuals bearing this marker in Han Chinese people?",
+options: ["HLA-DR3", "HLA-B*5701", "HLA-B*1502", "HLA-A*32:01"],
+answer: 2,
+explanation: "Research in Taiwan... has demonstrated a strong genetic predisposition to the development of carbamazepine-induced SJS/TEN in individuals bearing HLA-B*1502 [36, 39]."
+},
+{
+q: "Which type of delayed sequelae are the most disabling complications of SJS/TEN, often requiring lifelong management for dryness and discomfort?",
+options: ["Ocular complications (corneal/conjunctival scarring)", "Permanent anonychia and nail shedding", "Post-inflammatory dyspigmentation", "Gingival synechiae and oral scarring"],
+answer: 0,
+explanation: "The most disabling complications are ocular... Patients with chronic eye involvement require lifelong management for dryness, conjunctival inflammation and ocular discomfort; many suffer permanent visual impairment or blindness [40, 41]."
+},
+{
+q: "Which anti-TNF agent was discontinued prematurely in a randomized controlled trial for TEN because of an excess of deaths in the treatment group?",
+options: ["Etanercept", "Infliximab", "Thalidomide", "Adalimumab"],
+answer: 2,
+explanation: "Only one randomised controlled trial of an active treatment has been conducted in TEN: the anti-TNF agent thalidomide was compared with placebo. However, the study was discontinued prematurely because of an excess of deaths in the thalidomide treatment group [42]."
+},
+{
+q: "Which physiological measurement is one of the seven parameters used to calculate the SCORTEN prognostic score in SJS/TEN?",
+options: ["White blood cell count >15 $\\times 10^9$/L", "Serum bilirubin >2 $\\times$ ULN", "Heart rate >120 beats/min", "Body temperature >40°C"],
+answer: 2,
+explanation: "The seven parameters used to calculate SCORTEN include: Age greater than 40 years, Presence of malignancy, Heart rate >120 beats/min, Epidermal detachment >10% of body surface area at admission, Serum urea >10 mmol/L, Serum glucose >14 mmol/L, and Bicarbonate level <20 mmol/L [43]."
+},
+{
+q: "How do the pustules seen in DRESS typically compare to the sheets of pustules characteristic of AGEP?",
+options: ["Pustules in DRESS are usually confined to the palms and soles", "Pustules in DRESS are non-follicular and sterile, similar to AGEP", "Pustules in DRESS are typically more sparse than the sheets seen in AGEP", "Pustules are typically absent in DRESS and should call the diagnosis into question"],
+answer: 2,
+explanation: "Pustules may be seen [in DRESS] but are more sparse than the sheets of pustules seen in AGEP [44]. Pustules will generally be less numerous in DRESS than in AGEP [45]."
+},
+{
+q: "Which commonly known drug, often used in rheumatological settings, is listed among those with high notoriety for causing DRESS?",
+options: ["Paracetamol", "Omeprazole", "Allopurinol", "Corticosteroids"],
+answer: 2,
+explanation: "Some of the medicines with high noteriety for causing DRESS are displayed in Box 118.2, which includes Allopurinol [19, 46]."
+},
+{
+q: "Which feature is usual in AGEP but uncommon in pustular psoriasis, according to diagnostic criteria designed to distinguish the two?",
+options: ["Predominance in the folds", "Spongiform pustules on histology", "History of drug reaction", "Acute evolution"],
+answer: 2,
+explanation: "The diagnostic criteria refined by Sidoroff et al. include: History of drug reaction (usual in AGEP, uncommon in Psoriasis) and Recent drug administration (very frequent in AGEP, less frequent in Psoriasis) [7]."
+},
+{
+q: "Pancreatic insufficiency manifested as which condition may supervene following pancreatitis involvement in the DRESS constellation?",
+options: ["Type 2 diabetes (insulin resistance)", "Type 1 diabetes", "Whipple disease", "Zollinger–Ellison syndrome"],
+answer: 1,
+explanation: "Where pancreatitis has manifested as part of the DRESS constellation, pancreatic insufficiency may supervene, presenting as type 1 diabetes [47]."
+},
+{
+q: "Severe oral involvement in acute SJS/TEN, affecting the vermillion of the lips, commonly progresses to what characteristic finding?",
+options: ["Ulceration and subsequent mucosal scarring", "Small, clear vesicles with mild erythema", "Retention of adherent haemorrhagic crusts", "Non-pitting oedema and puffiness"],
+answer: 2,
+explanation: "Similar changes to the vermillion of the lips progress to the retention of adherent haemorrhagic crusts [48]."
+},
+{
+q: "Which specific drug associated with DRESS was predictive of a poorer outcome in a prognostic scoring system (Mizukawa et al. 2019)?",
+options: ["Phenytoin", "Ibuprofen", "Allopurinol", "Lamotrigine"],
+answer: 2,
+explanation: "Allopurinol as the culprit drug was also associated with a negative impact on prognosis [49, 50]."
+},
+{
+q: "In cases where a culprit drug is not identified, especially in children with SJS, which infection is noted as a common trigger?",
+options: ["Epstein–Barr virus (EBV)", "Mycoplasma pneumoniae", "Human herpesvirus 6 (HHV-6)", "Candida albicans"],
+answer: 1,
+explanation: "In SJS, some cases, especially in children, appear to be triggered by infections, most notably by Mycoplasma pneumoniae [39, 51]."
+},
+{
+q: "Which immunosuppressive agent has demonstrated enhanced speed of epithelialization and a reduced length of hospital stay in some SJS/TEN cohort studies, though benefit remains controversial?",
+options: ["Ciclosporin", "Intravenous Immunoglobulin (IVIg)", "Methotrexate", "Prednisolone"],
+answer: 0,
+explanation: "Four cohort studies demonstrated that ciclosporin treatment in SJS/TEN may improve outcomes... Singh et al. reported a significantly enhanced speed of epithelialisation, a reduced length of hospital stay and a benefit in SCORTEN-predicted mortality in the ciclosporin group [52]."
+},
+{
+q: "What severe long-term pulmonary complication of SJS/TEN is characterized by airway epithelial injury, regeneration, and scarring, leading to progressive dyspnoea?",
+options: ["Pulmonary hypertension", "Bronchiolitis obliterans", "Emphysema", "Pleural effusion"],
+answer: 1,
+explanation: "The most important late complication of pulmonary involvement is bronchiolitis obliterans, in which airway epithelial injury is followed by regeneration and scarring. It leads to severe airway obstruction and progressive dyspnoea [53]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

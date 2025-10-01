@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Reactive Inﬂammatory Erythemas Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which specific cutaneous condition is characterized by target lesions and is most commonly associated with infections (especially herpesvirus) but also drugs?",
+options: ["Stevens–Johnson syndrome (SJS)", "Erythema multiforme (EM)", "Erythema annulare centrifugum (EAC)", "Necrolytic migratory erythema (NME)"],
+answer: 1,
+explanation: "Erythema multiforme (EM) is an immune-mediated disease characterised by target lesions, commonly following infections (especially with herpesvirus) where it is often recurrent in nature, but sometimes due to drug reactions [1, 2]."
+},
+{
+q: "Which two severe mucocutaneous reactions are considered to be severe variants of a single disease and are more closely linked to drug sensitivities?",
+options: ["Erythema multiforme minor and EM major", "Erythema gyratum repens and Wells syndrome", "Stevens–Johnson syndrome (SJS) and toxic epidermal necrolysis (TEN)", "Necrolytic migratory erythema and Glucagonoma syndrome"],
+answer: 2,
+explanation: "SJS and TEN are regarded as severe variants of a single disease and are more closely linked to drug sensitivities [2]."
+},
+{
+q: "Target lesions in Erythema Multiforme (EM) occur most commonly in which area of the body?",
+options: ["The trunk and face", "The hands and feet (extremities)", "The major flexures", "The perianal and genital regions"],
+answer: 1,
+explanation: "EM is characterised by target lesions that can occur anywhere on the skin and mucous membranes, but occur most commonly on the extremities on the hands and feet [1]."
+},
+{
+q: "What is the key characteristic that differentiates Stevens–Johnson syndrome (SJS) from Toxic Epidermal Necrolysis (TEN)?",
+options: ["SJS lacks mucosal involvement, TEN has it", "SJS has sheet-like erosions covering less than 10% of the body's surface area, while TEN involves more than 30%", "SJS is only triggered by infection, TEN only by drugs", "SJS lesions are urticarial, TEN lesions are bullous"],
+answer: 1,
+explanation: "SJS, with occasional skin blisters and erosions covering less than 10% of the body’s surface area, is differentiated from TEN, in which, typically, sheet-like erosions involve more than 30% of the body surface [3]."
+},
+{
+q: "Erythema Multiforme Major (EM major) is often reported to recur frequently in which demographic group?",
+options: ["Younger males", "Older women with autoimmune disease", "Children under 5 years", "Elderly patients with malignancy"],
+answer: 0,
+explanation: "EM major occurs in younger males, frequently recurs, has less fever and milder mucosal lesions [3]."
+},
+{
+q: "Which three HLA studies have shown an association with recurrent cases of Erythema Multiforme?",
+options: ["HLA-DR4, HLA-B27, HLA-DQ8", "HLA-B62 (B15), HLA-B35, and HLA-DR53", "HLA-A*32:01, HLA-B*1502, HLA-B*5701", "HLA-B62 (B15), HLA-B8, HLA-DR1"],
+answer: 1,
+explanation: "Human leukocyte antigen (HLA) studies have shown an association with HLA-B62 (B15), HLA-B35 and HLA-DR53 in recurrent cases of EM [4]."
+},
+{
+q: "The clinical reaction pattern of Erythema Multiforme is best described histologically as a spectrum belonging to which specific cellular reaction pattern?",
+options: ["Pustular (Neutrophilic) reaction pattern", "Spongiotic (Eczematous) reaction pattern", "Lichenoid, band-like or cytotoxic CD8+ T-cell reaction patterns", "Granulomatous reaction pattern"],
+answer: 2,
+explanation: "The most important changes are necrotic keratinocytes in the epidermis which can be zonal and in the upper dermis – that is, a spectrum belonging to the lichenoid, band-like or cytotoxic CD8+ T-cell reaction patterns [5]."
+},
+{
+q: "What is the most common infection associated with Erythema Multiforme?",
+options: ["Mycoplasma infection", "Herpes simplex virus (HSV) infection", "Varicella infection", "Cytomegalovirus (CMV) infection"],
+answer: 1,
+explanation: "The most common association is with a preceding herpes simplex infection (facial or genital) [6, 7]."
+},
+{
+q: "What is the typical timeframe for an Erythema Multiforme eruption to resolve, usually without scarring?",
+options: ["48 hours", "1 week", "2–3 weeks", "More than 6 months"],
+answer: 2,
+explanation: "In general, the course is that of an eruption developing over a few days and resolving in 2–3 weeks usually without scarring [8]."
+},
+{
+q: "Which specific clinical sign develops on the buccal mucosa in the prodromal phase of measles (a differential diagnosis for some exanthems)?",
+options: ["Strawberry tongue", "Koplik spots", "Forcheimer spots", "Aphthous ulcers"],
+answer: 1,
+explanation: "An initial prodrome of fever and coryzal symptoms is followed after 3 days by the development of small, white Koplik spots on the buccal mucosa." 
+},
+{
+q: "The earliest skin lesions in SJS/TEN are typically which type of macules, occurring on the face, upper torso, and proximal limbs?",
+options: ["Firm, flesh-colored dermal nodules", "Sheets of non-follicular pustules", "Atypical targets or purpuric macules", "Urticarial wheals with central pallor"],
+answer: 2,
+explanation: "The earliest skin lesions are atypical targets or purpuric macules which occur on the face, upper torso and proximal limbs [10]." 
+},
+{
+q: "In SJS and TEN, involvement of which ocular structures requires early referral to an ophthalmologist?",
+options: ["Corneal and conjunctival involvement", "Scleral icterus", "Lisch nodules", "Xanthoma around the orbit"],
+answer: 0,
+explanation: "Ocular involvement requires early referral to an ophthalmologist [11]. SJS and TEN are characterised by severe involvement of the conjunctival, corneal, irideal, buccal, labial and genital mucous membranes [3]."
+},
+{
+q: "Long-term prophylactic use of which antiviral agent may be quite helpful in managing recurrent Erythema Multiforme, even in patients without overt herpes infection?",
+options: ["Rifampicin", "Acyclovir", "Lamotrigine", "Thalidomide"],
+answer: 1,
+explanation: "Antiviral therapy with agents such as aciclovir for EM triggered by overt herpes simplex infections tends to be disappointing once the eruption has appeared... However, long-term prophylactic use may be quite helpful [12]. It is of interest that some patients who suffer from recurrent EM without overt herpes infection can be helped by prophylactic aciclovir [12]."
+},
+{
+q: "Which specific infection is notably associated with EM when conjunctival and corneal involvement occurs?",
+options: ["Cytomegalovirus [3, 4]", "Hepatitis B [13]", "Varicella [14]", "Mycoplasma infections [1, 2]"],
+answer: 3,
+explanation: "The most common association is with a preceding herpes simplex infection... or with a Mycoplasma infection, especially when conjunctival and corneal involvement occurs [6]."
+},
+{
+q: "What is the primary action of the immune checkpoint inhibitors nivolumab and ipilimumab, reported recently to cause EM major after sequential use in advanced melanoma treatment?",
+options: ["Inducing B-cell apoptosis", "Blocking PD-1 and CTLA-4 pathways to enhance T-cell response", "Inhibiting macrophage migration", "Suppressing dendritic cell function"],
+answer: 1,
+explanation: "Recently, EM major has been reported after the sequential use of two immune checkpoint inhibitors, nivolumab and ipilimumab, for the treatment of advanced melanoma. These drugs work by reversing the imbalance of antitumour self-tolerance and enhance T-cell response, which in this report blocked both the PD-1 (programmed cell death protein 1) and CTLA-4 (cytotoxic T-lymphocyte-associated protein 4) pathways [13, 15]."
+},
+{
+q: "Erythema Annulare Centrifugum (EAC) lesions are typically characterized by scaling appearing where?",
+options: ["Centrally, within the clearing ring", "Behind the advancing edge (collarette of scale)", "Across the entire lesion surface", "At the leading edge"],
+answer: 1,
+explanation: "EAC is typically characterised by annular, polycyclic, red or pink plaques with scaling behind the advancing edge [16]."
+},
+{
+q: "At what rate per day do EAC lesions typically expand?",
+options: ["2–3 mm per day", "1 cm per day", "10–20 cm per day", "Static (non-expanding)"],
+answer: 0,
+explanation: "Lesions first appear as red indurated papules that slowly enlarge to form a ring as the central area flattens and fades. The lesions may... have a varied rate of expansion (typically 2–3 mm/day) [16]."
+},
+{
+q: "Which of the following is considered the commonest underlying association with Erythema Annulare Centrifugum (EAC)?",
+options: ["Underlying malignancy", "Connective tissue disease", "Concurrent infection (especially dermatophytosis)", "Immunization reaction"],
+answer: 2,
+explanation: "The most common underlying association is concurrent infection, and usually this is within the skin, with dermatophytosis being implicated in up to 48% of cases [17]."
+},
+{
+q: "What characteristic histological feature is often seen in Erythema Annulare Centrifugum (EAC)?",
+options: ["Subepidermal bullae with epidermal necrosis", "Perivascular ‘sleeve-like’ lymphohistiocytic infiltrate", "Neutrophilic infiltrate forming sterile pustules", "Foreign-body giant cells and hyaline material deposition"],
+answer: 1,
+explanation: "The characteristic histological feature in EAC is a perivascular ‘sleeve-like’ lymphohistiocytic infiltrate which may be mainly superficial, mainly deep or mixed [18]."
+},
+{
+q: "In EAC, the superficial histological pattern was associated clinically with what specific feature?",
+options: ["Prominent vasculitis", "A collarette of scale", "Deep-seated nodules", "Pain and fever"],
+answer: 1,
+explanation: "The superficial pattern was associated clinically with a collarette of scale that was not seen in the deeper pattern [18]."
+},
+{
+q: "What is the first line of management for Erythema Annulare Centrifugum (EAC)?",
+options: ["Begin systemic steroids immediately", "Identify and treat any underlying condition", "Apply potent topical tacrolimus", "Start chloroquine or hydroxychloroquine"],
+answer: 1,
+explanation: "The first goal is to identify and treat any underlying condition [19]."
+},
+{
+q: "Which condition is Annular Erythema of Infancy (AEI) often considered to represent when occurring in a younger individual?",
+options: ["Urticaria pigmentosa", "Erythema multiforme minor", "Erythema annulare centrifugum (EAC)", "Neonatal lupus erythematosus"],
+answer: 2,
+explanation: "There is some doubt as to whether annular erythema of infancy (AEI) represents a separate entity or whether it is merely EAC occurring in a younger individual [10]."
+},
+{
+q: "Annular erythema of infancy usually resolves spontaneously over what timeframe?",
+options: ["A few weeks", "1 year", "5–10 years", "It is usually lifelong"],
+answer: 0,
+explanation: "The condition usually resolves spontaneously over a few weeks without any scarring or pigmentary changes [10]."
+},
+{
+q: "Erythema chronicum migrans (ECM) is caused by infection by which specific organism?",
+options: ["Mycoplasma pneumoniae", "Rickettsiae", "Borrelia burgdorferi spirochete", "Candida albicans"],
+answer: 2,
+explanation: "This disorder [Erythema chronicum migrans] is caused by a bite from a tick of the genus Ixodes and infection by the Borrelia burgdorferi spirochete [20]."
+},
+{
+q: "Erythema chronicum migrans (ECM) is considered one of the most common annular erythemas in paediatric patients where which disease is endemic?",
+options: ["Psittacosis", "Rheumatic fever", "Lyme disease", "Polyarteritis nodosa"],
+answer: 2,
+explanation: "This is considered one of the most common annular erythemas in paediatric patients where Lyme disease is endemic [20]."
+},
+{
+q: "Erythema marginatum is one of the Duckett Jones major criteria for the diagnosis of which systemic condition?",
+options: ["Systemic lupus erythematosus", "Rheumatic fever", "Granulomatosis with polyangiitis", "Kawasaki disease"],
+answer: 1,
+explanation: "Erythema marginatum... is one of the Duckett Jones major criteria for the diagnosis of rheumatic fever [21]."
+},
+{
+q: "Erythema marginatum typically occurs in what percentage of patients with rheumatic fever?",
+options: ["Less than 1%", "About 10%", "50%", "Over 80%"],
+answer: 1,
+explanation: "Erythema marginatum occurs in about 10% of patients with rheumatic fever [21]."
+},
+{
+q: "Which demographic group is most commonly affected by Erythema Marginatum?",
+options: ["Infants under 1 year", "Children between the ages of 5 and 15 years", "Adults over 40 years", "Elderly individuals with diabetes"],
+answer: 1,
+explanation: "It is most common in children between the ages of 5 and 15 years [22]."
+},
+{
+q: "What clinical feature primarily distinguishes Erythema Marginatum from other annular erythemas?",
+options: ["The presence of scaling at the trailing edge", "The lesions are neither pruritic nor painful and are transient, often migrating", "The lesions blanch on pressure and never blister", "The lesions have a central dusky purpura"],
+answer: 1,
+explanation: "The lesions of erythema marginatum can be distinguished from other annular erythemas due to their transient clinical presentation. These lesions are neither pruritic nor painful and sometimes go unnoticed by the patient; they may fade and reappear within hours or may persist intermittently for weeks to months [23]."
+},
+{
+q: "What is the most serious complication of Rheumatic Fever, occurring in 30–45% of patients?",
+options: ["Migratory polyarthritis", "Carditis (leading to chronic rheumatic heart disease)", "Chorea (Sydenham chorea)", "Subcutaneous nodules"],
+answer: 1,
+explanation: "Carditis, the most serious complication, occurs in 30–45% of rheumatic fever patients and leads to chronic rheumatic heart disease [24]."
+},
+{
+q: "Which rash feature of Rheumatic Fever commonly affects the trunk and proximal extremities but spares the face, and typically migrates from central areas to the periphery?",
+options: ["Subcutaneous nodules", "Polyarthritis", "Erythema marginatum", "Carditis"],
+answer: 2,
+explanation: "Erythema marginatum: a non-pruritic rash that commonly affects the trunk and proximal extremities, but spares the face. The rash typically migrates from central areas to the periphery and has well-defined borders [25]."
+},
+{
+q: "Erythema gyratum repens (EGR) is a rare, distinctive eruption that gives what characteristic appearance to the skin?",
+options: ["'Salt and pepper' depigmentation", "'Swiss cheese' appearance", "'Wood-grain' appearance", "'Cobblestone' appearance"],
+answer: 2,
+explanation: "Erythema gyratum repens is a rare, distinctive, figurate eruption consisting of mobile, concentric, often palpable, red, wave-like bands, which give a ‘wood-grain’ appearance to the skin [26]."
+},
+{
+q: "By how much per day do the lesions of Erythema gyratum repens typically migrate?",
+options: ["1 mm per day", "1 cm per day", "5 cm per day", "10 cm per day"],
+answer: 1,
+explanation: "The lesions migrate from day to day, usually changing position by about 1 cm per day [26, 27]."
+},
+{
+q: "Erythema gyratum repens is strongly associated with which type of underlying condition, considered a paraneoplastic eruption?",
+options: ["Bacterial infection (Streptococcal)", "Underlying internal malignancy", "Herpes simplex virus recurrence", "Autoimmune progesterone dermatitis"],
+answer: 1,
+explanation: "Erythema gyratum repens has long been considered to be a paraneoplastic cutaneous eruption [28]. Originally, 80% of cases were described as having an associated underlying internal malignancy [28]."
+},
+{
+q: "What is the most frequent underlying malignancy associated with Erythema gyratum repens?",
+options: ["Carcinoma of the breast", "Haematological neoplasia", "Carcinoma of the lung", "Carcinoma of the stomach"],
+answer: 2,
+explanation: "The most frequent underlying malignancies in descending order are carcinoma of the lung (47%) followed by oesophagus, breast, stomach, kidney, cervix, pharynx, urinary bladder, uterus and/or cervix, pancreas, prostate and haematological neoplasia [29]."
+},
+{
+q: "Necrolytic migratory erythema (NME) is primarily associated with which type of neuroendocrine tumour?",
+options: ["Insulinoma ($\beta$-cell)", "Gastrinoma", "Glucagonoma ($\alpha$-cell)", "VIPoma"],
+answer: 2,
+explanation: "Necrolytic migratory erythema (NME) is, in most cases, considered to be a paraneoplastic cutaneous eruption associated with a pancreatic neuroendocrine tumour (NET) – an $\alpha$-cell pancreatic islet cell tumour ('glucagonoma') [30]."
+},
+{
+q: "The triad of Necrolytic Migratory Erythema (NME), recent-onset diabetes, and which other symptom should trigger consideration of NME?",
+options: ["Severe hyperhidrosis", "Weight loss", "Carditis", "Migratory polyarthritis"],
+answer: 1,
+explanation: "The triad of unusual dermatosis, recent-onset diabetes and weight loss should trigger consideration of NME [30]."
+},
+{
+q: "Histologically, NME is characterized by parakeratosis, loss of the granular cell layer, and what key pathological event in the upper epidermis?",
+options: ["Epidermal hyperplasia", "Necrosis and separation of the papillary epidermis (vacuolar degeneration of keratinocytes)", "Suprabasal acantholysis", "Angiocentric lymphocytic vasculitis"],
+answer: 1,
+explanation: "Histology shows parakeratosis with loss of the granular cell layer, necrosis and separation of the papillary epidermis with vacuolar degeneration of the keratinocytes, dyskeratotic keratinocytes and the presence of neutrophils [31]."
+},
+{
+q: "What is the cornerstone of management for pancreatic neuroendocrine tumours associated with NME?",
+options: ["Chemotherapy with dacarbazine", "Somatostatin analogues (Octreotide)", "Surgery", "Oral retinoids"],
+answer: 2,
+explanation: "Surgery is the cornerstone of management for pancreatic endocrine tumours [32]."
+},
+{
+q: "Which medication, a somatostatin analogue, provides good control of NME symptoms but does not influence tumour growth?",
+options: ["Everolimus", "Octreotide (or lanreotide)", "Sunitinib", "Prednisolone"],
+answer: 1,
+explanation: "Long-acting somatostatin analogues (e.g. lanreotide or octreotide) provide good control of symptoms [NME] but do not influence tumour growth [32]."
+},
+{
+q: "Which specific malignancy, typically a NET, has an anatomical predilection towards the tail of the pancreas?",
+options: ["Insulinoma", "Glucagonoma", "Gastrinoma", "Pancreatic adenocarcinoma"],
+answer: 1,
+explanation: "NME is associated with an $\alpha$-cell pancreatic islet cell tumour (with an anatomical predilection towards the tail of the pancreas) [30]."
+},
+{
+q: "What is the estimated incidence of Acquired Generalized Lipodystrophy (AGL) in the European Union?",
+options: ["1 in 1,000", "1 in 10,000", "1 in 100,000", "1 in 1,000,000"],
+answer: 2,
+explanation: "In 2012, it was estimated that AGL affects approximately 1 in 100 000 people in the European Union."
+},
+{
+q: "Which specific substance is secreted by apocrine glands that is odourless on reaching the skin surface, but leads to body odour upon bacterial decomposition?",
+options: ["Lactic acid", "Urea", "Oily fluid", "Cholesterol"],
+answer: 2,
+explanation: "Apocrine glands secrete small quantities of an oily fluid. This secretion is odourless on reaching the surface of the skin. Bacterial decomposition is responsible for the production of odiferous compounds."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

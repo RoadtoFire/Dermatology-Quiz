@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Inherited Immunodeﬁciency Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "In high-incidence countries, up to approximately what age is the incidence of melanoma generally higher in women than men?",
+options: ["30 years", "50 years", "65 years", "85 years"],
+answer: 1,
+explanation: "The incidence is generally higher in women than men up to the age of approximately 50 years, after which higher rates prevail in men."
+},
+{
+q: "Inborn Errors of Immunity (IEI) are traditionally defined as defects leading to increased susceptibility to infection, but recent understanding shows defects can also present with what outcome?",
+options: ["Accelerated wound healing", "Failure of lymphocyte apoptosis following infection", "Complete resistance to common pathogens", "Reduced risk of autoimmune disease"],
+answer: 1,
+explanation: "It has become clear that defects in immune responses can also present with... Failure of lymphocyte apoptosis following infection [1]."
+},
+{
+q: "What is the estimated prevalence of Inborn Errors of Immunity (IEI) as a group in Europe?",
+options: ["0.4 per 100,000 individuals", "4.1 per 100,000 individuals", "1 in 1,000 individuals", "1 in 10,000 individuals"],
+answer: 1,
+explanation: "IEI as a group are seen with increased frequency and have an estimated prevalence in Europe of 4.1/100 000 individuals [2]."
+},
+{
+q: "What is considered pathological susceptibility to infection in adults?",
+options: ["More than one serious viral infection per year", "More than three infections per year which require treatment, and each lasts more than 4 weeks", "Any opportunistic infection regardless of severity", "Two or more new ear infections within 1 year"],
+answer: 1,
+explanation: "In adults, it has been defined that more than three infections per year which require treatment (including antibiotics), and each of which lasts more than 4 weeks, are defined as pathological susceptibility to infection [3]."
+},
+{
+q: "Which specific IEI is the most common in adults, often presenting with a twin peak incidence between 20–40 years and 50–60 years of age?",
+options: ["X-linked agammaglobulinaemia (XLA)", "Severe Combined Immunodeficiency (SCID)", "Chronic Granulomatous Disease (CGD)", "Common Variable Immunodeficiency (CVID)"],
+answer: 3,
+explanation: "The most common IEI in adults is common variable immunodeficiency (CVID), with a twin peak incidence at 20–40 years of age and between 50 and 60 years of age [4]."
+},
+{
+q: "Which element of the GARFIELD acronym refers to a common non-infectious manifestation of Inborn Errors of Immunity?",
+options: ["Gait abnormalities", "Glaucoma", "Granuloma", "Gastroenteritis"],
+answer: 2,
+explanation: "Other manifestations of IEI include signs of immune dysregulation often referred to under the acronym of GARFIELD: Granuloma [5]."
+},
+{
+q: "In a retrospective analysis of the Jeffrey Modell Foundation's 10 Warning Signs in Great Britain, which sign was found to have a positive predictive value?",
+options: ["Recurrent viral infections (e.g., herpes)", "Persistent oro-pharyngeal Candida or fungal infection on the skin", "Failure of an infant to gain weight or grow normally", "Need for intravenous antibiotics to clear infections"],
+answer: 2,
+explanation: "Only four signs had a positive predictive value (positive family history, more than 2 months of antibiotic treatment, failure to thrive, deeply seated abscesses) [5]."
+},
+{
+q: "The occurrence of abscesses and furuncular lesions is characteristically seen in disorders affecting which immune cell type?",
+options: ["T lymphocytes", "B lymphocytes", "Neutrophils", "Natural killer (NK) cells"],
+answer: 2,
+explanation: "Furuncular lesions or abscesses can be an overlooked manifestation of an IEI. They are most characteristically seen in neutrophil disorders such as CGD, Chediak–Higashi syndrome, leukocyte adhesion deficiency and neutrophil-specific granule deficiency [6]."
+},
+{
+q: "Cutaneous and mucosal ulceration are a characteristic feature of disorders featuring neutropenia, as well as being the hallmark of which specific deficiency?",
+options: ["Chronic Granulomatous Disease (CGD)", "X-linked Agammaglobulinaemia (XLA)", "Leukocyte Adhesion Deficiency (LAD)", "Ataxia Telangiectasia"],
+answer: 2,
+explanation: "Cutaneous and mucosal ulceration are features of several immunodeficiency states and are the hallmark of leukocyte adhesion deficiency [7]."
+},
+{
+q: "Unusually severe or extensive infections with Herpes Simplex Virus (HSV) or Varicella-Zoster Virus (VZV), including haemorrhagic chickenpox, are characteristic of defects involving which immune cell type?",
+options: ["B lymphocytes", "T lymphocytes", "Phagocytes", "Complement components"],
+answer: 1,
+explanation: "Unusually severe or extensive infections with HSV or varicella-zoster virus, including the haemorrhagic vesicles seen in haemorrhagic chickenpox, are characteristic of T-lymphocyte defects [8]."
+},
+{
+q: "Which specific cutaneous manifestation is a highly characteristic feature of Wiskott–Aldrich syndrome (WAS)?",
+options: ["Target lesions", "Leukoplakia", "Petechiae (due to thrombocytopenia)", "Necrotizing granulomas"],
+answer: 2,
+explanation: "Petechiae, due to thrombocytopenia, are a highly characteristic feature of WAS and may also occur in Fanconi anaemia, dyskeratosis congenita, Schwachman–Diamond syndrome and the Chediak–Higashi syndrome [9]."
+},
+{
+q: "Which immune deficiency syndrome is characterized by Eczema, Thrombocytopenia, and Recurrent Infections (the classic triad)?",
+options: ["Chronic Mucocutaneous Candidiasis (CMC)", "Omenn Syndrome", "Wiskott–Aldrich Syndrome (WAS)", "DiGeorge Syndrome"],
+answer: 2,
+explanation: "Patients who do not express WASP at all usually exhibit the classic triad of thrombocytopenia, recurrent infections and eczema [10]."
+},
+{
+q: "Eczema is a characteristic cutaneous feature of WAS, but is also recorded in various other IEI, including selective IgA deficiency and which combined immunodeficiency disorder?",
+options: ["Chronic Granulomatous Disease (CGD)", "Ataxia Telangiectasia", "MHC Class I deficiency", "Complement C2 deficiency"],
+answer: 1,
+explanation: "Eczema is a characteristic cutaneous feature of some IEI such as WAS, and has been recorded as occurring, more frequently than one would expect, in various other disorders, including selective IgA deficiency, selective IgM deficiency, ataxia telangiectasia and combined immunodeficiencies [11]."
+},
+{
+q: "The combination of erythroderma of early onset with failure to thrive in early infancy is highly suggestive of immunodeficiency, often resulting from the invasion of the skin by what type of cells?",
+options: ["Maternally derived T lymphocytes (graft-versus-host disease)", "Aberrant B lymphocytes", "Oligoclonal NK cells", "Plasma cells"],
+answer: 0,
+explanation: "A combination of erythroderma of early onset with failure to thrive in early infancy is highly suggestive of immunodeficiency and often results from dysregulated activated T lymphocytes invading the skin [12]."
+},
+{
+q: "Hypo- or hyperpigmented lesions are characteristic of IEI with an underlying defect in which cellular process?",
+options: ["Neutrophil differentiation", "B-lymphocyte activation", "DNA repair disorder", "Cytokine signalling (JAK/STAT)"],
+answer: 2,
+explanation: "Hypo- or hyperpigmented lesions are characteristic of a few inborn errors of immunity, particularly those with an underlying DNA repair disorder, such as Bloom syndrome or Nijmegen breakage syndrome [13]."
+},
+{
+q: "Which simple immunological investigation is of paramount importance in screening for immunodeficiency?",
+options: ["Flow cytometric analysis of lymphocyte proliferation", "Serum IgG, IgA, IgM, and IgE levels", "Specific antibody titre after vaccination", "Apoptosis functional tests (e.g., ALPS)"],
+answer: 1,
+explanation: "Simple immunological investigations are useful before more specialised investigations are performed: IgG, IgA, IgM and IgE, blood count and a differential leukocyte count are of paramount importance in screening for immunodeficiency [13]."
+},
+{
+q: "What is the only curative treatment available for patients with Severe Combined Immunodeficiency (SCID)?",
+options: ["Regular Immunoglobulin substitution", "Antibacterial and antifungal prophylaxis", "Haematopoietic Stem Cell Transplantation (HSCT)", "Anti-cytokine therapies"],
+answer: 2,
+explanation: "Unless haematopoietic stem cell transplantation (or, in selected diseases, gene therapy or thymic transplantation) is performed, children die within the first months of life [14, 15]."
+},
+{
+q: "What specific histological finding characterizes the granulomatous skin lesions observed in atypical SCID?",
+options: ["Caseating granulomas with dense fibrosis", "Aggregates of mast cells", "Epitheloid and non-caseating granulomas", "Necrobiotic palisading granulomas"],
+answer: 2,
+explanation: "Histopathologically, these granulomas are epitheloid and non-caseating [16]."
+},
+{
+q: "Maternofetal graft-versus-host disease (GVHD) in SCID is caused by the engraftment of which type of cell?",
+options: ["Transplacental maternal T lymphocytes", "Autologous B lymphocytes", "Viable plasma cells from a third party", "Eosinophils from maternal circulation"],
+answer: 0,
+explanation: "This is most commonly found following engraftment of transplacental maternal T lymphocytes [17]."
+},
+{
+q: "Omenn syndrome, a 'leaky' form of SCID, is characterized by which prominent cutaneous feature that evolves over the first few weeks of life?",
+options: ["Deep skin ulceration in the diaper area", "Generalized thickened erythematous rash (Erythroderma)", "Discrete subcutaneous BCG nodules", "Translucent papular lesions around the nose"],
+answer: 1,
+explanation: "Omenn syndrome is characterised by a generalised thickened erythematous rash, often with scaling and erythroderma [18]."
+},
+{
+q: "Patients with Adenosine Deaminase (ADA) deficiency, a form of SCID, suffer from a rare malignant skin tumour called what?",
+options: ["Squamous cell carcinoma", "Basal cell carcinoma", "Dermatofibrosarcoma protuberans", "Melanoma"],
+answer: 2,
+explanation: "Adenosine deaminase (ADA) deficiency: these patients suffer from a rare malignant skin tumour, dermatofibrosarcoma protuberans [19]."
+},
+{
+q: "Which specific cutaneous symptom is a feature of patients with the complete form of DiGeorge syndrome and CHARGE syndrome, resembling Omenn syndrome?",
+options: ["Congenital alopecia", "Nail dystrophy", "Ectodermal dysplasia", "Eczematous dermatitis with lymphadenopathy"],
+answer: 3,
+explanation: "Skin manifestations consist of an eczematous dermatitis with lymphadenopathy, similar to Omenn syndrome [10, 20]."
+},
+{
+q: "Which specific viral infection, when extensive and disfiguring, is a significant feature of DOCK8 deficiency?",
+options: ["Human Papillomavirus (HPV)", "Hepatitis B Virus (HBV)", "Measles", "Cytomegalovirus (CMV)"],
+answer: 0,
+explanation: "The most significant feature of DOCK8 deficiency is susceptibility to extensive, disfiguring, concurrently occurring cutaneous viral infections, particularly HSV, human papillomavirus, molluscum contagiosum and varicella-zoster virus [21]."
+},
+{
+q: "Skin manifestations in CD40 ligand and CD40 deficiencies are related to coexisting neutropenia and include severe cutaneous infections, particularly due to which organism?",
+options: ["Staphylococcus aureus", "Propionibacterium acnes", "Pseudomonas aeruginosa", "Candida albicans"],
+answer: 2,
+explanation: "Severe cutaneous infections, particularly due to Pseudomonas aeruginosa, may occur [22]."
+},
+{
+q: "Which specific IEI is characterized by necrotising granulomatous skin lesions located on the extremities and midface?",
+options: ["Wiskott–Aldrich syndrome (WAS)", "MHC Class I deficiency", "PI3Kδ deficiency", "FOXN1 (nude phenotype) deficiency"],
+answer: 1,
+explanation: "The most striking clinical manifestation is necrotising granulomatous skin lesions, which are located on the extremities and midface [23]."
+},
+{
+q: "What type of skin lesion is characteristic of Fanconi anaemia, occurring mainly in sun-exposed areas and resembling freckles?",
+options: ["Bullous lesions of stage I Incontinentia pigmenti", "Macular brownish hyperpigmentation", "Atypical melanocytic naevi (BAP1)", "Ichthyosiform erythroderma"],
+answer: 1,
+explanation: "Cutaneous hyperpigmentation is characteristic. Macular brownish pigmentation is typical, either resembling freckles and occurring mainly in sun-exposed areas, or more diffusely [24]."
+},
+{
+q: "In X-linked agammaglobulinaemia (XLA), which deficiency prevents B-lymphocyte development beyond the pre-B-lymphocyte stage?",
+options: ["Defect in RAG1/2 recombination", "Mutations in Bruton tyrosine kinase (BTK)", "Absence of the CD40 ligand", "Mutations in the SPINK5 gene"],
+answer: 1,
+explanation: "It is caused by mutations in a gene that encodes a cytoplasmic enzyme, Bruton tyrosine kinase (BTK). This X-linked defect prevents B-lymphocyte development beyond the pre-B-lymphocyte stage [25]."
+},
+{
+q: "What is the primary manifestation of Chronic Granulomatous Disease (CGD) that accounts for its hallmark clinical presentation?",
+options: ["Inability to process antigens (MHC I/II defect)", "Inability to generate reactive oxygen species (NADPH oxidase defect)", "Failure of cytoskeletal polymerisation (WASP defect)", "Defect in DNA repair (ATM/NBS1 defects)"],
+answer: 1,
+explanation: "CGD, a result of an inherited defect in one of the six components of the phagocyte nicotinamide adenine dinucleotide phosphate (NADPH) oxidase enzyme complex, which generates reactive oxygen species [26]."
+},
+{
+q: "What is commonly the first sign of Chronic Granulomatous Disease (CGD) seen in the skin?",
+options: ["Fistulating skin abscesses", "Neonatal pustulosis", "Perianal abscesses", "Ulcerative stomatitis"],
+answer: 1,
+explanation: "The earliest manifestations are often seen in the skin. Neonatal pustulosis is commonly the first sign of the disease [26]."
+},
+{
+q: "In CGD, the non-specific impetiginised rash is highly characteristic around which anatomical areas?",
+options: ["Major flexures (axillae, groin)", "The face, upper torso, and proximal limbs", "The palms and soles", "The periorificial areas (nostrils, ears, mouth, eyes)"],
+answer: 3,
+explanation: "Subsequently, a rather non-specific, impetiginised periorificial rash is highly characteristic, most commonly seen around the nostrils, ears, mouth and eyes [26]."
+},
+{
+q: "Female carriers of X-linked CGD may develop which cutaneous manifestation following light exposure?",
+options: ["Bullous impetigo", "Sarcoid-like granulomas", "Erythematous macular, papular and urticarial lesions", "Necrotising granulomas"],
+answer: 2,
+explanation: "Female carriers not infrequently develop erythematous macular, papular and urticarial skin lesions following light exposure, and discoid lupus erythematosus or Jessner lymphocytic infiltrate [27]."
+},
+{
+q: "Which specific IEI is characterized by oculocutaneous albinism, recurrent infections, and neuropathy?",
+options: ["DiGeorge syndrome", "Hermansky–Pudlak syndrome", "Chédiak–Higashi syndrome", "Griscelli syndrome type 2"],
+answer: 2,
+explanation: "Chediak–Higashi syndrome is characterised by oculocutaneous albinism, recurrent infections and neuropathy [28]."
+},
+{
+q: "What is the most reliable diagnostic clinical criterion for Chédiak–Higashi syndrome?",
+options: ["The absence of B lymphocytes in peripheral blood", "The finding of giant inclusions in polymorphonuclear neutrophils", "Severe neutropenia and thrombocytopenia", "Fibrotic lesions resembling scleroderma"],
+answer: 1,
+explanation: "The most reliable diagnostic clinical criterion for Chédiak–Higashi syndrome is the finding of giant inclusions in polymorphonuclear neutrophils [28]."
+},
+{
+q: "Griscelli syndrome type 2 is characterized by partial albinism (silvery-grey hair, pigmentary dilution of skin) associated with which severe non-cutaneous complication?",
+options: ["Renal failure", "Haemophagocytic lymphohistiocytosis (HLH)", "Severe cardiac anomalies", "Early-onset insulin-dependent diabetes"],
+answer: 1,
+explanation: "Patients with mutations in RAB27A present with similar features of hypopigmentation... but also with recurrent pyogenic infections. In patients presenting with haemophagocytic lymphohistiocytosis, cytophagic histiocytic panniculitis has been rarely described [29, 30]."
+},
+{
+q: "What is the typical presentation of the skin in infants with Immunodysregulation polyendocrinopathy enteropathy X-linked (IPEX) syndrome?",
+options: ["Neonatal exanthema or eczema, often with early-onset insulin-dependent diabetes", "Pustular eruption confined to the scalp and face", "Generalized verrucosis and hypogammaglobulinaemia", "Non-specific bullous lesions in the first week of life"],
+answer: 0,
+explanation: "These children usually present in the neonatal or early infancy period with an impressive exanthema or eczema. There is often early-onset insulin-dependent diabetes, autoimmune enteropathy [31]."
+},
+{
+q: "Childhood linear IgA disease has been described as a dermatological manifestation of which immune dysregulation syndrome?",
+options: ["DOCK8 deficiency", "Autoimmune Lymphoproliferative Syndrome (ALPS)", "IPEX syndrome", "Chediak–Higashi syndrome"],
+answer: 1,
+explanation: "Childhood linear IgA disease has been described [in ALPS] (Figure 80.17). Other dermatological manifestations include vasculitis and urticaria [32]."
+},
+{
+q: "In NEMO (nuclear factor κB essential modulator) deficiency, which ectodermal dysplasia feature is characteristic?",
+options: ["Complete absence of dermatoglyphics", "Sparse scalp hair, conical teeth, and absent sweat glands", "Trichorrhexis invaginata ('bamboo hair')", "Widespread lentigines on sun-exposed areas"],
+answer: 1,
+explanation: "Previously, affected males were all reported to die before birth, but it is now recognised that hypofunctional mutations in IKBKG encoding NEMO lead to X-linked anhidrotic ectodermal dysplasia (EDA) and immunodeficiency which is characterised by sparse scalp hair, conical teeth and absent sweat glands [33]."
+},
+{
+q: "WHIM syndrome (Warts, Hypogammaglobulinemia, Infections, Myelocathexis) is caused by gain-of-function mutations in which chemokine receptor gene?",
+options: ["STAT3", "RAB27A", "CXCR4", "NEMO"],
+answer: 2,
+explanation: "Gain-of-function mutations for the chemokine receptor CXCR4 cause Warts, Hypogammaglobulinemia, Infections, Myelocathexis (WHIM) syndrome [34]."
+},
+{
+q: "In Autosomal Dominant Hyper-IgE Syndrome (STAT3 loss-of-function), the typical dermatitis is often described as what, differing from typical atopic eczema?",
+options: ["Vesicular rash following Blaschko's lines", "Non-specific, excoriated, papular and pustular eruption", "Target lesions on the extremities", "Waxy, yellow-brown plaques with atrophic centers"],
+answer: 1,
+explanation: "Affected children develop a non-specific, excoriated, papular and pustular eruption in infancy, particularly over the scalp, scalp margins, buttocks and proximal flexures, such as the axillae, groins and neck [35]."
+},
+{
+q: "Chronic Mucocutaneous Candidiasis (CMC) is often characterized by a lack of which specific T-helper cell type or function?",
+options: ["Th1 cells", "Th2 cells", "Th17 cells", "T regulatory cells (Tregs)"],
+answer: 2,
+explanation: "In many forms of the disease [CMC], there is a lack of T-lymphocyte helper 17 (Th17) cells or cell function [36]."
+},
+{
+q: "Sarcoidosis induced by biological drugs has been reported as a paradoxical adverse effect of which two classes of cytokine blockers?",
+options: ["Anti-IL-1 receptor and Anti-IL-6", "Anti-CD20 and Intravenous Immunoglobulin", "TNF-α and IL-17 blockers", "BRAF/MEK inhibitors and CTLA-4 inhibitors"],
+answer: 2,
+explanation: "The development of cutaneous sarcoidosis as a paradoxical adverse effect of TNF-α and IL-17 blockers has also been reported [37]."
+},
+{
+q: "Deficiency of which complement component is the most frequent among the isolated complement deficiencies?",
+options: ["C1q", "C2", "C3", "C9"],
+answer: 1,
+explanation: "Deficiencies of isolated complement components are rare, deficiency of C2 being the most frequent [38]."
+},
+{
+q: "Defects in which terminal complement cascade components (C5–C9) lead to recurrent meningococcal meningitis and disseminated gonococcal infections?",
+options: ["C1, C2, and C4", "Factor H and Factor I", "C5, C6, C7, C8, and C9", "C3 only"],
+answer: 2,
+explanation: "Defects in the terminal complement cascade (C5–C9) lead to recurrent meningococcal meningitis and disseminated gonococcal infections, the principal clinical consequence of deficiencies of all these complement components [38]."
+},
+{
+q: "Which specific component deficiency is known to result in hereditary angio-oedema?",
+options: ["C1 esterase inhibitor", "Factor H", "C4", "C3"],
+answer: 0,
+explanation: "The best known of these is C1 esterase inhibitor, deficiency of which results in hereditary angio-oedema [39]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

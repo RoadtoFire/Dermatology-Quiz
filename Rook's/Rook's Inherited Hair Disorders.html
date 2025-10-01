@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Inherited Hair Disorders Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which term is used for inherited disorders featuring hair paucity (reduced density of hair)?",
+options: ["Atrichias", "Hypertrichoses", "Genotrichoses", "Hypotrichoses"],
+answer: 3,
+explanation: "Disorders featuring hair paucity are named hypotrichoses [1]. Diseases in which hair is absent from the entire surface of the skin are known as atrichias [1]."
+},
+{
+q: "Hypertrichosis universalis congenita, Ambras type, is characterized by excessive growth of which type of hair over the entire body surface?",
+options: ["Lanugo-type hair", "Terminal hair", "Vellus hair", "Sebaceous hair"],
+answer: 2,
+explanation: "Children affected by this disorder present with generalised hypertrichosis which consists of large amounts of velus hair over the entire surface of the skin [2]. It is listed as excessive vellus hair growth involving entire body surface [3]."
+},
+{
+q: "Which gene's downregulation, caused by complex chromosomal rearrangements on chromosome 8, is implicated in Hypertrichosis universalis congenita, Ambras type?",
+options: ["ABCC9", "TRPS1", "SOX9", "HR"],
+answer: 1,
+explanation: "The disorder has been found to be caused by chromosomal rearrangements over 8q23.1 leading to downregulation of the TRPS1 gene [2], which is also involved in the pathogenesis of tricho-rhino-phalangeal syndrome [3]."
+},
+{
+q: "Cantu syndrome, featuring congenital hypertrichosis and cardiac defects, is inherited in an autosomal dominant fashion due to activating mutations in which gene?",
+options: ["ABCC9", "KCNJ8", "SLC29A3", "FGF5"],
+answer: 0,
+explanation: "Cantu syndrome is inherited in an autosomal dominant fashion [4, 5]. The disease was found to be caused by activating mutations in ABCC9 encoding the sulfonylurea receptor 2 [4, 5]."
+},
+{
+q: "Besides congenital hypertrichosis, which of these features is characteristic of Cantu syndrome?",
+options: ["Progressive neurological deterioration", "Macrosomia and cardiac defects", "Severe failure to thrive and elfin facies", "Oversized penis/clitoris and hypertriglyceridaemia"],
+answer: 1,
+explanation: "Cantu syndrome features congenital hypertrichosis with... macrosomia, facial dysmorphism, gingival hyperplasia, skeletal anomalies, cardiac defects and occasionally mild intellectual disability [4, 5]."
+},
+{
+q: "Generalised hypertrichosis terminalis, inherited in an autosomal dominant fashion, is characterized by excessive terminal hair growth involving the face and body, often associated with which oral feature?",
+options: ["Abnormal dentition only", "Oral leukoplakia", "Gingival hyperplasia", "Macroglossia"],
+answer: 2,
+explanation: "Generalised hypertrichosis terminalis is inherited in an autosomal dominant fashion [6, 7] and is characterised by excess of terminal hair... Many patients demonstrate facial dysmorphism and often severe gingival hyperplasia [6, 7]."
+},
+{
+q: "H syndrome (Histiocytosis and lymphadenopathy syndrome) is caused by mutations in SLC29A3, encoding which specific transporter?",
+options: ["Anthrax toxin receptor", "SREBP1 transcription factor", "Human equilibrative nucleoside transporter (ENT3)", "Desmoglein 4"],
+answer: 2,
+explanation: "The disorder was found to be caused by mutations in SLC29A3 encoding the human equilibrative nucleoside transporter (ENT3) [6, 8]."
+},
+{
+q: "Which systemic symptom is part of the clinical constellation of H syndrome, alongside hyperpigmentation and localised hypertrichosis?",
+options: ["Severe failure to thrive", "Neurological and skeletal abnormalities", "Hepatosplenomegaly and hyperglycaemia", "Renal failure and osteoporosis"],
+answer: 2,
+explanation: "H syndrome is a complex disorder featuring a wide and variable constellation of cutaneous and systemic manifestations including... hepatosplenomegaly, heart anomalies, hearing loss, hypogonadism, short stature and hyperglycaemia/diabetes [6, 8]."
+},
+{
+q: "In Atrichia with papular lesions (APL), when does the characteristic total absence of hair typically manifest?",
+options: ["Present at birth", "Shed during the first months of life, never to regrow", "Progressive hair loss starting in puberty", "Progressive hair loss starting after 60 years of age"],
+answer: 1,
+explanation: "Children affected with atrichia with papular lesions (APL) are usually born with normal hair that is shed during the first months of life, never to regrow thereafter [9]."
+},
+{
+q: "What conspicuous histological feature characterizes the papular lesions seen in Atrichia with papular lesions (APL)?",
+options: ["Necrobiotic palisading granulomas", "Giant inclusions in polymorphonuclear neutrophils", "Homogeneous eosinophilic material within vascular lumina", "Dermal cysts reflecting abortive development of hair follicles"],
+answer: 3,
+explanation: "On histology, APL is characterised by the conspicuous presence of dermal cysts, which reflect abortive development of different regions of the hair follicles [9]."
+},
+{
+q: "Atrichia with papular lesions (APL) and Alopecia universalis congenita are both caused by mutations in the HR gene, encoding which factor?",
+options: ["Keratin 74", "Transglutaminase 3", "Hairless transcription co-repressor factor", "Epidermal growth factor receptor (EGFR)"],
+answer: 2,
+explanation: "APL is caused by mutations in the HR gene, encoding a transcription co-repressor factor called hairless [10, 11]. Alopecia universalis congenita is also caused by mutations in HR [11, 12]."
+},
+{
+q: "Marie Unna hereditary hypotrichosis (MUHH) is inherited in an autosomal dominant fashion. What is the typical evolution of hair status in affected individuals?",
+options: ["Born with total alopecia, stable throughout life", "Sparse to normal hair at birth, developing coarse, wiry, twisted hair in early childhood, followed by generalised alopecia in adulthood", "Progressive loss starting in childhood, sparing the beard and eyelashes", "Initial excessive vellus growth, followed by resolution at puberty"],
+answer: 1,
+explanation: "Affected individuals display sparse to normal hair at birth, develop coarse, wiry and twisted hair in early childhood, followed by the development of generalised alopecia in adulthood [13, 14]."
+},
+{
+q: "The abnormal hair development seen in Marie Unna hereditary hypotrichosis (MUHH) is caused by heterozygous mutations leading to the overexpression of which factor, contrasting with the loss-of-function seen in APL?",
+options: ["WASP", "LEF1", "Hairless", "VDR"],
+answer: 2,
+explanation: "Overexpression of hairless due to heterozygous mutations in a short regulatory open reading frame located upstream to the HR gene also leads to abnormal hair development in patients affected with Marie Unna hereditary hypotrichosis [13]."
+},
+{
+q: "Alopecia universalis congenita (AR) is clinically identical to Atrichia with papular lesions (APL) except for the absence of which feature?",
+options: ["Hair shedding in infancy", "Papular skin lesions", "Sensorineural deafness", "Ocular abnormalities"],
+answer: 1,
+explanation: "Another inherited form of congenital atrichia, termed alopecia universalis congenita... is clinically identical to APL except for the absence of skin papules [11, 12]."
+},
+{
+q: "In Vitamin D-dependent rickets type IIa (VDRR IIa), when does the associated hair loss typically occur?",
+options: ["Alopecia present at birth", "Hair is shed during the first year of life and never significantly regrows thereafter", "Hair loss progresses slowly over two decades", "Hair status is unaffected in VDRR IIa"],
+answer: 1,
+explanation: "VDRR type IIa patients are born with normal hair, which is shed during the first year of life and never significantly regrows thereafter [12, 15]."
+},
+{
+q: "Mutations causing Atrichia in VDRR type IIa primarily affect which domain of the Vitamin D3 receptor (VDR)?",
+options: ["The C-terminal vitamin D binding domain", "The N-terminal DNA-binding domain", "The cytoplasmic domain", "The transmembrane domain"],
+answer: 1,
+explanation: "Most VDRR type IIa-causing mutations affect the N-terminal DNA-binding domain of the receptor [16]."
+},
+{
+q: "The X-linked recessive Bazex syndrome (Bazex–Dupre–Christol syndrome) manifests with hypotrichosis, milia, follicular atrophoderma, and which other skin feature?",
+options: ["Perifollicular amyloid accumulation", "Ichthyosis linearis circumflexa", "Hypohidrosis of the face", "Pili annulati"],
+answer: 2,
+explanation: "This X-linked recessive disorder... manifests with hypotrichosis, milia, atrophoderma of the dorsa of the hands and feet, face and extensor surfaces of the elbows and knees, and hypohidrosis of the face [17, 18]."
+},
+{
+q: "Which serious long-term skin complication can develop after the second decade of life in patients with Bazex syndrome?",
+options: ["Melanoma", "Basal cell carcinomas", "Spinous cell carcinoma", "Dermatofibrosarcoma protuberans"],
+answer: 1,
+explanation: "Basal cell neoplasms often develop after the second decade of life [17-19]."
+},
+{
+q: "Growth retardation, Alopecia, Pseudoanodontia, Optic atrophy (GAPO) syndrome is caused by mutations in ANTXR1, which codes for which protein that plays a role in actin assembly?",
+options: ["Desmoglein 1", "Anthrax toxin receptor", "Keratin 81", "Tyrosinase"],
+answer: 1,
+explanation: "This autosomal recessive complex disorder is caused by mutations in the ANTXR1 coding for the anthrax toxin receptor, which seems to play an important role in actin assembly [20]."
+},
+{
+q: "Ichthyosis follicularis with atrichia and photophobia (IFAP) syndrome involves congenital total/partial atrichia, severe follicular hyperkeratosis, and which severe eye manifestation?",
+options: ["Congenital nystagmus", "Vascularising keratitis leading to photophobia and blindness", "Heterochromia irides", "Ectopia lentis"],
+answer: 1,
+explanation: "This disorder manifests with congenital total or partial atrichia, severe and diffuse follicular hyperkeratosis, different degrees of scaling and vascularising keratitis leading to photophobia and blindness [21, 22]."
+},
+{
+q: "The constellation of extracutaneous signs associated with IFAP syndrome, including brain anomalies, growth retardation, and skeletal deformities, is referred to as which acronym?",
+options: ["CHARGE syndrome", "SAM syndrome", "BRESHECK syndrome", "MEN2A syndrome"],
+answer: 2,
+explanation: "IFAP has been reported in association with a wide range of extracutaneous manifestations including the BRESHECK constellation of signs [21]."
+},
+{
+q: "Which protein, involved in endoplasmic reticulum stress response and cholesterol homeostasis, is encoded by the MBTPS2 gene, often mutated in IFAP syndrome?",
+options: ["LEKTI", "Site 2 protease", "Peroxydase 3", "Integrin-beta 4"],
+answer: 1,
+explanation: "IFAP, BRESHECK syndrome and KFSD... have been found to result from mutations in the membrane-bound transcription factor protease, site 2 (MBTPS2) gene [23]."
+},
+{
+q: "Keratitis–Ichthyosis–Deafness (KID) syndrome is caused by mutations in the GJB2 gene, encoding which connexin?",
+options: ["Connexin-26", "Connexin-30", "Connexin-43", "Connexin-50"],
+answer: 0,
+explanation: "Keratitis–ichthyosis–deafness syndrome... results from mutations in the GJB2 gene encoding connexin-26 [24, 25]."
+},
+{
+q: "Generalised hereditary hypotrichosis simplex (Hypotrichosis type 1) is inherited in an autosomal dominant fashion and involves progressive hair loss starting in early childhood, typically sparing which anatomical sites?",
+options: ["Scalp hair", "Pubic hair and axillary hair", "Eyebrows, eyelashes and beard hair", "Trunk and limbs"],
+answer: 2,
+explanation: "Individuals with generalised hereditary hypotrichosis simplex... typically show normal hair at birth, with progressive hair loss and thinning starting during early childhood and involving to a variable extent all parts of the body except for eyelashes, eyebrows and beard [26, 27]."
+},
+{
+q: "Hypotrichosis simplex of the scalp (Hypotrichosis type 2) is caused by mutations in the CDSN gene, leading to the perifollicular accumulation of what material?",
+options: ["Keratin bundles", "Toxic amyloidosis-like material", "Melanin granules", "Fibrinoid necrosis"],
+answer: 1,
+explanation: "Dominant mutations associated with hypotrichosis result in the perifollicular accumulation of a toxic amyloidosis-like material [28, 29]."
+},
+{
+q: "Which three genes, all involved in the lysophosphatidic acid signalling pathway, are associated with Autosomal recessive localised hypotrichosis (types 7 and 8)?",
+options: ["KIT, MYO5A, TYR", "LIPH, LPAR6, C3ORF52", "DSP, JUP, ABCC9", "KRT81, KRT83, KRT86"],
+answer: 1,
+explanation: "Autosomal recessive localised hypotrichosis has been found to be caused by mutations in three genes: LIPH [30], LPAR6 [30] and C3ORF52 [30]."
+},
+{
+q: "In Tricho-rhino-phalangeal syndrome type I (TRPS I), the typical sparse scalp hair and thin nails are associated with which characteristic facial feature?",
+options: ["Elfin facies and macrostomia", "Bulbous nose and large ears", "Flat face and macrocephaly", "Atypical melanocytic naevi"],
+answer: 1,
+explanation: "TRPS I patients feature sparse scalp hair as well as thin and malformed nails associated with a typical bulbous nose, a long philtrum, abnormal dentition and large ears [31, 32]."
+},
+{
+q: "Tricho-rhino-phalangeal syndrome type II (Langer–Giedion syndrome) is a contiguous gene syndrome characterized by the features of TRPS I plus the conspicuous presence of what skeletal finding?",
+options: ["Agenesis of the corpus callosum", "Multiple exostoses", "Occipital horn disease", "Frontal bossing and macrocephaly"],
+answer: 1,
+explanation: "TRPS II (Langer–Giedion syndrome) is characterised by the same features as TRPS I apart from the conspicuous presence of multiple exostoses and borderline intelligence in some patients [24]."
+},
+{
+q: "Hypotrichosis with juvenile macular dystrophy (HJMD) is caused by mutations in CDH3, encoding P-cadherin. This condition is characterized by sparse hair and the later development of which severe complication?",
+options: ["Chronic pulmonary fibrosis", "Severe sensorineural hearing loss", "Progressive degeneration of the retinal macula leading to blindness", "Arrhythmogenic right ventricular dysplasia"],
+answer: 2,
+explanation: "In hypotrichosis with juvenile macular dystrophy (HJMD), short, light and sparse hair in early childhood is associated with the later development of progressive degeneration of the retinal macula leading to blindness [33, 34]."
+},
+{
+q: "Autosomal recessive ichthyosis with hypotrichosis is caused by mutations in ST14, encoding matriptase. This enzyme functions as a serine protease and has a role in processing which key epidermal protein?",
+options: ["Collagen XVII", "Laminin 5", "Filaggrin", "Desmoglein 1"],
+answer: 2,
+explanation: "The disorder was found to result from mutations in the ST14 gene [35] that encodes matriptase, a serine protease that has been shown to have a role in filaggrin processing [36]."
+},
+{
+q: "What is the clinical hallmark of Monilethrix?",
+options: ["Hair showing 180 degree twists", "Beaded hair (irregularly spaced nodes)", "Hair that stands straight up from the scalp", "Hair that easily pulls out in the anagen phase"],
+answer: 1,
+explanation: "Beaded hair is the hallmark of monilethrix [37]. Scalp hair is fragile at constricted sites leading to apparent hypotrichosis [37]."
+},
+{
+q: "Which associated cutaneous features are common in Monilethrix?",
+options: ["Hypohidrosis and milia", "Follicular hyperkeratosis and nail dystrophy", "Palmoplantar keratoderma and leukonychia", "Skin fragility and blistering"],
+answer: 1,
+explanation: "Associated features include follicular papules in the nape area as well as keratosis pilaris and nail dystrophy [14, 37]."
+},
+{
+q: "Woolly hair is defined microscopically and clinically by which characteristic?",
+options: ["Hair showing air-filled cavities within the shaft", "Hair that is fine and tightly curled, growing slowly to a shorter distance than normal hair", "Hair that is brittle and sulphur-deficient", "Hair exhibiting a central groove or triangular cross-section"],
+answer: 1,
+explanation: "Woolly hair... refers to the growth of fine and tightly curled hair (unlike normal curly hair, woolly hair grows slowly to a shorter distance than normal hair) [38, 39]."
+},
+{
+q: "Naxos disease, an autosomal recessive disorder, involves hypotrichosis, woolly hair, and palmoplantar keratoderma associated with which specific extracutaneous complication?",
+options: ["Progressive neurological deterioration", "Arrhythmogenic right ventricular dysplasia (Cardiac disease)", "Interstitial pulmonary fibrosis", "Deafness and hypothyroidism"],
+answer: 1,
+explanation: "Naxos disease... manifest with woolly hair, hypotrichosis, diffuse palmoplantar keratoderma and cardiac disease, and are caused by recessive mutations in JUP [39, 40]."
+},
+{
+q: "Pili torti refers to hair showing what specific abnormality under the microscope?",
+options: ["Ball and socket deformities", "Irregularly spaced swellings along the hair shaft", "Alternating dark and light bands due to air cavities", "180 degree twists along the hair shaft axis"],
+answer: 3,
+explanation: "Pili torti refers to hair showing 180 degree twists under the microscope [39]."
+},
+{
+q: "In Menkes disease (ATP7A mutation), which multiple hair shaft structural abnormalities are revealed upon microscopy?",
+options: ["Pili annulati and pili pseudoannulati only", "Only trichorrhexis invaginata", "Pili torti, monilethrix and trichorrhexis nodosa", "Monilethrix and pseudomonilethrix only"],
+answer: 2,
+explanation: "Hair microscopy usually reveals pili torti aswell as monilethrix and trichorrhexis nodosa [41, 42]."
+},
+{
+q: "Björnstad syndrome, caused by BCS1L mutations affecting mitochondrial function, combines pili torti with which other major non-cutaneous symptom?",
+options: ["Hypogonadism and skeletal dysplasia", "Progressive sensorineural hearing loss", "Intellectual disability and seizures", "Severe failure to thrive and hepatic fibrosis"],
+answer: 1,
+explanation: "Björnstad syndrome features a combination of pili torti and progressive sensorineural hearing loss [43, 44]."
+},
+{
+q: "Trichorrhexis invaginata ('bamboo hair') is the hallmark of Netherton syndrome and describes what microscopic feature?",
+options: ["Necrobiotic collagen being extruded through the epidermis", "Irregular swellings along the hair shaft prone to fracture", "The distal part of the hair shaft compressed against the dilated and cupped proximal shaft", "A tangled mass of hair fibers"],
+answer: 2,
+explanation: "Hair is sparse, short, very thin and shows under the microscope the typical ball and socket (‘bamboo hair’) appearance in which the distal part of the hair shaft is compressed against the dilated and cupped proximal shaft [45]."
+},
+{
+q: "What is the microscopic hallmark of Trichothiodystrophy, visible under polarised light microscopy?",
+options: ["Whorls and streaks of hypopigmentation", "Absent dermatoglyphics", "A typical ‘tiger tail banding’ pattern", "Giant inclusions in granulocytes"],
+answer: 2,
+explanation: "Trichothiodystrophy refers to a strikingly heterogeneous group of disorders, all sharing in common brittle and fragile hair, which demonstrates on polarised hair microscopy a typical ‘tiger tail banding’ pattern [46, 47]."
+},
+{
+q: "Uncombable Hair Syndrome (Pili triangulati et canaliculi) is characterized by dry, coarse, frizzy hair that stands straight up. It is caused by mutations in genes (PADI3, TGM3, TCHH) involved in the post-translational modification of which hair shaft critical component?",
+options: ["Keratin 71", "Trichohyalin", "Desmoplakin", "Filaggrin"],
+answer: 1,
+explanation: "PADI3 encoding peptidylarginine deiminase 3, TGM3 encoding transglutaminase 3 and TCHH encoding trichohyalin [48]. The peptidylarginine deiminase 3 and transglutaminase 3 enzymes mediate post-translational modification of trichohyalin, which is a critical component of the hair shaft [48]."
+},
+{
+q: "What are the three categories established in the overall approach to diagnosing inherited hair disorders (genotrichoses)?",
+options: ["Mode of inheritance, presence of extracutaneous features, and presence of structural hair shaft abnormalities", "Patient age, previous treatments, and severity of alopecia", "Serum IgE levels, family history, and B-cell count", "Type of infectious agents, hair colour, and nutritional status"],
+answer: 0,
+explanation: "It is important in order to make a diagnosis to establish (i) the mode of inheritance; (ii) the absence or presence of extracutaneous manifestations; and (iii) the absence or presence of microscopic structural hair shaft abnormalities [49]."
+},
+{
+q: "Which enzyme is deficient in Argino succinic aciduria, a condition featuring dry, sparse, brittle hair with trichorrhexis nodosa?",
+options: ["Tyrosinase", "Argininosuccinate lyase (ASL)", "Peptidylarginine deiminase 3 (PADI3)", "Serine protease inhibitor LEKTI (SPINK5)"],
+answer: 1,
+explanation: "Trichorrhexis nodosa is typically found in argininosuccinic aciduria... and caused by mutations in ASL encoding argininosuccinate lyase [50]."
+},
+{
+q: "Loose anagen syndrome is characterized by hair that is easily pulled away from the scalp. The diagnosis is based on the presence of at least what percentage of loose anagen hairs on a standard trichogram?",
+options: ["30%", "50%", "70%", "90%"],
+answer: 2,
+explanation: "A diagnosis of loose anagen hair syndrome is based on the presence of 70% or more loose anagen hairs on a standard trichogram [51]."
+},
+{
+q: "The term atrichias is used to describe disorders where hair is absent from which part of the body?",
+options: ["The scalp only", "The entire surface of the skin", "The limbs and acral regions", "The flexural areas"],
+answer: 1,
+explanation: "Diseases in which hair is absent from the entire surface of the skin are known as atrichias [1]."
+},
+{
+q: "Which specific syndrome, caused by FOXE1 mutations, has 'spiky hair' as a clinical hallmark, along with athyroidal hypothyroidism and cleft palate?",
+options: ["Bazex syndrome", "Sam syndrome", "Trichohepatoenteric syndrome", "Bamforth–Lazarus syndrome"],
+answer: 3,
+explanation: "Spiky hair is a hallmark of the athyroidal hypothyroidism with spiky hair and cleft palate (Bamforth–Lazarus) syndrome [52]. The disorder is transmitted in an autosomal recessive fashion and is caused by mutations in the FOXE1 gene [52]."
+},
+{
+q: "Woolly hair and hypotrichosis are associated with Naxos disease and Carvajal syndrome, which are both caused by mutations in genes encoding which type of structural proteins?",
+options: ["Keratins", "Intermediate filaments", "Desmosomal proteins", "WNT regulators"],
+answer: 2,
+explanation: "Naxos disease and Carvajal syndrome manifest with woolly hair, hypotrichosis, diffuse palmoplantar keratoderma and cardiac disease, and are caused by recessive mutations in JUP and DSP, respectively, which encode two desmosomal proteins, plakoglobin and desmoplakin [39]."
+},
+{
+q: "Which gene mutation, when mutated heterozygously, leads to X-linked anhidrotic ectodermal dysplasia (EDA) and immunodeficiency, characterized by sparse hair and absent sweat glands?",
+options: ["DSP", "IKBKG (NEMO)", "FOXE1", "MBTPS2"],
+answer: 1,
+explanation: "It is now recognised that hypofunctional mutations in IKBKG encoding NEMO lead to X-linked anhidrotic ectodermal dysplasia (EDA) and immunodeficiency which is characterised by sparse scalp hair, conical teeth and absent sweat glands."
+},
+{
+q: "Hypotrichosis and Woolly hair are seen in Skin fragility–woolly hair syndrome, which is inherited in an autosomal recessive fashion and caused by mutations in which desmosomal protein gene?",
+options: ["JUP", "CDSN", "DSP", "KCNH1"],
+answer: 2,
+explanation: "Skin fragility–woolly hair syndrome [53]: Hypotrichosis, Woolly hair, Palmoplantar keratoderma, Skin fragility and blistering, Nail dystrophy [53]. It is caused by mutations in DSP [53]."
+},
+{
+q: "Which form of hypertrichosis is often accompanied by pigmentation abnormalities, such as in congenital melanocytic naevi and Becker naevus?",
+options: ["Generalised hypertrichosis terminalis", "Localised hypertrichosis", "Hypertrichosis universalis congenita, Ambras type", "Cantu syndrome"],
+answer: 1,
+explanation: "Localised hypertrichosis often accompanies pigmentation abnormalities as in congenital melanocytic naevi and Becker naevus [54]."
+},
+{
+q: "Which treatment approach has been successfully employed for hair removal in patients suffering from hypertrichosis?",
+options: ["Oral retinoids only", "Topical corticosteroids only", "Depilation or laser techniques", "Immediate systemic immunosuppression"],
+answer: 2,
+explanation: "Hair removal using depilation or laser techniques has been successfully employed [55]."
+},
+{
+q: "In Hypotrichosis with juvenile macular dystrophy, the clinical findings are similar to Ectodermal dysplasia, Ectrodactyly and Macular dystrophy (EEM) syndrome, except that EEM syndrome also features abnormal development of what structures?",
+options: ["The teeth and limbs", "The heart and kidneys", "The internal elastic lamina of CNS vessels", "The adrenal glands and pancreas"],
+answer: 0,
+explanation: "HJMD has been shown to be allelic to Ectodermal dysplasia, Ectrodactyly and Macular dystrophy (EEM) syndrome, which is characterised by the same clinical features as HJMD in association with abnormal development of the teeth and limbs [33]."
+},
+{
+q: "Which structural hair shaft defect is characterized by irregularly spaced swellings along the hair shaft which appear to be the consequence of cuticle loss and exposure of cortical fibres, making these areas prone to fracture?",
+options: ["Pili torti", "Monilethrix", "Trichorrhexis nodosa", "Pili annulati"],
+answer: 2,
+explanation: "Trichorrhexis nodosa is diagnosed under the microscope as irregularly spaced swellings along the hair shaft which appear to be the consequence of cuticle loss and exposure of cortical fibres. These areas are prone to fracture [56]."
+},
+{
+q: "Trichohepatoenteric (THE) syndrome, caused by TTC37 and SKIV2L mutations, features hypotrichosis with trichorrhexis nodosa and woolly hair, alongside which severe gastrointestinal symptom?",
+options: ["Granulomatous colitis", "Hirschsprung disease", "Intractable secretory diarrhoea", "Pyloric stenosis"],
+answer: 2,
+explanation: "Trichorrhexis nodosa has also been observed in association with hypotrichosis as part of the trichohepatoenteric (THE) syndrome, which features intractable diarrhoea [50]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

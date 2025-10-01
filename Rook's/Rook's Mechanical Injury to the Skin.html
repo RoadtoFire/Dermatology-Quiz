@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Mechanical Injury to the Skin Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Which three systemic diseases are noted to show abnormal fragility to mechanical injury due to disorders of connective tissue?",
+options: ["Pemphigus vulgaris, Sarcoidosis, and Psoriasis", "Ehlers–Danlos syndrome, Marfan syndrome, and mechanobullous disorders", "Diabetes, Amyotrophic lateral sclerosis, and Lymphoedema", "Xeroderma pigmentosum, Tuberous sclerosis, and NF1"],
+answer: 1,
+explanation: "The defective organisation of the dermal–epidermal junction or of the superficial dermis seen in the mechanobullous disorders predisposes to blister formation with trivial trauma, and individuals with disorders of the connective tissue, such as Ehlers–Danlos syndrome and Marfan syndrome, show abnormal fragility to mechanical injury [1]."
+},
+{
+q: "What is the key difference between the isomorphic (Koebner) response and the isotopic response?",
+options: ["The isomorphic response is limited to infectious agents, while the isotopic response is due to trauma.", "The isomorphic response is the development of lesions in previously normal skin subjected to trauma, while the isotopic response occurs at the site of a previous healed and unrelated dermatosis.", "The isomorphic response involves the resolution of a lesion after trauma, while the isotopic response involves the spread of infection.", "The isomorphic response is seen only in psoriasis, while the isotopic response is seen in lichen planus."],
+answer: 1,
+explanation: "The isomorphic response is the development of lesions in previously normal skin that has been subjected to trauma [2, 3]. It differs from the isotopic response [4, 5], in which a dermatosis occurs at the site of a previous healed and unrelated dermatosis [6]."
+},
+{
+q: "The isomorphic response (Koebner phenomenon) is more likely to occur in psoriasis when what condition of the disease is met?",
+options: ["The patient is over 60 years old", "The disease is active", "The trauma is solely incision or laceration", "The lesion is on the loose skin of the trunk"],
+answer: 1,
+explanation: "In psoriasis, the Koebner response occurs in about 20% of patients... The latency is about 10–14 days, and a Koebner response is more likely to occur when the disease is active [7]."
+},
+{
+q: "Which mechanical stimulus can be used selectively to confirm the diagnosis or allow for biopsy of early lesions in mechanobullous diseases?",
+options: ["Firm stroking of the skin", "Simple frictional trauma (twisting a rubber-tipped pencil)", "Vibration using a ballistometer", "Compression using a durometer"],
+answer: 1,
+explanation: "Simple frictional trauma, such as that caused by twisting a rubber-tipped pencil on the skin, can be used to facilitate accurate diagnosis of mechanobullous diseases [8]."
+},
+{
+q: "Which specific cutaneous condition is the pustular response to injury usually termed, distinguishing it from the Koebner phenomenon in Behçet disease and pyoderma gangrenosum?",
+options: ["Isotopic response", "Pathergy", "Nikolsky sign", "Friction dermatitis"],
+answer: 1,
+explanation: "It is controversial whether it is appropriate to use the term Koebner phenomenon for the pustular response to injury in Behçet disease and pyoderma gangrenosum; this is usually termed pathergy [9]."
+},
+{
+q: "Which specific type of trauma was the Nikolsky sign originally described as evoking lesions of?",
+options: ["Pemphigus foliaceus", "Psoriasis", "Vitiligo", "Lichen planus"],
+answer: 0,
+explanation: "This well-known effect of shearing trauma was originally described as evoking lesions of pemphigus foliaceus [10] but may be positive in other bullous diseases such as Stevens–Johnson syndrome and toxic epidermal necrolysis [10]."
+},
+{
+q: "What is the ratio calculated from in vivo suction measurements that gives useful information about the elastic properties of the skin (Ue = immediate distension, Uf = final deformation, Ur = immediate retraction)?",
+options: ["Ur/Uf = biological elasticity", "Uv/Ue = viscoelasticity", "Ua/Uf = gross elasticity", "Ue/Ur = total deformation"],
+answer: 0,
+explanation: "Deformation of skin by an applied force showing how elastic and viscoelastic properties can be deduced from ratios of measurements... Ur/Uf = biological elasticity [11]."
+},
+{
+q: "Which of the following factors profoundly influences the mechanical properties of the stratum corneum?",
+options: ["The degree of dermal vascularity", "The melanin content of the epidermis", "The relative humidity and state of hydration", "The density of hair follicles"],
+answer: 2,
+explanation: "The extensibility of the stratum corneum is greatly influenced by the relative humidity and its state of hydration [26, 4, 6, 7–9]."
+},
+{
+q: "What component of the skin is the principal source of mechanical strength in the skin and subcutis?",
+options: ["The stratum corneum", "The papillary dermis (adventitial dermis)", "The reticular dermis", "The basement membrane region"],
+answer: 2,
+explanation: "The principal source of mechanical strength in the skin and subcutis is the reticular dermis [12]."
+},
+{
+q: "In the reticular dermis, the initial response to deformation is the straightening of which structures?",
+options: ["Elastic fibers", "Collagen bundles", "Fibroblasts", "Ground substance (glycosaminoglycans)"],
+answer: 1,
+explanation: "The initial response to deformation is a straightening of the collagen bundles and realignment of the straightened fibres in the direction of the applied force [13]."
+},
+{
+q: "In comparing different in vivo methods for evaluating the mechanical properties of the skin, the suction cup device mainly measures elasticity, whereas the ballistometer predominantly measures what property?",
+options: ["Viscosity", "Tensile strength", "Stiffness", "Anisotropy"],
+answer: 2,
+explanation: "One of the few studies that directly compared different methods concluded that the suction cup device mainly measures elasticity, whereas the ballistometer predominantly measures stiffness [14]."
+},
+{
+q: "Chronic sun exposure (photoageing) produces what change in the mechanical properties of the skin?",
+options: ["An increase in elastic modulus", "A decrease in extensibility, elastic recovery and elastic modulus", "No measurable change if melanin content is high", "An acute increase in elasticity"],
+answer: 1,
+explanation: "Chronic sun exposure produces a decrease in extensibility, elastic recovery and elastic modulus [15]. The higher the melanin content, the lower the differences between sun-exposed compared with sun-protected sites [15, 16]."
+},
+{
+q: "In Scleromyxoedema (SME), the affected skin is characterized by what rheological property?",
+options: ["Hyperextensible skin that recovers quickly", "Hypoextensible skin", "Increased elasticity but unaltered distensibility", "Reduced viscoelasticity"],
+answer: 1,
+explanation: "Figure 122.4 illustrates rheological properties... SME: hypoextensible skin [17, 18]."
+},
+{
+q: "What is the mechanism by which topical formalin and glutaraldehyde act to treat hyperhidrosis in friction blisters?",
+options: ["Causing thermal ablation of eccrine glands", "Impeding the delivery of sweat to the skin surface (duct-blocking)", "Blocking cholinergic neurotransmission", "Reducing epidermal turnover"],
+answer: 1,
+explanation: "Eccrine duct-blocking agents... act by impeding the delivery of sweat to the skin surface. Formalin... and Glutaraldehyde... have long been used for treatment of hyperhidrosis of the feet [19]."
+},
+{
+q: "What specific factor of the skin has a major effect on the response to injury, where a moderate degree of this factor increases the coefficient of friction, but higher levels sufficient to produce free fluid markedly reduce it?",
+options: ["Subcutaneous fat density", "Sweating (Physiological status)", "Transepidermal water loss", "Dermal collagen packing"],
+answer: 1,
+explanation: "For example, a moderate degree of sweating hydrates the stratum corneumand increases the coefficient of friction, whereas higher levels of sweating sufficient to produce free fluid on the surface markedly reduce the coefficient of friction [20]."
+},
+{
+q: "The term ‘callus’ is used for which specific morphology of hyperkeratosis?",
+options: ["A sharply demarcated, painful area over a bony prominence", "A broad-based diffuse area of relatively even thickness, usually under the metatarsal heads", "A plaque of hyperkeratosis caused by repeated friction and/or pressure", "A soft corn occurring between the toes"],
+answer: 1,
+explanation: "A callosity is a plaque of hyperkeratosis caused by repeated friction and/or pressure. A corn is a sharply demarcated callosity occurring over a bony prominence... A callus is a broad-based diffuse area of hyperkeratosis of relatively even thickness, usually under the metatarsal heads [2, 21]."
+},
+{
+q: "Histologically, what change is suggested as a mechanism for callus formation?",
+options: ["Loss of the granular cell layer", "Increased expression of adhesion molecules such as corneodesmosin", "Fibrinoid necrosis of dermal collagen", "Mucin deposition in the upper dermis"],
+answer: 1,
+explanation: "An increased expression of adhesion molecules such as corneodesmosin, desmoglein 1 and desmoglein 3, and an increase in the number of proliferating stratum basale cells, are suggested mechanisms for callus formation [9, 22]."
+},
+{
+q: "What is the genetic mechanism that can cause hereditary callosities?",
+options: ["X-linked recessive inheritance", "Autosomal dominant inheritance", "Somatic mosaicism of the keratinocyte layer", "Biallelic mutation in PLOD1"],
+answer: 1,
+explanation: "An inherited disposition to callosities has been described, with an autosomal dominant inheritance [8, 10, 23]."
+},
+{
+q: "What specific finding in the autosomal dominant 'hereditary callosities' distinguishes it from epidermolysis bullosa?",
+options: ["The presence of a sharp parakeratotic plug (corn)", "The lack of pain on pressure", "The occurrence of blisters at the periphery of hyperkeratotic skin", "The association with oesophageal carcinoma"],
+answer: 2,
+explanation: "In the autosomal dominant ‘hereditary callosities’, blisters occur at the periphery of hyperkeratotic skin [10, 23]. This is distinct from epidermolysis bullosa, epidermolytic hyperkeratosis and blistering sometimes associated with palmoplantar keratodermas."
+},
+{
+q: "Prayer nodules are a clinical variant of callosities seen on the forehead, knees, ankles, and dorsa of feet due to which repetitive action?",
+options: ["Repeated manual stimulation of the gag reflex", "Repeatedly touching the forehead on a prayer stone or sitting cross-legged", "Repeated friction from high-heeled shoes", "Pressure from ill-fitting trusses or calipers"],
+answer: 1,
+explanation: "Prayer nodules are seen on the forehead of Muslims from repeatedly touching the forehead on a prayer stone [48, 22–24, 25]. They may also occur on the knees, ankles and dorsa of feet from the squatting position adopted by worshippers."
+},
+{
+q: "What is the primary management for callosities and corns, aimed at symptomatic relief?",
+options: ["Regular application of topical antibiotics", "Customised shoe inlays to redistribute mechanical forces", "Careful and regular paring with a scalpel or abrasive device", "Intralesional corticosteroid injection"],
+answer: 2,
+explanation: "Relief of symptoms caused by corns and calluses can usually be achieved by careful and regular paring [24]. Regular paring reduces the pressure induced by corns [24, 25]."
+},
+{
+q: "What is the necessary condition for friction blisters to occur on the skin?",
+options: ["The skin must be lax and thin", "The stratum corneum must be strong enough not to be rubbed away", "The frictional force must be very low intensity", "The site must be non-acral"],
+answer: 1,
+explanation: "In order for friction blisters to occur, the stratum corneum must be strong enough not to be rubbed away [26]. Usually, friction blisters do not form on lax or thin skin but are common on the palm [26]."
+},
+{
+q: "Where does the friction blister typically form pathologically?",
+options: ["In the papillary dermis", "In the subcorneal space", "In the spinous layer, just beneath the stratum granulosum", "At the dermal–epidermal junction (lamina lucida)"],
+answer: 2,
+explanation: "The blister usually forms in the spinous layer, just beneath the stratum granulosum [4, 5, 27]."
+},
+{
+q: "What is the term for the pigmentation of the heel or palm secondary to extravasation of red blood cells caused by shear–stress rupture of papillary capillaries?",
+options: ["Achenbach syndrome", "Black heel and palm (Talon noir)", "Hypothenar hammer syndrome", "Spectacle-frame acanthoma"],
+answer: 1,
+explanation: "Black heel and palm is pigmentation of the heel or palm secondary to extravasation of red blood cells [28]. The condition results from shear–stress rupture of the papillary capillaries [28]."
+},
+{
+q: "In Black heel (Talon noir), what is the histological finding often limited to the stratum corneum?",
+options: ["Extravasated erythrocytes in the dermal papillae", "Amorphous yellow-brown material derived from haemoglobin", "Foreign-body giant cells", "Loss and fragmentation of elastic tissue"],
+answer: 1,
+explanation: "Extravasated erythrocytes may be found in the dermal papillae [2, 29], but often the histological changes are limited to the stratum corneum, where amorphous yellow-brown material may be found in rounded collections having undergone transepidermal elimination [29]."
+},
+{
+q: "What characteristic dermoscopic feature is seen in Black heel, helping to distinguish it from melanoma?",
+options: ["A highly irregular pigment network", "Sharply demarcated reddish brown or reddish black pigmentation appearing as pebble-like droplets in the ridges", "Presence of pseudopods and radial streaming", "Blue-grey veil across the entire lesion"],
+answer: 1,
+explanation: "By epiluminescence microscopy, black heel has highly specific features [30, 31]. Sharply demarcated reddish brown or reddish black pigmentation may be seen. This can appear as pebble-like droplets, in the ridges of the skin, with no pigment network [30]."
+},
+{
+q: "Which specific cutaneous reaction, often with lichenification and hyperpigmentation, occurs at the site where the chin rest of an instrument presses against the skin over the angle of the jaw?",
+options: ["Clarinettist’s cheilitis", "Guitar nipple", "Fiddler’s neck", "Drummer’s digit"],
+answer: 2,
+explanation: "Violin and viola players may develop ‘fiddler’s neck’ [6, 32], characterised by localised plaques of lichenification, often with hyperpigmentation, redness, inflammatory papules, pustules and sometimes cysts. The condition occurs at the site where the chin rest of the instrument presses against the skin over the angle of the jaw [32]."
+},
+{
+q: "What is the most common tumour type that develops in sebaceous naevi, occurring at a rate of approximately 1%?",
+options: ["Basal cell carcinoma", "Squamous cell carcinoma", "Melanoma", "Syringocystadenoma papilliferum"],
+answer: 3,
+explanation: "For isolated sebaceous naevi the evidence suggests that benign tumours with a risk of malignant transformation occur at a rate of approximately 1% (syringocystadenoma papilliferum being the commonest)."
+},
+{
+q: "Hypothenar hammer syndrome affects the ulnar artery, typically following repetitive trauma to which anatomical area?",
+options: ["The dorsal hand (knuckles)", "The hypothenar eminence (ulnar side of the palm)", "The medial aspect of the thigh", "The dorsal aspect of the great toe"],
+answer: 1,
+explanation: "This condition is brought about by the effects on the ulnar artery and associated soft tissues of repetitive trauma to the hypothenar eminence [2, 33]. It is typically associated with actions that use the hand to hammer, push or squeeze [33]."
+},
+{
+q: "The proposed pathogenesis of Hypothenar hammer syndrome involves the superficial palmar branch of the ulnar artery being compressed against which specific bone structure?",
+options: ["The scaphoid bone", "The head of the ulna", "The hook of the hamate", "The capitate bone"],
+answer: 2,
+explanation: "The proposed pathogenesis is that the superficial palmar branch of the ulnar artery is compressed against the hook of the hamate and this can lead to stenosis, occlusion or aneurysm, with thrombosis or emboli ensuing [34]."
+},
+{
+q: "What is the defining clinical characteristic of Achenbach syndrome (Paroxysmal finger haematoma)?",
+options: ["Progressive digital necrosis and gangrene", "A sudden, painful, bluish discoloration and swelling of a finger or fingers", "Chronic, recurring ulcers on the volar aspect of the fingers", "Widespread, non-blanching purpuric macules"],
+answer: 1,
+explanation: "This is a sudden, painful, bluish discoloration and swelling of a finger or fingers (or sometimes the palm of the hand), often after a physical effort of gripping or twisting [2, 35]."
+},
+{
+q: "Spectacle-frame acanthoma is a localised skin thickening often mistaken for which malignancy?",
+options: ["Squamous cell carcinoma", "Melanoma", "Basal cell carcinoma", "Keratoacanthoma"],
+answer: 2,
+explanation: "Spectacle-frame acanthoma is characterised by localised skin thickening in response to low-grade, chronic pressure from spectacle frames [2, 36]... and is commonly mistaken for a basal cell carcinoma [36]."
+},
+{
+q: "Which gene mutation is associated with Keratinocytic, non-inflammatory epidermal naevi as part of the Proteus syndrome?",
+options: ["FGFR3", "KRT10", "AKT1", "BRAF"],
+answer: 2,
+explanation: "Keratinocytic, non-inflammatory epidermal naevi can be caused by mutations in AKT1 (so far as part of the Proteus syndrome) [4]."
+},
+{
+q: "What anatomical area is typically affected by Semicircular Lipoatrophy (SL)?",
+options: ["The face and neck", "The buttocks and abdomen", "The anterolateral thigh or thighs, presenting as band-like depressions", "The hands and feet, following Blaschko lines"],
+answer: 2,
+explanation: "Semicircular lipoatrophy is characterised by one or more partial, horizontal, band-like depressions, usually on the anterolateral thigh or thighs [37]."
+},
+{
+q: "Acne mechanica is a localized acneform eruption induced by occlusion or friction, often seen in athletes using equipment and protective clothing, caused by what primary mechanism?",
+options: ["Increased sebum production", "Rupture of microcomedones due to pressure and heat", "Infection with *Propionibacterium acnes*", "Severe systemic inflammation"],
+answer: 1,
+explanation: "Frictionwith heat, increased humidity andmacerationmay cause an acneform folliculitis in susceptible individuals. The effect of occlusion has been proposed to lead to the rupture of microcomedones that are not ordinarily clinically visible [2, 38]."
+},
+{
+q: "Which specific injury in long-distance runners is hyperpigmentation resulting from small ecchymoses of the skin on either side of the upper portion of the gluteal cleft?",
+options: ["Jogger’s toe", "Ping-pong patch", "Runner’s rump", "Athlete’s nodule"],
+answer: 2,
+explanation: "Hyperpigmentation resulting from small ecchymoses of the skin on either side of the upper portion of the gluteal cleft is a distinctive finding in long-distance runners, and has been called ‘runner’s rump’. It is caused by contact between the buttocks while running [13, 39]."
+},
+{
+q: "What is the histological hallmark of a foreign-body reaction?",
+options: ["Epithelioid histiocytes and multinucleate giant cells (Foreign-body granulomas)", "Linear C3 deposition at the dermal-epidermal junction", "Fibrinoid necrosis of dermal vessel walls", "Subcorneal acantholysis"],
+answer: 0,
+explanation: "The classic histopathology of a foreign-body reaction consists of foreign-body granulomas, containing multinucleate giant cells, with haphazardly arranged nuclei, interspersed with neutrophils and necrotic debris [40]."
+},
+{
+q: "In what two organs is the histology of paraffinoma characterized by rounded, clear spaces of varying sizes surrounded by fibrous tissue and a mixed inflammatory reaction, giving a ‘Swiss cheese’ appearance?",
+options: ["Heart and lungs", "Penis and male breast (or gluteal/extremity regions)", "Liver and spleen", "Pancreas and kidney"],
+answer: 1,
+explanation: "The penis is the most common site [2]; other sites include the male breast [3], gluteal regions and extremities... The pathology of paraffinoma shows rounded, clear spaces of varying sizes surrounded by fibrous tissue and a mixed inflammatory reaction, including foamy macrophages and multinucleated giant cells – the ‘Swiss cheese’ appearance [41, 42]."
+},
+{
+q: "The sclerodermiform reaction to vitamin K injections, resulting in plaques that may resemble scleroderma, commonly occurs in which anatomical area?",
+options: ["The hands and feet", "The face and scalp", "The lumbo-sacral and trochanteric area ('cowboy’s belt')", "The antecubital fossae"],
+answer: 2,
+explanation: "The intramuscular injection of preparations of vitamin K has been followed by a red plaque in the lumbo-sacral area... Confluence of plaques in the trochanteric and lumbo-sacral area produces the so-called ‘cowboy’s belt’ appearance [42]."
+},
+{
+q: "Which analgesic, when used repeatedly intramuscularly or subcutaneously, is characteristic of causing a woody induration with overlying ulceration, typically found in narcotic abusers?",
+options: ["Morphine", "Pentazocine", "Fentanyl", "Tramadol"],
+answer: 1,
+explanation: "A distinctive woody induration with overlying ulceration is characteristic of repeated intramuscular or subcutaneous use of the analgesic pentazocine [2, 43]. Such reactions are usually found in narcotic abusers [43]."
+},
+{
+q: "Which systemic disease is associated with the localized skin finding of pigmented, hyperkeratotic, pruritic lesions overlying the scapular area, histologically showing keratin-derived amyloid deposits?",
+options: ["Pemphigoid gestationis (PG)", "Multiple Endocrine Neoplasia type 2A (MEN2A)", "Neurofibromatosis type 1 (NF1)", "Scleromyxoedema (SME)"],
+answer: 1,
+explanation: "In MEN2A there may be symmetrical, bilateral, pruritic skin lesions found overlying the scapular area, with hyperpigmentation and hyperkeratosis clinically suggestive of amyloidosis; deposits of keratin-derived amyloid are typically found histologically."
+},
+{
+q: "Which element is found to be most commonly identified in modern tattooing inks alongside aluminium, oxygen, and titanium?",
+options: ["Cadmium", "Carbon", "Mercury", "Cobalt"],
+answer: 1,
+explanation: "A study using energy-dispersive spectrometry analysed the constituents of 30 tattoo inks and found that the most commonly identified elements were aluminium, oxygen, titanium and carbon [6, 44]."
+},
+{
+q: "The term 'creeping hair' describes which clinical presentation, resembling cutaneous larva migrans?",
+options: ["A tender nodule with a central sinus, usually in a finger web", "A fatty hamartomatous malformation of the scalp", "A wave-like linear redness caused by a migrating hair penetrating the skin", "A hyperpigmented plaque caused by contact between the buttocks while running"],
+answer: 2,
+explanation: "Loose, individual hairs can penetrate the skin and migrate superficially, producing a wave-like linear redness with the hair at the leading end. This eruption has been called ‘creeping hair’ and clinically resembles cutaneous larva migrans [45]."
+},
+{
+q: "Ano-genital pilonidal sinus is most common in which demographic group?",
+options: ["Females aged 35–45", "Males, peak age of onset 15–24 years", "Infants and toddlers, regardless of sex", "Elderly individuals over 60 years"],
+answer: 1,
+explanation: "Pilonidal disease usually starts at the onset of puberty. Males are affected much more commonly than females. The peak age of onset is 15–24 years and it is rare over the age of 45 [9, 46]."
+},
+{
+q: "What is the commonest form of primary malignancy associated with Dyskeratosis congenita, secondary to the mucous membrane lesions?",
+options: ["Oropharyngeal carcinomas (squamous cell carcinoma)", "Acute myeloid leukaemia", "Intestinal lymphoma", "Basal cell carcinoma"],
+answer: 0,
+explanation: "Oro-pharyngeal carcinomas secondary to the mucous membrane lesions are the commonest form of malignancy."
+},
+{
+q: "Hand–arm vibration syndrome (HAVS) is characterized by Raynaud phenomenon and what other types of consequences in the affected limb?",
+options: ["Dermal mucinosis and scleroderma", "Neuro-ophthalmological and gastrointestinal consequences", "Neurological and musculoskeletal consequences", "Epidermolytic hyperkeratosis and blistering"],
+answer: 2,
+explanation: "Recognition that there are also neurological and musculoskeletal consequences of vibration exposure in the affected limb has led to the now preferred term hand–arm vibration syndrome (HAVS) [148, 1–4]."
+},
+{
+q: "What is the typical initial symptom of Hand–arm Vibration Syndrome (HAVS) after a variable latent period?",
+options: ["Episodes of blanching (Raynaud phenomenon)", "Muscle fatigue and weakness", "Pain in the digits of the dominant hand", "Tingling and/or numbness in one finger"],
+answer: 3,
+explanation: "After a highly variable latent period, the initial symptom is usually tingling and/or numbness in one finger [47]. This often occurs directly after using the vibrating tool and also at night [47]."
+},
+{
+q: "Piezogenic pedal papules are soft, skin-coloured papules and nodules that appear when the subject is standing and disappear when weight is taken off the foot, composed of what tissue type?",
+options: ["Normal fat tissue (herniated)", "Calcified elastic fibers", "Proliferating glomus cells", "Foreign-body granulomas"],
+answer: 0,
+explanation: "Painless papules consist of normal fat tissue [4, 48], but when pain occurs it has been attributed to herniation of the fat into the dermis [10, 31, 48]."
+},
+{
+q: "Which specific intervention is often necessary for Barbers’ hair sinus that presents as tender nodules within a finger web with a central sinus?",
+options: ["Topical antifungal agents", "Systemic retinoids", "Surgical excision", "Oral corticosteroids"],
+answer: 2,
+explanation: "Surgical excision may be necessary [49]."
+},
+{
+q: "Which type of foreign material, when implanted, can incite a characteristic pattern of granulomatous reaction with a distinctive type of multinucleate giant cell (foreign-body giant cell)?",
+options: ["Silicone and polyethylene", "Keratin and melanin", "Silica and zirconium", "Suture material and starch"],
+answer: 2,
+explanation: "Some extraneous materials (e.g. silica, zirconium) incite a characteristic pattern of granulomatous reaction in which a distinctive type of multinucleate giant cell, the foreign-body giant cell, is prominent [50]."
+},
+{
+q: "What complication is associated with the continued injection of insulin into a lipoatrophic site?",
+options: ["Increased risk of infection", "Risk of liposarcoma development", "Erratic absorption of insulin leading to poor glycaemic control", "Severe local pain reaction"],
+answer: 2,
+explanation: "Because insulin absorption from the lipoatrophic area is erratic, continued injection of insulin into affected areas may result in poor glycaemic control."
+},
+{
+q: "Which feature is associated with the presence of tendon friction rubs in early systemic sclerosis (SSc)?",
+options: ["Limited cutaneous disease and better survival", "Diffuse disease and reduced 5- and 10-year survival", "Isolated PAH and improved mobility", "SSc sine-scleroderma and no major organ risk"],
+answer: 1,
+explanation: "Their presence in early SSc has been associated with diffuse disease and reduced 5- and 10-year survival. They are a marker of active disease and increased risk of systemic organ complications."
+},
+{
+q: "What is the genetic basis of segmental odonto-maxillary dysplasia, which presents to dermatologists with pigmentary and/or hypertrichotic changes on the face?",
+options: ["Mosaic AKT1 variants", "Mosaic GNAS variants", "Mosaic ACTB variants", "Germline FGFR1 mutations"],
+answer: 2,
+explanation: "Mosaic ACTB variants have also been described as the cause of segmental odonto-maxillary dysplasia."
+},
+{
+q: "What is the typical latency period between exposure to the culprit drug and the onset of the eruption in Acute Generalised Exanthematous Pustulosis (AGEP)?",
+options: ["2 to 5 days", "7 to 10 days", "14 to 28 days", "2 to 6 weeks"],
+answer: 0,
+explanation: "Exposure to the culprit drug typically occurs between 2 and 5 days prior to the onset of the eruption. This short latency is typical of AGEP."
+},
+{
+q: "What complication of pregnancy can be indicated by persistent oedema, particularly of the face and hands?",
+options: ["Deep vein thrombosis", "Pre-eclampsia", "Gestational diabetes", "Severe hyperthyroidism"],
+answer: 1,
+explanation: "Persistent oedema, particularly of the face and hands, can be a sign of pre-eclampsia."
+},
+{
+q: "What is the commonest source of underlying neoplasm associated with malignant acanthosis nigricans?",
+options: ["Lung", "Breast", "Gastrointestinal tract (stomach most frequently)", "Kidney"],
+answer: 2,
+explanation: "By far the commonest site of underlying neoplasm is the gastrointestinal tract (70–90%), most frequently gastric adenocarcinoma."
+},
+{
+q: "What is the diagnostic significance of a positive Nikolsky sign in bullous diseases?",
+options: ["It confirms the presence of systemic inflammation.", "It may be used to study the early changes in diseases in which it is characteristic.", "It confirms a diagnosis of delayed pressure urticaria.", "It is evidence of an active stage of Behçet disease."],
+answer: 1,
+explanation: "The Nikolsky and Koebner phenomena may be used to study the early changes in diseases in which they are characteristic and can be of value in the diagnosis of pemphigus when patients are already on treatment and immunofluorescent techniques are not available [3, 8]."
+},
+{
+q: "What is the name of the rare disorder characterized by hyperhidrosis of the nose and associated skin changes, which usually resolves around puberty?",
+options: ["Granulosis rubra nasi", "Ross syndrome", "Frey syndrome", "Eccrine syringosquamous metaplasia"],
+answer: 0,
+explanation: "Granulosis rubra nasi is a rare disorder characterised by hyperhidrosis of the nose and associated skin changes."
+},
+{
+q: "What specific factor of the skin, when reduced in humidity, causes the stratum corneum to become brittle and inelastic?",
+options: ["Subcutaneous fat", "Hydration of the stratum corneum", "Dermal collagen density", "Eccrine gland density"],
+answer: 1,
+explanation: "Environmental temperature is also important, as is humidity, the stratum corneum becoming brittle and inelastic when humidity is reduced [20]."
+},
+{
+q: "Which three features characterize the Ehlers–Danlos syndromes (EDS)?",
+options: ["Joint hypermobility, skin hyperextensibility, tissue fragility", "Osteoporosis, blue sclerae, deafness", "Scleroderma-like changes, atherosclerosis, cataracts", "Aortic root aneurysm, ectopia lentis, skeletal abnormalities"],
+answer: 0,
+explanation: "The Ehlers–Danlos syndromes (EDS) are characterized by joint hypermobility, skin hyperextensibililty and tissue fragility."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Granulomatous Disorders of the Skin Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Granuloma Annulare (GA) is defined by granulomatous annular plaques, nodules or papules containing foci of altered collagen surrounded by which two cell types?",
+options: ["Plasma cells and mast cells", "Neutrophils and giant cells", "Histiocytes and lymphocytes", "Epithelioid cells and foam cells"],
+answer: 2,
+explanation: "Granuloma annulare (GA) is defined by granulomatous annular plaques, nodules or papules containing foci of altered collagen surrounded by histiocytes and lymphocytes [1]."
+},
+{
+q: "What is the documented population prevalence of Granuloma Annulare (GA) in North America?",
+options: ["0.4%", "0.06%", "1.2%", "0.04%"],
+answer: 1,
+explanation: "The population prevalence is documented as 0.06% with an annualised incidence of 0.04% in North America [2]."
+},
+{
+q: "Generalised Granuloma Annulare (GA) occurs more commonly in adults with a mean age around which range in most series?",
+options: ["20 years of age", "35 years of age", "50 years of age", "75 years of age"],
+answer: 2,
+explanation: "Generalised GA occurs more commonly in adults with a mean around 50 years of age in most series [2-6]."
+},
+{
+q: "Compared to men, how much more common is Granuloma Annulare (GA) in women?",
+options: ["Slightly more common (1.2:1)", "At least twice as common (2:1)", "Three times as common (3:1)", "Equally common"],
+answer: 1,
+explanation: "GA is at least twice as common in women as in men [3, 7]."
+},
+{
+q: "Which specific clinical type of Granuloma Annulare (GA) is seen predominantly in children?",
+options: ["Generalised GA", "Localised GA", "Perforating GA", "Subcutaneous (deep) GA"],
+answer: 3,
+explanation: "Subcutaneous (deep) GA is seen predominantly in children [2]."
+},
+{
+q: "Perforating Granuloma Annulare (GA) is reported to be more common among which specific ethnic group?",
+options: ["African Americans", "Ethnic Hawaiians", "Han Chinese", "South Asians"],
+answer: 1,
+explanation: "There does not appear to be any racial predilection for GA, except for perforating GA, which is more common among ethnic Hawaiians [3, 8, 9]."
+},
+{
+q: "What is the adjusted odds ratio reported for coexistent Type 1 and Type 2 Diabetes Mellitus with Granuloma Annulare (GA) in the largest study (5137 individuals)?",
+options: ["1.0", "1.67", "2.55", "4.0"],
+answer: 1,
+explanation: "The largest study to date involving 5137 individuals with GA [10] presented an adjusted odds ratio of 1.67 [3]."
+},
+{
+q: "Localised and generalised Granuloma Annulare have been reported in association with autoimmune thyroiditis and which specific systemic condition?",
+options: ["Systemic Lupus Erythematosus", "Uveitis", "Hyperlipidaemia", "Psoriasis"],
+answer: 2,
+explanation: "GA is associated with an increased odds ratio of coexistent type 1 and type 2 diabetes mellitus [10, 11], hyperlipidaemia and hypothyroidism [3]."
+},
+{
+q: "Which cutaneous feature is often observed in Granuloma Annulare following chronic sun exposure?",
+options: ["A clear photo-distribution over the 'V' of the neck and shoulders", "Hyperkeratosis and scaling", "Central atrophy and ulceration", "Perilesional blistering"],
+answer: 0,
+explanation: "Sunlight exposure has been implicated in seasonal GA  and, more obviously, in cases where there is a clear photo-distribution over the ‘V’ of the neck and shoulders (Figure 95.2) [9, 91–94]."
+},
+{
+q: "The histological hallmark feature of Granuloma Annulare (GA) is classified as what?",
+options: ["Spongiotic vesicles", "Necrobiotic palisading granuloma", "Epithelioid granulomas of sarcoidal type", "Dense perivascular plasma cell infiltrate"],
+answer: 1,
+explanation: "The most characteristic histological feature in GA is the necrobiotic palisading granuloma [10]."
+},
+{
+q: "Immunological investigations have identified what type of immune response in the lesional tissue of Granuloma Annulare?",
+options: ["T-helper-1 dominant response", "B-cell humoral response", "Mixed T-helper-1/T-helper-2/Janus kinase-driven immune response", "Predominantly IgE-mediated response"],
+answer: 2,
+explanation: "Immunological investigations have identified a mixed T-helper-1/ T-helper-2/Janus kinase-driven immune response in lesional tissue of GA compared with healthy controls [6, 12]."
+},
+{
+q: "Which cytokine is reported to be elevated in gene expression analysis of Granuloma Annulare lesions?",
+options: ["Interleukin 2 (IL-2)", "Interleukin 31 (IL-31)", "Interleukin 17 (IL-17)", "Interleukin 10 (IL-10)"],
+answer: 1,
+explanation: "Cytokines including tumour necrosis factor $\\alpha$ (TNF-$\\alpha$), interleukin 1B (IL-1B), Janus kinase 3, IL-4, IL-13, IL-31 and IL-12/23p40 are elevated in gene expression analysis [6, 12]."
+},
+{
+q: "Which specific viral infection has been linked to Granuloma Annulare, especially involving reactivation?",
+options: ["Human Papillomavirus (HPV)", "Hepatitis A", "Varicella/zoster", "Measles"],
+answer: 2,
+explanation: "A miscellany of infections and infestations have been linked; these include scabies [13], hepatitis B [14], Mycobacterium tuberculosis [15, 16], human papillomavirus [17], varicella/zoster [46–54], Epstein–Barr virus [18, 19], parvovirus B19 [20], hepatitis C [21], HIV [59–70] and Borrelia burgdorferi [71–73] [6, 7]."
+},
+{
+q: "A recent publication reported that Granuloma Annulare was found in almost 4% of rheumatology patients treated with which specific class of biologic medications?",
+options: ["IL-17 inhibitors", "TNF-$\\alpha$ blockers", "B-cell depleting agents (e.g., Rituximab)", "IL-12/23 inhibitors"],
+answer: 1,
+explanation: "A recent publication from Greece reported that GA was found in almost 4% of rheumatology patients treated with TNF-$\\alpha$ blockers [8]."
+},
+{
+q: "Which histological pattern of Granuloma Annulare is often the most challenging to diagnose, lacking well-formed areas of necrobiosis?",
+options: ["Necrobiotic palisading granuloma", "Sarcoidal pattern", "Interstitial or diffuse pattern", "Perforating pattern"],
+answer: 2,
+explanation: "The interstitial or diffuse pattern (Figure 95.4) is often the most challenging to diagnose histologically, in which well-formed areas of necrobiosis are lacking [22]."
+},
+{
+q: "In distinguishing Subcutaneous (deep) GA from a true rheumatoid nodule, what is the most useful histological feature?",
+options: ["Loss of elastic fibres", "Presence of T-helper (CD4+) cells", "Alcian blue-stained mucin", "Presence of multinucleated giant cells"],
+answer: 2,
+explanation: "Alcian blue-stained mucin is the most useful distinguishing feature, contrasting with a more eosinophilic degeneration of collagen with increased fibrin in a true rheumatoid nodule [23]."
+},
+{
+q: "Perforating Granuloma Annulare (GA) is histologically characterized by the extrusion of which substance through the epidermis or follicular infundibula?",
+options: ["Epithelioid cells", "Immunoreactants (IgM/C3)", "Necrobiotic collagen", "Plasma cells and eosinophils"],
+answer: 2,
+explanation: "In perforating GA (Figure 95.6), superficial zones of necrobiotic collagen are extruded through the epidermis or follicular infundibula [24]."
+},
+{
+q: "In Granuloma Annulare (GA), adipophilin staining typically shows what pattern?",
+options: ["Limited to extracellular areas in zones of damaged collagen", "Only intracellular staining in histiocytes", "Both extracellular and intracellular adipophilin staining", "Complete absence of staining"],
+answer: 2,
+explanation: "In GA there is both extracellular and intracellular adipophilin staining, whereas this is limited to extracellular areas in the zones of damaged collagen in necrobiosis lipoidica [24, 25]."
+},
+{
+q: "What is the predominant phenotype of the T cells comprising the perivascular lymphocytic component often seen in Granuloma Annulare?",
+options: ["T-helper phenotype (CD4+)", "Cytotoxic T cells (CD8+)", "B lymphocytes", "Regulatory T cells (Tregs)"],
+answer: 0,
+explanation: "A useful clue to GA is often an additional perivascular lymphocytic component which comprises mainly T-helper phenotype (CD4+) [13, 124–126]."
+},
+{
+q: "Which HLA allele has an increased prevalence among individuals with generalised Granuloma Annulare compared with controls?",
+options: ["HLA-A*32:01", "HLA-B*1502", "HLA-Bw35", "HLA-DR4"],
+answer: 2,
+explanation: "There is an increased prevalence of HLA-Bw35 among individuals with generalised GA compared with controls or those with localised GA [26]."
+},
+{
+q: "Localised Granuloma Annulare accounts for approximately what proportion of all GA cases?",
+options: ["10–15%", "About one-third", "About three-quarters", "Less than 5%"],
+answer: 2,
+explanation: "Localised GA. This accounts for about three-quarters of cases [27]."
+},
+{
+q: "Which clinical variant of Granuloma Annulare is the commonest form seen in HIV patients?",
+options: ["Localised GA", "Perforating GA", "Subcutaneous GA", "Generalised or disseminated GA"],
+answer: 3,
+explanation: "Generalised or disseminated GA... Interestingly, it is the commonest form seen in HIV patients [20, 166–168]."
+},
+{
+q: "Subcutaneous Granuloma Annulare lesions typically occur predominantly on which two anatomical areas?",
+options: ["Dorsa of the hands and feet", "Face and neck", "Scalp and legs (pretibial region)", "Trunk and abdomen"],
+answer: 2,
+explanation: "Lesions are nodular and occur predominantly on the scalp and legs, particularly in the pretibial region [28]."
+},
+{
+q: "What specific change is seen in Perforating Granuloma Annulare (GA) lesions before they discharge clear, viscous fluid?",
+options: ["They develop yellowish centres", "They become deep purple nodules", "They rapidly ulcerate without prior change", "They become covered in thick scale"],
+answer: 0,
+explanation: "Localised or generalised papules develop yellowish centres and discharge a little clear, viscous fluid [28]."
+},
+{
+q: "According to a postal questionnaire survey by Wells and Smith, what percentage of Granuloma Annulare patients saw their lesions resolve within 2 years?",
+options: ["10%", "30%", "50%", "75%"],
+answer: 2,
+explanation: "A postal questionnaire survey carried out by Wells and Smith [1] revealed that in about 50% of patients the lesions resolved within 2 years [29]."
+},
+{
+q: "Which treatment modality, primarily for generalised disease, appears to give the best results for Granuloma Annulare, showing 50% clearance in one retrospective study?",
+options: ["Intralesional corticosteroids", "PUVA", "Topical tacrolimus", "Oral methotrexate"],
+answer: 1,
+explanation: "For generalised disease, PUVA appears to give the best results [230–238], with one retrospective study of 33 patients showing 50% clearance and a further 31% good to moderate improvement [30]."
+},
+{
+q: "Necrobiosis lipoidica (NL) is clinically characterized by which features?",
+options: ["Hyperkeratotic papules resembling fish scales", "Well-demarcated waxy red-brown plaques with an atrophic yellow centre", "Diffuse skin hardening and thickening (sclerodermoid)", "Annular, migrating, red bands ('wood-grain' appearance)"],
+answer: 1,
+explanation: "Necrobiosis lipoidica is a distinctive skin disorder characterised clinically by well-demarcated waxy red-brown plaques with an atrophic centre, most commonly located on the shins [31]."
+},
+{
+q: "What is the reported prevalence range of Necrobiosis Lipoidica in patients with diabetes?",
+options: ["0.01%–0.05%", "0.3%–1.2%", "5%–10%", "15%–20%"],
+answer: 1,
+explanation: "In patients with diabetes, reported prevalences range from 0.3% [32] to 1.2% [2] [33]."
+},
+{
+q: "In patients with Necrobiosis Lipoidica associated with type 1 diabetes, the age of onset is typically seen in which decade?",
+options: ["First decade (Childhood)", "Third decade (Young adulthood)", "Fourth decade (Early middle age)", "Sixth decade (Later adulthood)"],
+answer: 1,
+explanation: "When associated with type 1 diabetes, it is seen at a younger age (third decade) than in type 2 or those without diabetes (fourth decade) [33]."
+},
+{
+q: "What is the female to male ratio reported for Necrobiosis Lipoidica?",
+options: ["1:1 (Equal)", "2:1", "3:1", "5:1"],
+answer: 2,
+explanation: "The female to male ratio is 3 : 1 [1, 34]."
+},
+{
+q: "Diabetic patients who have Necrobiosis Lipoidica are reported to be at a higher risk of which two specific complications compared to diabetics who do not?",
+options: ["Neuropathy and stroke", "Peripheral vascular disease and amputation", "Retinopathy and nephropathy", "Carditis and polyarthritis"],
+answer: 2,
+explanation: "There is some evidence that diabetic patients who have necrobiosis lipoidica are at higher risk of retinopathy and nephropathy than diabetics who do not [6-8, 35]."
+},
+{
+q: "Histologically, areas of necrobiosis in Necrobiosis Lipoidica (NL) associated with diabetes are characterized as being what, compared to Granuloma Annulare (GA)?",
+options: ["Less extensive and well-defined", "More extensive and less well-defined", "Limited only to the epidermis", "Containing abundant mucin, contrasting with GA"],
+answer: 1,
+explanation: "Areas of necrobiosis are more common in necrobiosis lipoidica associated with diabetes and are usually more extensive and less well-defined than in GA [14, 36]."
+},
+{
+q: "What pathological change is often evident in deeper dermal blood vessels in Necrobiosis Lipoidica histology?",
+options: ["Fibrinoid necrosis and thrombosis", "Intimal thickening and narrowing of the lumen", "Perivascular lymphohistiocytic cuffing only", "Complete absence of vessels"],
+answer: 1,
+explanation: "Deeper dermal blood vessels often show intimal thickening (which can be highlighted by periodic acid–Schiff stain) and narrowing of the lumen (Figure 95.15) [15]."
+},
+{
+q: "What is the typical location where Necrobiosis Lipoidica lesions begin?",
+options: ["The trunk", "The pretibial skin", "The palms and soles", "The face and scalp"],
+answer: 1,
+explanation: "Typical lesions occur on the pretibial skin, and begin as a firm, dull red papule or plaque [13, 17]."
+},
+{
+q: "What is the principal complication affecting up to 35% of Necrobiosis Lipoidica patients?",
+options: ["Malignant transformation (Squamous cell carcinoma)", "Ulceration", "Severe hyperpigmentation", "Digital vasculopathy"],
+answer: 1,
+explanation: "Ulceration is the principal complication, affecting up to 35% of patients (Figure 95.20) [1, 37]."
+},
+{
+q: "Which specific complication has been reported to develop rarely in longstanding Necrobiosis Lipoidica lesions?",
+options: ["Basal cell carcinoma", "Squamous cell carcinoma", "Melanoma", "Sarcoma"],
+answer: 1,
+explanation: "Squamous cell carcinoma may develop in longstanding lesions [45, 51–58]."
+},
+{
+q: "Diuretics and leg elevation are ineffective treatments for lipoedema, but which intervention is effective and should be encouraged for localized hyperhidrosis?",
+options: ["Botulinum toxin injection", "Sympathectomy", "Iontophoresis", "Subcutaneous curettage"],
+answer: 2,
+explanation: "One of the more satisfactory methods of controlling hyperhidrosis of the hands and feet is by iontophoresis, using either tap water or anticholinergic drugs." 
+},
+{
+q: "In the treatment ladder for Necrobiosis Lipoidica, which topical agent, along with topical steroids, is considered a first-line therapy?",
+options: ["Topical tacrolimus", "Topical imiquimod", "Topical antifungals", "Topical tretinoin"],
+answer: 0,
+explanation: "First line treatments include No treatment, Topical steroids, Intralesional steroids, and Topical tacrolimus [38]."
+},
+{
+q: "Cutaneous disease in Crohn patients manifests most commonly as which type of associated disorder?",
+options: ["Metastatic Crohn disease (granulomatous ulcers)", "Reactive inflammatory disorder (e.g., erythema nodosum, pyoderma gangrenosum)", "Direct extension (sinuses, abscesses)", "Nutritional deficiency effects (e.g., acrodermatitis enteropathica)"],
+answer: 1,
+explanation: "Cutaneous disease is common in patients with Crohn disease but manifests most commonly as an associated reactive inflammatory disorder such as aphthous ulcers, erythema nodosum and pyoderma gangrenosum (Chapter 49) or from the effects on the skin of nutritional deficiency (Chapter 61) [18]."
+},
+{
+q: "Granulomatous involvement of the skin in Crohn disease may occur by direct extension, particularly in which four anatomical areas?",
+options: ["Scalp, chest, elbows, knees", "Lips, perineum, umbilicus, and sites of surgery/stoma", "Palms, soles, trunk, face", "Periorbital area, digits, lower legs, nails"],
+answer: 1,
+explanation: "Granulomatous involvement of the skin may occur by direct extension of Crohn disease particularly in the lips, perineum, umbilicus and at the sites of surgery or around a stoma [19]."
+},
+{
+q: "What specific clinical description is typical for Metastatic Crohn disease fissures?",
+options: ["Annular, migratory plaques", "'String of pearls' pattern", "'Knife-cut fissures'", "Cobblestone appearance"],
+answer: 2,
+explanation: "‘Knife-cut fissures’ are typical for metastatic Crohn disease (Figure 95.25) [39]."
+},
+{
+q: "In a case series of vulval Crohn disease, granulomas were present in only 5 of 13 patients. What percentage is this?",
+options: ["25%", "38%", "50%", "75%"],
+answer: 1,
+explanation: "It should be noted, however, that in a case series of vulval Crohn disease granulomas were present in only 5 of 13 (38%) patients [3, 20]."
+},
+{
+q: "What is the recommended approach for investigating a patient with Granuloma Annulare if the clinical history and examination are suggestive of specific comorbidities?",
+options: ["Immediate high-dose systemic corticosteroids", "Investigation for diabetes, thyroid disease, malignancy and/or hyperlipidaemia", "Serial biopsies every 6 months to monitor progression", "Only long-term prophylactic antiviral therapy"],
+answer: 1,
+explanation: "Investigation for diabetes, thyroid disease, malignancy and/or hyperlipidaemia is probably necessary if clinical history and examination are suggestive [40]."
+},
+{
+q: "What treatment for localized Granuloma Annulare, despite the risk of permanent scarring or atrophy, may be appropriate for symptomatic lesions?",
+options: ["Systemic dapsone", "PUVA", "Cryotherapy and intralesional steroid injection", "Narrow-band UVB phototherapy"],
+answer: 2,
+explanation: "Cryotherapy and intralesional steroid injection  may be appropriate for symptomatic localised lesions although the risk of permanent scarring or atrophy is significant [30]."
+},
+{
+q: "What specific change may occur at the periphery of lesions of Necrobiosis Lipoidica?",
+options: ["Comedo-like plugs", "Pustules (sterile)", "Telangiectasia is only central", "Hypertrophic scarring"],
+answer: 0,
+explanation: "Comedo-like plugs may occur at the periphery of lesions [17, 41]."},
+{
+q: "In the histological analysis of necrobiotic palisading granulomas characteristic of Granuloma Annulare, a central zone of degenerate collagen is surrounded by histiocytes and lymphocytes, often with variable numbers of what specific cells?",
+options: ["Plasma cells", "Eosinophils", "Multinucleated giant cells", "Foam cells (Touton type)"],
+answer: 2,
+explanation: "They [Necrobiotic palisading granulomas] are characterised by a central zone of degenerate (necrobiotic) collagen surrounded by histiocytes and lymphocytes, commonly in a radial or palisaded arrangement, with variable numbers of multinucleated giant cells [42]."
+},
+{
+q: "In Granuloma Annulare, what specific connective tissue component shows a marked reduction or absence in the necrobiotic foci?",
+options: ["Fibrin", "Collagen Type I", "Elastic fibres", "Reticulin"],
+answer: 2,
+explanation: "There is also a marked reduction in or absence of elastic fibres [42]."}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

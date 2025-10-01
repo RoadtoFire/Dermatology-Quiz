@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Melanoma Clinicopathology Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "Melanoma accounts for what percentage of all skin cancers, while simultaneously being responsible for 80% of skin cancer deaths?",
+options: ["4%", "10%", "25%", "50%"],
+answer: 0,
+explanation: "Melanoma (MM), which only represents 4% of skin cancers, accounts for 80% of skin cancer deaths [1]."
+},
+{
+q: "Which world regions currently record the highest incidence rates of invasive melanoma, reaching up to 70 cases per 100,000 inhabitants per year?",
+options: ["Asia and Africa", "Northern Europe", "Australia and New Zealand", "Southern Mediterranean"],
+answer: 2,
+explanation: "The highest incidence rates are currently recorded in Australia and New Zealand with up to 70 cases per 100 000 inhabitants per year [2]."
+},
+{
+q: "In high-incidence countries, up to approximately what age is the incidence of melanoma generally higher in women than men?",
+options: ["30 years", "50 years", "65 years", "85 years"],
+answer: 1,
+explanation: "The incidence is generally higher in women than men up to the age of approximately 50 years, after which higher rates prevail in men [2]."
+},
+{
+q: "What behavioral trend is generally attributed to the worldwide rising incidence of melanoma over the past five decades in developed countries?",
+options: ["Increased occupational sun exposure", "Increased recreational sun exposure", "Widespread use of sunbeds", "Improved diagnostic screening rates"],
+answer: 1,
+explanation: "The incidence of MM has been rising worldwide in developed countries over the past five decades, usually attributed to an increase in recreational sun exposure [3]."
+},
+{
+q: "In Australia, what was the approximate mortality rate for melanoma per 100,000 per year in males during the 2013–2015 period?",
+options: ["1.4", "2.53", "3.4", "5.72"],
+answer: 3,
+explanation: "In Australia, mortality rates were around 5.72/100 000 and 2.53/100 000 per year in males and females, respectively, during the 2013–2015 period [4, 5]."
+},
+{
+q: "Although uncertain, other estimations consider that what percentage of melanomas arise from normal skin, rather than from a pre-existing naevus?",
+options: ["20%", "50%", "80%", "95%"],
+answer: 2,
+explanation: "Other estimations consider that 80% of melanomas arise from normal skin [6]."
+},
+{
+q: "Common acquired naevi typically show a single activating mutation in which signaling pathway?",
+options: ["NF1 pathway", "RAS pathway", "MAPK pathway", "BAP1 pathway"],
+answer: 2,
+explanation: "Common naevi typically showed a single activating mutation in the MAPK pathway, most commonly the BRAF V600E mutation [7]."
+},
+{
+q: "Which specific mutation is considered an ‘intermediate’ abnormality that is one of the earliest secondary alterations observed in the progression towards melanoma in situ, following driver mutations?",
+options: ["NRAS mutation", "NF1 mutation", "TERT promoter mutation", "CDKN2A mutation"],
+answer: 2,
+explanation: "TERT promoter mutations are the earliest secondary alterations, already emerging in intermediate lesions and MM in situ [7, 8]."
+},
+{
+q: "For large congenital melanocytic naevi (defined by a largest diameter >20 cm), the lifetime risk of malignant transformation has been estimated to be between 5 and 15%, but is probably lower, around what percentage?",
+options: ["0.5%", "2.5–2.8%", "7.5–10%", "15–20%"],
+answer: 1,
+explanation: "For large CMN (defined by a largest diameter >20 cm), the lifetime risk of MM transformation... is probably lower (around 2.5–2.8%) [9-11]."
+},
+{
+q: "The malignant transformation of large congenital melanocytic naevi (CMN) most often occurs during which period of life?",
+options: ["Adulthood (30–50 years)", "Later life (>60 years)", "Childhood", "Adolescence"],
+answer: 2,
+explanation: "Malignant transformation of large CMN most often occurs during childhood [9, 37–39, 42, 45]."
+},
+{
+q: "Which gene mutation is the most common genetic hit underlying the pathogenesis of Congenital Melanocytic Naevi (CMN)?",
+options: ["BRAF V600E", "NRAS mutation", "CDKN2A mutation", "BAP1 mutation"],
+answer: 1,
+explanation: "NRAS mutation is the most common genetic hit underlying CMN pathogenesis [9, 46–48]."
+},
+{
+q: "A high naevus count (100–120 common naevi) is associated with an approximate how many-fold increased risk of melanoma compared to having fewer than 15 naevi?",
+options: ["Twofold", "Fourfold", "Sevenfold", "Fifteenfold"],
+answer: 2,
+explanation: "For example, a high naevus count (100–120 common naevi) is associated with an approximate sevenfold increased risk of MM compared to having fewer than 15 naevi [12, 13]."
+},
+{
+q: "What is the best known high-risk locus for melanoma susceptibility, conferring a very high risk of MM and leading to familial aggregation?",
+options: ["MC1R gene", "BAP1 gene", "CDKN2A gene", "TERT promoter gene"],
+answer: 2,
+explanation: "The cyclin-dependent kinase (CDK) inhibitor 2A gene (CDKN2A)... is the best known high-risk locus for MM susceptibility [14]."
+},
+{
+q: "Germline mutations in CDKN2A are found in approximately what percentage of individuals with familial melanoma?",
+options: ["10%", "40%", "67%", "80%"],
+answer: 1,
+explanation: "CDKN2A mutations are found in approximately 40% of individuals with familial MM [14, 15]."
+},
+{
+q: "Besides melanoma, which specific internal cancer is frequently reported as being in excess in patients with CDKN2A mutations?",
+options: ["Renal cell carcinoma", "Pancreatic cancer", "Lung adenocarcinoma", "Colorectal cancer"],
+answer: 1,
+explanation: "An excess of pancreatic [16, 17], upper digestive cancers and cancer involving the respiratory tract, and even more rarely breast cancers, has also been reported [20, 79–82]."
+},
+{
+q: "Germline mutations in the BAP1 gene predispose carriers to which hereditary cancer predisposition syndrome phenotype?",
+options: ["Familial atypical multiple mole melanoma syndrome (FAMMM)", "BAP1 hereditary cancer predisposition syndrome", "Nevoid basal cell carcinoma syndrome", "PTEN hamartoma tumour syndrome"],
+answer: 1,
+explanation: "The clinical phenotype of BAP1 hereditary cancer predisposition syndrome includes uveal MM (UM), mesothelioma, CM, renal cell carcinoma and atypical melanocytic tumours/naevi [18-20]."
+},
+{
+q: "Which specific feature is characteristic of the clinical presentation of BAP1-inactivated naevi in mutation carriers?",
+options: ["Large size (>5mm) with irregular borders", "Multiple, skin-coloured to reddish-brown, dome-shaped to pedunculated papules", "Widespread lentigines on sun-exposed areas", "Telangiectasia and atrophy"],
+answer: 1,
+explanation: "BAP1-inactivated naevi... clinical presentation is distinctive with multiple, skin-coloured to reddish-brown, dome-shaped to pedunculated papules [19, 21]."
+},
+{
+q: "Which low penetrance gene, a key regulator of skin pigmentation, is associated with a switch from eumelanin to phaeomelanin production, doubling the risk of developing melanoma when variant alleles are carried?",
+options: ["TERT", "CDK4", "MC1R", "MITF"],
+answer: 2,
+explanation: "The melanocortin-1 receptor (MC1R) gene, a key regulator of skin pigmentation... is considered as a moderate-risk gene for MM. Variant MC1R alleles have been shown to double the risk of developing MM [22, 23]."
+},
+{
+q: "The E318K variant in the MITF gene confers a three- to fivefold increased risk of melanoma and an increased risk of which other specific cancer?",
+options: ["Prostate cancer", "Renal cell carcinoma", "Thyroid carcinoma", "Colorectal cancer"],
+answer: 1,
+explanation: "Carriers of the E318K variant have a three- to fivefold increased risk of MM [24]. The mutation has also been detected in patients affected by multiple primary MM or presenting with both MM and renal cell carcinoma [24]."
+},
+{
+q: "What type of somatic mutations are significantly elevated in melanoma compared with internal cancers, supporting UV exposure as a risk factor?",
+options: ["Frame-shift mutations", "UVR signature mutations (C>T)", "Deletion mutations", "Translocation mutations"],
+answer: 1,
+explanation: "MM has been shown to contain significantly elevated numbers of UVR signature mutations compared with internal cancers [25]. Sun-exposed MM had markedly more UVR-like C>T somatic mutations compared with sun-shielded MM [25]."
+},
+{
+q: "Epidemiological data shows that melanoma incidence and mortality among white people correlate inversely with the latitude of residence and the dose of which environmental factor?",
+options: ["Pollution levels", "Temperature variability", "UV radiation", "Socioeconomic status"],
+answer: 2,
+explanation: "Demographic data have indicated that, within countries, MM incidence and mortality among white people correlate inversely with the latitude of residence and the dose of UV radiation [26]."
+},
+{
+q: "Trunk melanomas are preferentially associated with which pattern of sun exposure?",
+options: ["Chronic, continuous exposure", "Intermittent patterns of sun exposure", "Therapeutic UV exposure", "UV exposure during infancy only"],
+answer: 1,
+explanation: "Trunk MM are preferentially associated with intermittent patterns of sun exposure while head and neck MM, like lentigo maligna, are preferentially associated with chronic patterns of sun exposure [27]."
+},
+{
+q: "In meta-analysis studies, which period of life was associated with the highest risk of cutaneous melanoma (CM) following even a single sunburn episode?",
+options: ["Infancy (0–2 years)", "Childhood", "Adolescence", "Adulthood"],
+answer: 1,
+explanation: "The risk was highest in childhood (1.9 times), followed by adolescence (1.6 times) and adulthood (1.4 times) [28]."
+},
+{
+q: "The first use of artificial UV sources (sunbeds) before what age is associated with a higher risk of melanoma?",
+options: ["18 years", "25 years", "35 years", "45 years"],
+answer: 2,
+explanation: "The first use of sunbeds before the age of 35 years is also associated with a higher risk [29]."
+},
+{
+q: "Which histoclinical subtype of melanoma is understood to have virtually no horizontal growth phase and rapidly progresses to the vertical phase, leading to a poorer prognosis?",
+options: ["Superficial spreading melanoma (SSM)", "Lentigo maligna melanoma (LMM)", "Nodular melanoma (NM)", "Acral lentiginous melanoma (ALM)"],
+answer: 2,
+explanation: "At the other end of the spectrum, NM have virtually no horizontal phase and turn rapidly into vertical progression. In this regard, many studies have confirmed that NM have a poorer prognosis than the other histoclinical subtypes [11]."
+},
+{
+q: "Melanoma development along the RAS-RAF-MEK-ERK pathway, resulting in aberrant activation of the MAPK pathway, is present in over what percentage of primary cutaneous melanomas?",
+options: ["40%", "60%", "80%", "95%"],
+answer: 2,
+explanation: "Mutations in proteins along the RAS-RAF-MEK-ERK pathway resulting in the aberrant activation of the mitogen-activated protein kinase (MAPK) pathway are present in the most common MM histoclinical subtypes, covering over 80% of primary MM [30]."
+},
+{
+q: "Which gene mutation is the most frequently activated oncogene in cutaneous melanoma (CM)?",
+options: ["NF1", "NRAS", "KIT", "BRAF"],
+answer: 3,
+explanation: "The three most frequently activated oncogenes in CM are BRAF (40–50%), NRAS (15–28%) and NF1 (14%) [48, 215–217]."
+},
+{
+q: "Which specific melanoma subtype usually lacks activating mutations in the MAPK pathway but instead often displays mutually exclusive kinase fusions (e.g., ROS1, ALK)?",
+options: ["Nodular melanoma (NM)", "Desmoplastic MM", "Spitzoid MM (Malignant Spitz tumours)", "Acral lentiginous melanoma (ALM)"],
+answer: 2,
+explanation: "Malignant Spitz tumours (Spitzoid MM) also usually lack mutations in the MAPK pathway and instead display mutually exclusive kinase fusions of ROS1, ALK, BRAF, NTRK1, NTRK3, MET, RET [31]."
+},
+{
+q: "Alterations in which heterotrimeric G proteins are found in up to 50% of Uveal Melanoma (UM) tumors?",
+options: ["GNAQ or GNA11", "GNA12 or GNA13", "NF1 or NRAS", "BAP1 or SF3B1"],
+answer: 0,
+explanation: "Alterations in the heterotrimeric G proteins (GNAQ) or GNA11... are found in up to 50% of the tumours [32]."
+},
+{
+q: "The 'E' recently added to the ABCD algorithm (making it ABCDE) denotes which characteristic of the lesion?",
+options: ["Elevation", "Extent of spread", "Evolution", "Epidermal involvement"],
+answer: 2,
+explanation: "More recently, the addition of ‘E’ to denote lesion ‘Evolution’ has been added to the algorithm [33]."
+},
+{
+q: "The diagnostic strategy relying on recognizing any object that does not fit the few dominant patterns of naevi of a given individual is known as what sign?",
+options: ["Nikolsky sign", "Ugly duckling (UD) sign", "Pathergy phenomenon", "Koebner phenomenon"],
+answer: 1,
+explanation: "A naevus which does not fit into any of the few dominant patterns of naevi of a given individual deserves attention... This ‘ugly duckling’ (UD) sign... is now widely recognised as a major sign for MM suspicion [34]."
+},
+{
+q: "Dermoscopy improves diagnostic accuracy for melanoma compared with the unaided eye by increasing sensitivity by what approximate percentage range?",
+options: ["5–10%", "10–27%", "30–50%", "Over 60%"],
+answer: 1,
+explanation: "Dermoscopy... has been shown to improve the diagnostic accuracy for MM in comparison with inspection by the unaided eye with a 10–27% increase in sensitivity [35]."
+},
+{
+q: "Which clinical subtype of melanoma usually corresponds to the fast-growing subgroup, often presenting as a regular, symmetrical, elevated, dome-shaped papulo-nodule?",
+options: ["Superficial spreading melanoma (SSM)", "Nodular melanoma (NM)", "Lentigo maligna melanoma (LMM)", "Acral lentiginous melanoma (ALM)"],
+answer: 1,
+explanation: "Between 10 and 20% of MM may present as a regular, symmetrical, elevated, dome-shaped papulo-nodule... NM belong to the fast-growing subgroup of MM and are therefore usually thick tumours at diagnosis [36]."
+},
+{
+q: "What term is used for the strictly intraepidermal phase of Lentigo Maligna Melanoma (LMM), often mistaken for a solar lentigo in the elderly?",
+options: ["Amelanotic melanoma", "Lentigo maligna (Hutchinson’s melanotic freckle)", "Spitzoid naevus", "Blue naevus"],
+answer: 1,
+explanation: "This situation is challenging since MM, especially in the early intraepidermal phase known as a lentigo maligna (Hutchinson’s melanotic freckle; melanosis circumscripta precancerosa of Dubreuilh), can be mistaken for a solar lentigo [37]."
+},
+{
+q: "Acral Lentiginous Melanoma (ALM) accounts for what percentage of melanomas in white-skinned individuals, contrasting with a much higher proportion in dark-skinned populations?",
+options: ["<1%", "2–3%", "5–10%", "20–30%"],
+answer: 1,
+explanation: "This form [subungual melanoma, a type of ALM] represents approximately 2–3% of MM in white-skinned individuals but a higher proportion in darker-skinned populations [38]. ALM frequency differs by race ranging from 2% to 10% of MM in white to 60% to 72% in dark-skinned populations [39]."
+},
+{
+q: "In subungual melanoma (ALM), what sign involves pigmentation extending to the adjacent skin?",
+options: ["Nikolsky sign", "Hutchinson’s sign", "Koebner phenomenon", "Cuff sign"],
+answer: 1,
+explanation: "Later, symptoms become prominent with Hutchinson’s sign (pigmentation in the adjacent skin) and inflammatory or pigmented paronychia being seen [38]."
+},
+{
+q: "Amelanotic melanomas may easily be missed by clinicians because the diagnosis of MM is often suggested by which feature?",
+options: ["Ulceration", "Abnormal pigmentation", "Rapid growth (nodularity)", "Associated lymphadenopathy"],
+answer: 1,
+explanation: "As the diagnosis of MM is often suggested by abnormal pigmentation, amelanotic MM can be easily missed even by the most experienced of clinicians [40]."
+},
+{
+q: "What pathological feature is typically unusual in most benign naevi, but is an important criterion for malignancy in melanoma, referring to the upward individual migration of atypical melanocytes?",
+options: ["Nuclear pleomorphism", "Pagetoid spread", "Loss of maturation gradient", "Presence of multinucleated giant cells"],
+answer: 1,
+explanation: "Another criterion for malignancy is the upward individual migration of atypical melanocytes (pagetoid spread) within the epidermis, which is unusual in most benign naevi [41]."
+},
+{
+q: "Histologically, the architecture of melanoma is distinct from a naevus by the lack of which top-down morphological gradient?",
+options: ["Cytological homogeneity", "Melanocytic clustering", "Maturation gradient (from epithelioid to neuroid)", "Horizontal growth phase"],
+answer: 2,
+explanation: "At the dermal level, the architecture of MM is distinct from a naevus by the lack of so-called maturation gradient, which is a top-down morphological gradient from epithelioid to neuroid [42]."
+},
+{
+q: "Which histoclinical subtype of melanoma is characterized pathologically by a tumoural dermal proliferation raising the epidermis with little or no junctional/pagetoid spread?",
+options: ["Lentigo maligna melanoma", "Acral lentiginous melanoma", "Superficial spreading melanoma", "Nodular MM"],
+answer: 3,
+explanation: "This is the typical appearance of ‘nodular MM’ (Figure 142.16) [43]."
+},
+{
+q: "Desmoplastic melanoma (DM) is characterized histologically by a proliferation of spindle-shaped melanocytes with what surrounding tissue feature?",
+options: ["Scar-like fibrosis in the dermis", "Abundant mucin deposition", "Clear cell change in the epidermis", "Dense plasma cell infiltrate"],
+answer: 0,
+explanation: "Desmoplastic melanoma. This is a proliferation of spindle-shaped melanocytes with no or little pigmentation, with scar-like fibrosis in the dermis associated with a conspicuous inflammatory infiltrate [44]."
+},
+{
+q: "What immunohistochemical marker is expressed by 99% of all melanomas and melanocytic naevi, though it also stains several other tumors?",
+options: ["HMB-45", "SOX10", "S100 protein", "PRAME"],
+answer: 2,
+explanation: "S100 protein is expressed by 99% of all MM and melanocytic naevi [45]."
+},
+{
+q: "Which prognostic factor in primary melanoma is considered the most important and is measured in millimetres?",
+options: ["Mitotic rate", "Ulceration status", "Tumour (Breslow) thickness", "Sentinel node status"],
+answer: 2,
+explanation: "The most important prognostic factor in primary MM is provided by the tumour (Breslow) thickness (Figure 142.22), corresponding to the measurement (in millimetres) of the distance between the overlying epidermal granular layer and the deepest level of invasion of the primary lesion [107, 312–315]."
+},
+{
+q: "In primary melanoma, the presence of ulceration is considered a negative prognostic marker, and adjuvant therapy with interferon has been proven to be more efficacious in MM with ulceration compared to non-ulcerated tumors. What is the status of the mitotic rate as a prognostic marker?",
+options: ["Irrelevant in all tumor thicknesses", "Relevant only in thick tumors (>4mm)", "Particularly relevant in thin tumors", "Relevant only if ulceration is absent"],
+answer: 2,
+explanation: "Other important markers include mitotic rate, which becomes a particularly relevant indicator in thin tumours [108, 315, 317–322]."
+},
+{
+q: "According to the AJCC 8th edition staging system, patients with stage IA melanoma (Breslow <0.8mm without ulceration) have an estimated 5-year survival rate of what percentage?",
+options: ["75%", "82%", "94%", "99%"],
+answer: 3,
+explanation: "5-year and 10-year survival rate estimates ranging from 99% and 98% for patients with stage IA MM (Breslow <0.8mm without ulceration) [23, 46]."
+},
+{
+q: "In the TNM staging categories for cutaneous melanoma (AJCC 8th edition), T1 is defined by a thickness of less than or equal to what measurement?",
+options: ["<0.8 mm", "1.00 mm", "2.00 mm", "4.00 mm"],
+answer: 0,
+explanation: "T1 is defined by a thickness of <0.8 mm [23]."
+},
+{
+q: "In the AJCC 8th edition staging system, the N category descriptors 'microscopic' and 'macroscopic' were redefined as what terms?",
+options: ["Localized and Disseminated", "Clinically occult and clinically apparent", "In situ and Invasive", "Primary and Secondary"],
+answer: 1,
+explanation: "Redefinition of the N category descriptors ‘microscopic’ and ‘macroscopic’ in ‘clinically occult’ and ‘clinically apparent’ [47]."
+},
+{
+q: "What is the primary purpose of any follow-up after excision of the primary melanoma?",
+options: ["To confirm the initial pathological diagnosis", "To detect any local recurrence, palpable nodal spread, and a second primary MM", "To continuously monitor the Breslow thickness", "To perform periodic prophylactic chemotherapy"],
+answer: 1,
+explanation: "The main purpose of any follow-up is to detect any local recurrence around the scar of the excised MM, to palpate the draining lymph nodes for any clinically detectable evidence of nodal spread and to examine the rest of the skin for second primary MM [48]."
+},
+{
+q: "Patients with MM in situ (stage 0) can usually be discharged after appropriate surgery and education, but why do many still warrant surveillance?",
+options: ["High risk of TEN development", "Need for frequent CT scanning", "Risk of conversion to metastatic uveal melanoma", "They may harbour a large number of clinically atypical moles, warranting surveillance for secondary MM"],
+answer: 3,
+explanation: "Many patients with MM in situ for example may harbour a large number of clinically atypical moles and may thus warrant remaining under surveillance for detection of an additional secondary MM [49]."
+},
+{
+q: "What specific factor of the patient is most responsible for the delay in melanoma diagnosis (due to late presentation)?",
+options: ["Limited access to dermatologists", "Physician misdiagnosis", "Patients (self-detection delay)", "Slow tumor kinetics"],
+answer: 2,
+explanation: "First, patients are responsible for most of the delay in MM diagnosis (due to late presentation) [50]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

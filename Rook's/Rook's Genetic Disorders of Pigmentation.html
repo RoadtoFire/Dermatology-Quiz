@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Genetic Disorders of Pigmentation Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "What is the most important variable determining normal skin colour?",
+options: ["Carotenoids", "Reduced haemoglobin", "Melanin", "Skin thickness"],
+answer: 2,
+explanation: "Normal skin colour is determined by a number of variables, the most important of which is melanin [1]."
+},
+{
+q: "During which period of gestation do melanocytes migrate from the neural crest into the epidermis?",
+options: ["First week", "First 2 months", "Second trimester", "Third trimester"],
+answer: 1,
+explanation: "Melanocytes migrate from the neural crest into the epidermis during the first 2 months of gestation [2]."
+},
+{
+q: "What term describes the amount of melanin pigmentation that is genetically determined in the absence of sun exposure?",
+options: ["Facultative pigmentation", "Inducible pigmentation", "Constitutive pigmentation", "Racial pigmentation"],
+answer: 2,
+explanation: "Constitutive pigmentation refers to the amount of melanin pigmentation that is genetically determined in the absence of sun exposure and other influences [2]."
+},
+{
+q: "Which specific substance is the major precursor of melanins?",
+options: ["DOPA", "Tyrosine", "Alpha-melanocyte-stimulating hormone (α-MSH)", "Epidermal growth factor"],
+answer: 1,
+explanation: "The major precursor of melanins is tyrosine [3]."
+},
+{
+q: "What is the enzyme that catalyzes the hydroxylation of tyrosine to DOPA (3,4-dihydroxyphenylalanine)?",
+options: ["Dopachrome tautomerase", "Tyrosinase", "Melanocortin-1 receptor", "Endothelin-B receptor"],
+answer: 1,
+explanation: "Tyrosinase catalyzes the hydroxylation of tyrosine to DOPA (3,4-dihydroxyphenylalanine) [3]."
+},
+{
+q: "After being transferred to keratinocytes, melanosomes are translocated to which part of the cell to protect the nucleus from UV mutagenic damage?",
+options: ["The basal membrane", "The apical pole", "The Golgi apparatus", "The cytoplasm periphery"],
+answer: 1,
+explanation: "After being transferred to keratinocytes, melanosomes are translocated to the apical pole of the keratinocyte where they protect the nucleus from UV mutagenic damage [3]."
+},
+{
+q: "Which type of disorder is defined by featuring combined hypo- and hyperpigmentation?",
+options: ["Hypopigmentation disorders", "Hyperpigmentation disorders", "Dyschromatoses", "Albinism"],
+answer: 2,
+explanation: "These disorders can be classified into... (iii) disorders featuring combined hypo- and hyperpigmentation, known as the dyschromatoses [4]."
+},
+{
+q: "Piebaldism is a rare genetic trait characterized by well-demarcated irregular hypopigmented macules. What is its pattern of inheritance?",
+options: ["X-linked recessive", "Autosomal recessive", "Autosomal dominant", "Mitochondrial"],
+answer: 2,
+explanation: "Piebaldism is a rare autosomal dominant trait characterised by well-demarcated irregular hypopigmented macules [5]."
+},
+{
+q: "Mutations in which gene, encoding c-KIT, are primarily responsible for piebaldism?",
+options: ["PAX3", "TYR", "KIT", "MYO5A"],
+answer: 2,
+explanation: "The disease results from heterozygous mutations in KIT, encoding c-KIT, a membranal tyrosine kinase receptor [6]."
+},
+{
+q: "What is the most typical and common clinical feature of piebaldism?",
+options: ["Complete absence of dermatoglyphics", "Haemorrhagic diathesis", "Reticulated pattern of hyperpigmentation", "A white forelock"],
+answer: 3,
+explanation: "The most typical and common clinical feature of the disease is a white forelock, often associated with a V-shaped area of leukoderma on the mid-forehead [7]."
+},
+{
+q: "Which areas of the body typically remain normally pigmented in piebaldism, contrasting with the anterior distribution of hypopigmentation?",
+options: ["The upper chest and abdomen", "The face and chin", "The mid-portion of the limbs", "The hands, feet, and back"],
+answer: 3,
+explanation: "The hypopigmented lesions of piebaldism have a predilection for the anterior part of the body and the mid-portion of the limbs... The hands and feet, as well as the back, remain normally pigmented [7, 8]."
+},
+{
+q: "Why is phototherapy ineffective in treating piebaldism?",
+options: ["It increases the risk of skin cancer.", "It causes blistering and scarring.", "The hypopigmented patches are stable in adults.", "The hypopigmented patches lack melanocytes."],
+answer: 3,
+explanation: "Epidermal cell or skin grafting have been successfully tried in piebaldism [9]. In contrast, phototherapy is inefficacious, as are topical corticosteroids [9]."
+},
+{
+q: "Waardenburg syndrome (WS) is an autosomal dominant genetic disorder characterized by piebaldism and which other major symptom?",
+options: ["Severe mental retardation", "Sensorineural deafness", "Granulomatous colitis", "Musculoskeletal anomalies"],
+answer: 1,
+explanation: "Waardenburg syndrome is an autosomal dominant genetic disorder characterised by piebaldism and sensorineural deafness [10]."
+},
+{
+q: "Which specific clinical feature, referring to increased distance between the inner canthi, is characteristic of Waardenburg syndrome type 1 (WS1) but absent in WS type 2 (WS2)?",
+options: ["White forelock", "Sensorineural deafness", "Dystopia canthorum", "Synophris"],
+answer: 2,
+explanation: "Waardenburg syndrome type 1... is characterised by a white forelock, alopecia, hypopigmented patches, dystopia canthorum (increased distance between the inner canthi without any change in the distance between the pupils) and heterochromia irides associated with deafness [11]. WS type 2... features clinical signs are similar to those seen in WS type 1 except for absence of facial dysmorphism and dystopia canthorum [11]."
+},
+{
+q: "Waardenburg syndrome type 4 (Shah–Waardenburg syndrome) is distinguished by which severe extracutaneous manifestation?",
+options: ["Pulmonary fibrosis", "Haemorrhagic diathesis", "Hirschsprung disease", "Renal cell carcinoma"],
+answer: 2,
+explanation: "WS type 4 (Shah–Waardenburg syndrome) is inherited in an autosomal recessive fashion, features the white forelock and is accompanied by Hirschsprung disease [11]."
+},
+{
+q: "The ophthalmological anomalies associated with albinism are a consequence of a lack of melanin and a lack of which early intermediate of melanin synthesis, required for normal retinal and visual development?",
+options: ["Tyrosine", "Tryptophan", "Levodopa (DOPA)", "Endothelin-1"],
+answer: 2,
+explanation: "The ophthalmological anomalies associated with albinism are not only a consequence of a lack of melanin but also of a lack of levodopa an early intermediate of the synthesis of melanin [12]."
+},
+{
+q: "What is the most frequent form of Oculocutaneous Albinism (OCA) worldwide?",
+options: ["OCA2", "OCA4", "OCA1", "OCA3"],
+answer: 2,
+explanation: "The prevalence of the various OCA subtypes varies considerably from one continent to another, but OCA1 is the most frequent form worldwide [13]."
+},
+{
+q: "Oculocutaneous Albinism Type 1 (OCA1) is caused by mutations in the TYR gene, encoding which rate-limiting enzyme?",
+options: ["Tyrosinase", "P protein", "MATP", "DHICA oxidase"],
+answer: 0,
+explanation: "Oculocutaneous albinism type 1 (OCA1) is caused by mutations in TYR, encoding tyrosinase, which is the essential and rate-limiting enzyme for melanin production [14]."
+},
+{
+q: "Which protein, encoded by the OCA2 gene, is responsible for Oculocutaneous Albinism Type 2 and seems to exert its effects by maintaining an acidic pH in melanosomes?",
+options: ["TYRP1", "P protein", "NCKX5", "DCT"],
+answer: 1,
+explanation: "Oculocutaneous albinism type 2 is caused by mutations in the OCA2 gene, encoding the P protein... It seems that OCA2 exerts at least some of its effects by maintaining an acidic pH in melanosomes [14]."
+},
+{
+q: "Which finding is common to all types of Oculocutaneous Albinism (OCA) and Ocular Albinism (OA)?",
+options: ["Severe skin blistering", "Congenital nystagmus", "Normal visual acuity", "Diffuse hyperpigmentation"],
+answer: 1,
+explanation: "All types of OCA and ocular albinism (OA) have similar ocular findings, including various degrees of congenital nystagmus [15]."
+},
+{
+q: "What is the primary cause of mortality in Africans with Oculocutaneous Albinism Type 2 (OCA2)?",
+options: ["Pulmonary fibrosis", "Melanoma", "Basal cell carcinoma", "Spinous cell carcinoma (Squamous cell carcinoma)"],
+answer: 3,
+explanation: "The incidence of skin cancer is increased in patients with OCA, especially spinous cell carcinoma, which is a cause of mortality in Africans with OCA2 [16]."
+},
+{
+q: "Hermansky–Pudlak syndrome (HPS) is a rare type of Oculocutaneous Albinism (OCA) associated with what specific non-pigmentary defect?",
+options: ["Ectopia lentis", "Severe neurological impairment", "Haemorrhagic diathesis", "Bilateral hearing loss"],
+answer: 2,
+explanation: "Hermansky–Pudlak syndrome is a rare type of OCA associated with a haemorrhagic diathesis [17]."
+},
+{
+q: "Which severe internal organ complication is shared by all subtypes of Hermansky–Pudlak syndrome and often limits life expectancy to 30–50 years?",
+options: ["Fulminant hepatic failure", "Interstitial pulmonary fibrosis", "Cardiac arrest", "Renal failure"],
+answer: 1,
+explanation: "All subtypes of the syndrome share common clinical manifestations including decreased pigmentation... easy bruisability and bleeding tendency, interstitial pulmonary fibrosis and granulomatous colitis [18]. Prognosis is guarded with a life expectancy of 30–50 years [18]."
+},
+{
+q: "What is the standard diagnostic test for Hermansky–Pudlak syndrome?",
+options: ["Electrophysiological testing for optic nerve misrouting", "Skin biopsy showing giant melanosomes", "Absence of dense bodies on whole mount electron microscopy of platelets", "Measurement of serum ceruloplasmin levels"],
+answer: 2,
+explanation: "Absence of dense bodies on whole mount electron microscopy of platelets constitutes a standard diagnostic test [19]."
+},
+{
+q: "Chédiak–Higashi syndrome is an autosomal recessive disorder characterized by hypopigmentation, neurological symptoms, and which other major component?",
+options: ["Autoimmune arthritis", "Immunodeficiency", "Pancreatic insufficiency", "Epidermolysis bullosa"],
+answer: 1,
+explanation: "Chédiak–Higashi syndrome is a rare autosomal recessive disorder characterised by hypopigmentation of the skin and eye, immunodeficiency and possibly neurological symptoms [20]."
+},
+{
+q: "The most reliable diagnostic clinical criterion for Chédiak–Higashi syndrome involves finding what feature in polymorphonuclear neutrophils?",
+options: ["Nuclear fragmentation", "Atypical nuclei", "Giant inclusions", "Vacuolar degeneration"],
+answer: 2,
+explanation: "The most reliable diagnostic clinical criterion for Chédiak–Higashi syndrome is the finding of giant inclusions in polymorphonuclear neutrophils [21]."
+},
+{
+q: "What is the only curative treatment available for Chédiak–Higashi syndrome?",
+options: ["Intravenous immunoglobulin", "Oral corticosteroids", "Bone marrow transplantation", "Gene therapy targeting LYST"],
+answer: 2,
+explanation: "The only curative treatment available for Chédiak–Higashi syndrome is bone marrow transplantation [22]."
+},
+{
+q: "Griscelli–Pruniéras syndrome (GPS) Type 2 is characterized by partial albinism (silvery grey hair) and which associated systemic defect?",
+options: ["Primary neurological impairment", "Severe immune disorder (haemophagocytic lymphohistiocytosis)", "Dental anomalies", "Aortic root dilatation"],
+answer: 1,
+explanation: "Type 2 patients commonly develop haemophagocytic lymphohistiocytosis [23]. GS2 AR RAB27A Silvery grey hair and fair skin, immunological defects [24]."
+},
+{
+q: "Hypomelanosis of Ito (HI) is characterized by cutaneous macular hypopigmented lesions that follow which anatomical pattern?",
+options: ["Dermatomal lines", "Cleavage lines (Langer lines)", "Lines of Blaschko", "Zosteriform distribution"],
+answer: 2,
+explanation: "The skin abnormalities are characterised by unusual unilateral or bilateral cutaneous macular hypopigmented whorls, streaks and patches, corresponding to the lines of Blaschko [25]."
+},
+{
+q: "Hypomelanosis of Ito is a neuroectodermal disorder often associated with which two neurological complications?",
+options: ["Ataxia and cranial nerve palsies", "Mental retardation and epilepsy", "Peripheral neuropathy and spastic tetraplegia", "Sydenham chorea and nystagmus"],
+answer: 1,
+explanation: "Hypomelanosis of Ito is a rare neuroectodermal disorder often associated with mental retardation and epilepsy [25]."
+},
+{
+q: "Incontinentia pigmenti (IP) is a rare X-linked dominant disorder that is typically lethal in which sex?",
+options: ["Males", "Females", "Both sexes equally", "Lethality is not affected by sex"],
+answer: 0,
+explanation: "Incontinentia pigmenti (IP) is a rare X-linked dominant multi-systemic ectodermal dysplasia that is usually lethal in males [26]."
+},
+{
+q: "Incontinentia pigmenti is caused by mutations in which gene, encoding the nuclear factor (NF)-κB essential modulator (NEMO)?",
+options: ["KITLG", "IKBKG", "STK11", "KRT14"],
+answer: 1,
+explanation: "IP is caused by mutations of the IKBKG gene encoding the nuclear factor (NF)-κB essential modulator (NEMO) [27]."
+},
+{
+q: "What is the characteristic clinical presentation of Stage I cutaneous findings in Incontinentia pigmenti (IP)?",
+options: ["Whorls and streaks of hyperpigmentation", "Atrophic linear streaks with alopecia", "A red vesicular rash (bullous stage)", "Acneform scars and comedo-like lesions"],
+answer: 2,
+explanation: "IP cutaneous findings typically present perinatally with a red vesicular rash (bullous stage I; Figure 68.11a) following Blaschko’s lines [28]."
+},
+{
+q: "What rare benign skin condition is characterized by the hyperpigmented phenotype that follows the lines of Blaschko, representing the reverse of hypomelanosis of Ito?",
+options: ["Dyschromatosis symmetrica hereditaria", "Naegeli–Franceschetti–Jadassohn syndrome", "Linear and whorled naevoid hypermelanosis", "Reticulate acropigmentation of Kitamura"],
+answer: 2,
+explanation: "Linear and whorled hypermelanosis (LWNH) is a benign skin condition characterised by the onset in infancy of hyperpigmented regions that follow the lines of Blaschko... This phenotype is the reverse of hypomelanosis of Ito [29]."
+},
+{
+q: "Dyskeratosis congenita (DKC) is classically defined by the triad of reticulated skin pigmentation, nail dystrophy, and which other mucosal finding, often undergoing malignant transformation?",
+options: ["Oral candidiasis", "Leukoplakia of the oral mucosa", "Gingival hyperplasia", "Strawberry tongue"],
+answer: 1,
+explanation: "DKC is a disease... that is classically defined by reticulated skin pigmentation, nail dystrophy and leukoplakia of the oral mucosa often undergoing malignant transformation [30]."
+},
+{
+q: "Which severe systemic complications are frequent features of Dyskeratosis congenita?",
+options: ["Severe cardiac dysfunction and uveitis", "Bone marrow dysplasia, haematological and epithelial malignancies", "Hirschsprung disease and severe colitis", "Renal failure and progressive hepatic fibrosis"],
+answer: 1,
+explanation: "Overall, predisposition to malignancy is an important feature and bone marrow dysplasia, haematological and epithelial malignancies are frequent complications [30]."
+},
+{
+q: "Which specific gene is implicated in both Naegeli–Franceschetti–Jadassohn syndrome and dermatopathia pigmentosa reticularis?",
+options: ["KITLG", "ADAM10", "IKBKG", "KRT14"],
+answer: 3,
+explanation: "These two diseases are closely related autosomal dominant ectodermal dysplasia syndromes that are both caused by mutations specifically located at the start of the KRT14 gene sequence [31]."
+},
+{
+q: "What cardinal feature is shared clinically by Naegeli–Franceschetti–Jadassohn syndrome and dermatopathia pigmentosa reticularis?",
+options: ["Generalized hypopigmentation", "Complete absence of dermatoglyphics", "Gastrointestinal hamartomatous polyps", "Bone cysts"],
+answer: 1,
+explanation: "These two diseases clinically share complete absence of dermatoglyphics, a reticulate pattern of skin hyperpigmentation mainly involving the trunk and face [32]."
+},
+{
+q: "Dowling–Degos disease is an autosomal dominant pigmentary genodermatosis primarily characterized by reticulate hyperpigmentation in which anatomical distribution?",
+options: ["Acral skin (hands and feet)", "Trunk and back", "Flexures (armpits, groin)", "Scalp and face"],
+answer: 2,
+explanation: "The reticulate pigmentation usually has a flexural distribution [33]."
+},
+{
+q: "Reticulate acropigmentation of Kitamura (RAK) is characterized by hyperpigmented atrophic macules on the hand dorsa and what specific finding on the palms and soles?",
+options: ["Palmoplantar hyperkeratosis", "Complete absence of sweating", "'Pits' on the palms and soles", "Linear hypermelanosis"],
+answer: 2,
+explanation: "Typical features include reticulate hyperpigmented atrophic macules on the dorsa of the hands... and ‘pits’ on the palms and soles [34]."
+},
+{
+q: "Peutz–Jeghers–Touraine syndrome is characterized by lentigines on the lips, buccal mucosa, and digits, and an association with which internal complication?",
+options: ["Gastrointestinal hamartomatous polyps", "Pancreatic cancer", "Chronic uveitis", "Bilateral hilar lymphadenopathy"],
+answer: 0,
+explanation: "Non-cutaneous features are dominated by hamartomatous polyps, which may occur in any part of the gastrointestinal tract but more consistently in the jejunum [35]."
+},
+{
+q: "Mutations in which gene are responsible for Peutz–Jeghers–Touraine syndrome?",
+options: ["ADAM10", "STK11 (serine/threonine kinase)", "TERC", "PAX3"],
+answer: 1,
+explanation: "The disorder is due to mutations in the serine/threonine kinase (STK11) gene [36]."
+},
+{
+q: "Dyschromatosis symmetrica hereditaria (DSH) is characterized by hyper- and hypopigmented macules primarily affecting which areas?",
+options: ["The entire surface of the skin", "The face and major flexures", "The back of the hands and feet", "The tongue and buccal mucosa"],
+answer: 2,
+explanation: "Dyschromatosis symmetrica hereditaria... is characterised by freckle-like pigmented macules on the face associated with small hyper- and hypopigmented macules affecting the back of the hands and feet [37]."
+},
+{
+q: "Dyschromatosis universalis hereditaria (DUH) is characterized by hyper- and hypopigmented macules distributed over which anatomical area?",
+options: ["The trunk only", "The entire surface of the skin", "Only the flexural areas", "Only the palms and soles"],
+answer: 1,
+explanation: "Dyschromatosis universalis hereditaria (DUH) is a rare autosomal genodermatosis characterised by hyper- and hypopigmented macules distributed over the entire surface of the skin [38]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Dermatoses of Infancy Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "For the purposes of this chapter, what age range is generally regarded as the infant period, with emphasis on the first year of life?",
+options: ["0 to 4 weeks", "4 weeks to 18 months", "1 year to 5 years", "18 months to 3 years"],
+answer: 1,
+explanation: "For the purposes of this chapter the infant period is regarded as from 4 weeks to 18 months, with emphasis on the first year of life [1]."
+},
+{
+q: "Cradle cap is estimated to affect up to what percentage of infants?",
+options: ["10.5%", "21.5%", "41.7%", "64%"],
+answer: 2,
+explanation: "Cradle cap... is estimated to affect up to 41.7% of infants [2, 3]."
+},
+{
+q: "In cases of extensive cradle cap, which serious underlying condition should be considered in the differential diagnosis?",
+options: ["Atopic eczema", "Juvenile xanthogranuloma", "Langerhans cell histiocytosis (LCH)", "Infantile psoriasis"],
+answer: 2,
+explanation: "In extensive cases of cradle cap, Langerhans cell histiocytosis (LCH) should be considered [4]."
+},
+{
+q: "Infantile seborrhoeic dermatitis (ISD) typically occurs between which ages?",
+options: ["1–4 weeks", "4 and 12 weeks", "6 and 18 months", "2 and 5 years"],
+answer: 1,
+explanation: "Typically, ISD occurs between the ages of 4 and 12 weeks, but most commonly before the age of 2 months (64%) [4]."
+},
+{
+q: "Which species of yeast may be isolated from intertriginous areas and shows significantly greater colonization in infants with infantile seborrhoeic dermatitis (ISD)?",
+options: ["Candida albicans", "Staphylococcus aureus", "Malassezia species", "Trichophyton tonsurans"],
+answer: 2,
+explanation: "Yeasts, particularly Malassezia species, may be isolated from intertriginous areas and colonisation with yeasts is significantly greater in infants with ISD than in their healthy counterparts [3-5]."
+},
+{
+q: "What percentage of infants with infantile seborrhoeic dermatitis (ISD) are estimated to go on to develop atopic eczema (AE)?",
+options: ["10%", "28%", "34%", "50%"],
+answer: 2,
+explanation: "It is estimated that 34% of infants with ISD go on to develop atopic eczema at an average time interval of 6 months [5, 6]."
+},
+{
+q: "Mutations in which specific gene have been shown to be a major factor in susceptibility to atopic eczema (AE)?",
+options: ["KRT1", "FLG (Filaggrin)", "COL1A1", "LOR"],
+answer: 1,
+explanation: "Mutations in the filaggrin encoding gene (FLG) have been shown to be a major factor in susceptibility to AE, through the disruption of the epidermal barrier function [6, 7]."
+},
+{
+q: "Atopic eczema prevalence peaks at what age in infants?",
+options: ["4 weeks", "6 months", "12 months", "18 months"],
+answer: 3,
+explanation: "Prevalence peaks at 10% at 18 months [7, 8]."
+},
+{
+q: "Which cutaneous finding in infantile atopic eczema has the highest predictive value for the persistence of the disease at age 3 years?",
+options: ["Facial involvement", "Evidence of flexural involvement", "Nummular pattern on the legs", "Early colonization with Staphylococcus aureus"],
+answer: 1,
+explanation: "However, evidence of flexural involvement in infancy has the highest predictive value of AE persisting at age 3 years [8, 9]."
+},
+{
+q: "What is cited as the best predictor of the persistence of Atopic Eczema (AE)?",
+options: ["Cord blood eosinophilia", "Estimate of total IgE at 6 months", "Duration of neonatal intensive care exposure", "Presence of FLG mutations"],
+answer: 1,
+explanation: "Estimate of total IgE at 6 months is the best predictor of the persistence of AE [9-11]."
+},
+{
+q: "In contrast to seborrhoeic dermatitis and infantile psoriasis, which anatomical areas may be spared in napkin dermatitis?",
+options: ["The buttocks", "The skin folds", "The trunk", "The perianal region"],
+answer: 1,
+explanation: "Involved areas are those in contact with the irritant (e.g. the buttocks), while the skin folds may be spared, in contrast to seborrhoeic dermatitis and infantile psoriasis [12]."
+},
+{
+q: "Infantile gluteal granuloma is thought to be caused by the overuse of which class of medication under occlusion in infants with napkin dermatitis?",
+options: ["Topical antibiotics", "Potent, especially fluorinated, topical steroids", "Topical antifungals", "Oral retinoids"],
+answer: 1,
+explanation: "Overuse of potent, especially fluorinated, steroids under occlusion in infants with napkin dermatitis has been thought to be the cause of a granulomatous inflammatory reaction [13, 14]."
+},
+{
+q: "What is the most common presentation of psoriasis in infants?",
+options: ["Chronic plaque pattern on the elbows/knees", "Guttate lesions on the trunk", "Pustular disease (impetigo herpetiformis)", "Involvement of the nappy area"],
+answer: 3,
+explanation: "Involvement of the nappy area is the most common presentation in infants [15, 16]."
+},
+{
+q: "Parakeratosis pustulosa is a localized inflammatory condition that typically resolves spontaneously over what timeframe?",
+options: ["2–5 days", "6 weeks", "6–12 months", "12–18 months"],
+answer: 3,
+explanation: "The condition is fairly resistant to treatment, but usually resolves over the course of 12–18 months [17]."
+},
+{
+q: "Infantile acropustulosis characteristically affects children between which ages?",
+options: ["4 to 16 weeks", "1 and 2 years", "6 months to 1 year", "3 and 5 years"],
+answer: 1,
+explanation: "Infantile acropustulosis is a rare disorder characteristically affecting children between the ages of 1 and 2 years [17, 18]."
+},
+{
+q: "The differential diagnosis for infantile acropustulosis often includes which infestation, sometimes preceding the reactive phenomenon?",
+options: ["Head lice", "Molluscum contagiosum", "Scabies infestation", "Tinea capitis"],
+answer: 2,
+explanation: "The differential diagnosis is scabies infestation and sometimes the condition is seen to follow a genuine scabies infection, as a persistent, reactive, postinflammatory phenomenon [10]."
+},
+{
+q: "Pityriasis alba is considered to be part of which specific spectrum of skin conditions?",
+options: ["Immunodeficiency spectrum", "Psoriatic spectrum", "Atopic spectrum", "Ichthyosis spectrum"],
+answer: 2,
+explanation: "The condition is considered to be part of the atopic spectrum [19-21]."
+},
+{
+q: "What is the mean age of onset for infantile acne?",
+options: ["4 weeks", "3 months", "6 months", "12 months"],
+answer: 2,
+explanation: "The mean age of onset is 6 months (range 0–21 months) [21, 22]."
+},
+{
+q: "For severe infantile acne, which systemic medication has been shown to be safe and effective without evidence of adverse effects on bone development?",
+options: ["Oral tetracyclines", "Oral corticosteroids", "Oral isotretinoin", "Oral azithromycin"],
+answer: 2,
+explanation: "In severe disease, oral isotretinoin, typically 0.5mg/kg/day... has been shown to be safe and effective in infants, without evidence of adverse effects on bone development [22, 23]."
+},
+{
+q: "Urticaria in infancy differs from urticaria in adults because it presents more frequently with which features?",
+options: ["Non-haemorrhagic wheals and absence of angio-oedema", "Haemorrhagic lesions and angio-oedema", "Papulovesicular lesions restricted to the trunk", "Severe hypotension and anaphylactic shock"],
+answer: 1,
+explanation: "Urticaria in infancy differs from urticaria in adults in that it presents more frequently with haemorrhagic lesions and angio-oedema [23, 24]."
+},
+{
+q: "Cryopyrin-associated periodic syndromes (CAPS), such as Muckle–Wells syndrome, arise from gain-of-function mutations in which gene?",
+options: ["FLG", "TSC2", "NLRP3", "KIT"],
+answer: 2,
+explanation: "Urticaria is associated with attacks of fever... in the cryopyrin-associated periodic syndromes... arising from gain-of-function mutations in the NLRP3 gene, leading to excessive interleukin 1 (IL-1) signalling [51–53, 24]."
+},
+{
+q: "Cutaneous features of Paediatric inflammatory multisystem syndrome, temporally associated with SARS-CoV-2 (PIMS-TS), are most frequently described as similar to which other condition?",
+options: ["Varicella", "Impetigo", "Kawasaki disease", "Scabies"],
+answer: 2,
+explanation: "Cutaneous features have most frequently been described as morbilliform or erythrodermic, with features similar to those of Kawasaki disease [25, 26]."
+},
+{
+q: "Petechial changes in exanthems are much more likely to occur in those associated with which cause?",
+options: ["Drugs", "Bacterial toxins", "Infections (particularly viral)", "Autoimmune disease"],
+answer: 2,
+explanation: "Overall, petechial changes are much more likely to occur in exanthems associated with infections, particularly of viral origin (although meningococcal septicaemia should always be considered) [27, 28]."
+},
+{
+q: "Roseola infantum has a peak prevalence between which ages?",
+options: ["1–4 weeks", "6 and 12 months", "1 and 2 years", "5 and 10 years"],
+answer: 1,
+explanation: "Roseola infantum has a peak prevalence between 6 and 12 months of age with 90% of cases occurring in children younger than 2 years [3, 13]."
+},
+{
+q: "Which viral exanthem is characterized by the sudden onset of a rash on the face with hot, bright red cheeks, giving rise to the typical 'slapped cheek' appearance?",
+options: ["Roseola infantum", "Fifth disease (Erythema infectiosum)", "Measles", "Varicella"],
+answer: 1,
+explanation: "The sudden onset of a rash on the face, with hot, bright red cheeks, gives rise to the typical ‘slapped cheek’ appearance [29]."
+},
+{
+q: "Hand, foot and mouth disease is most commonly associated with which viral infection?",
+options: ["Human herpesvirus 6 (HHV-6)", "Parvovirus B19", "Coxsackie A viral infection (most usually A16)", "RNA paramyxovirus"],
+answer: 2,
+explanation: "It is most commonly associated with Coxsackie A viral infection, most usually A16 [30, 31]."
+},
+{
+q: "Although the eruption may become widespread, the rash of Varicella (Chickenpox) typically retains which specific pattern?",
+options: ["Reticulate pattern on the limbs", "Centripetal pattern", "Acral (glove and stocking) distribution", "Flexural distribution with sparing of the trunk"],
+answer: 1,
+explanation: "The eruption may become widespread but retains a centripetal pattern [15]."
+},
+{
+q: "Following the initial prodrome of fever and coryzal symptoms in measles, what specific clinical sign develops on the buccal mucosa after 3 days?",
+options: ["Strawberry tongue", "Forcheimer spots", "Koplik spots", "Aphthous ulcers"],
+answer: 2,
+explanation: "An initial prodrome of fever and coryzal symptoms is followed after 3 days by the development of small, white Koplik spots on the buccal mucosa [32]."
+},
+{
+q: "What is the usual causal organism for Impetigo?",
+options: ["Candida albicans", "Staphylococcus aureus", "Human herpesvirus 6 (HHV-6)", "Malassezia species"],
+answer: 1,
+explanation: "The usual causal organism is Staphylococcus aureus, but Streptococcus pyogenes may also be implicated [2, 33]."
+},
+{
+q: "Bullae in bullous impetigo arise as a result of staphylococcal exotoxins specific for which adhesion molecule?",
+options: ["Collagen XVII", "Desmoglein 1", "Integrin beta-4", "Laminin 5"],
+answer: 1,
+explanation: "Bullae arise as a result of production of staphylococcal exotoxins specific for desmoglein 1 [27, 34]."
+},
+{
+q: "What is the reported mortality rate for otherwise healthy infants diagnosed with Staphylococcal Scalded Skin Syndrome (SSSS)?",
+options: ["High (30–50%)", "Approximately 10–20%", "Low", "Near 0%"],
+answer: 2,
+explanation: "Resolution over 2–3 weeks is usual and mortality is low in otherwise healthy infants [3, 19]."
+},
+{
+q: "Blistering distal dactylitis is due to infection with which type of bacteria, most frequently *Staphylococcus aureus*?",
+options: ["Gram-negative rods", "Mycobacteria", "Gram-positive bacteria", "Atypical mycobacteria"],
+answer: 2,
+explanation: "The condition is due to infection with Gram-positive bacteria, most frequently Staphylococcus aureus [4, 19]."
+},
+{
+q: "Perianal streptococcal dermatitis presents as a beefy redness with oedema in what type of distribution around the anal margin?",
+options: ["Patchy and irregular", "Circumferential and well-demarcated", "Reticulate and faint", "Pustular and diffuse"],
+answer: 1,
+explanation: "This presents as a beefy redness with oedema in a circumferential and well-demarcated distribution 2–3 cm around the anal margin [5, 20]."
+},
+{
+q: "Where may burrows be seen more characteristically in infants with scabies infestation, compared to the finger webs?",
+options: ["Axillae and genital region", "Trunk and back", "Palms and soles", "Face and scalp"],
+answer: 2,
+explanation: "In infants, burrows may be seen on the palms and soles more characteristically than in the finger webs [35]."
+},
+{
+q: "What is the typical outcome and required treatment for Acute haemorrhagic oedema in infancy?",
+options: ["Requires intravenous antibiotics due to sepsis risk", "Requires high-dose systemic corticosteroids", "Resolves within 3 weeks and treatment is not required", "Always progresses to Henoch–Schönlein purpura"],
+answer: 2,
+explanation: "Resolution of acute haemorrhagic oedema in infancy occurs within 3 weeks, and recurrences are not a feature. Treatment is not required [36]."
+},
+{
+q: "Kawasaki disease in infants younger than 1 year is associated with what increased risk compared to older children?",
+options: ["Lower risk of coronary artery aneurysms", "Higher risk of complications due to atypical/incomplete presentation", "Less frequent systemic vasculitis involvement", "Lower incidence of fever"],
+answer: 1,
+explanation: "Kawasaki disease in infants is more likely to be atypical... and treatment instituted late, resulting in a higher risk of complications and poorer outcome [1, 3, 37]."
+},
+{
+q: "Which oral finding is characteristic of the acute phase of Kawasaki disease?",
+options: ["Koplik spots", "Aphthous ulcers", "Macular redness", "Red, cracked lips and strawberry tongue"],
+answer: 3,
+explanation: "High fever lasting up to 8 days, associated with conjunctival injection, red, cracked lips and strawberry tongue [38]."
+},
+{
+q: "The arciform or annular bullae surrounding a central crust in Linear IgA disease are often described using which descriptive term?",
+options: ["Casal necklace", "Cracked skin pattern", "String of pearls", "Targetoid lesions"],
+answer: 2,
+explanation: "New lesions often arise around resolving lesions, and these arciform or annular bullae surrounding a central crust have been described as being in a string of pearls, cluster of jewels or rosette pattern [39]."
+},
+{
+q: "Gianotti–Crosti syndrome is now understood to be associated with a variety of viruses, following the decline in association with which specific infection after vaccination introduction?",
+options: ["Measles", "Varicella Zoster Virus", "Hepatitis B infection", "Parvovirus B19"],
+answer: 2,
+explanation: "Early reports... showed a strong association with hepatitis B infection. However, since the introduction of vaccination against hepatitis B this is now rare as a cause and it has become clear that the eruption may be associated with a variety of viruses [9, 30, 40]."
+},
+{
+q: "Eosinophilic pustular folliculitis in infants usually presents before what age and typically clears by what age?",
+options: ["Presents before 4 weeks; clears by 1 year", "Presents before 6 months; clears by 18 months", "Presents before 14 months; clears by 3 years", "Presents before 3 years; clears by 5 years"],
+answer: 2,
+explanation: "It is more common in males than females (4 : 1), and usually presents before the age of 14 months and clears by the age of 3 years [31, 41]."
+},
+{
+q: "Dermoid cysts most commonly present as firm subcutaneous nodules in which area of the head?",
+options: ["Midline parietal scalp", "Preauricular region", "Anterolateral frontozygomatic suture", "Occipital midline over the fontanelle"],
+answer: 2,
+explanation: "They occur most commonly on the head, presenting as firm subcutaneous nodules, particularly in the area of the anterolateral frontozygomatic suture [2, 42]."
+},
+{
+q: "Pigmentary mosaicism often presents as streaks and whorls following which anatomical lines?",
+options: ["Dermatomes", "Lines of Blaschko", "Cleavage lines (Langer lines)", "Hair growth lines"],
+answer: 1,
+explanation: "It often presents as streaks and whorls of hypo- or hyperpigmentation following the lines of Blaschko [6, 43]."
+},
+{
+q: "Compared to plaque-type morphoea, linear morphoea tends to progress how and is more likely to involve which tissues?",
+options: ["Progresses slower; involves only the epidermis", "Progresses faster; involves muscle and bone", "Progresses faster; involves only the dermis", "Progresses slower; involves mainly fat tissue"],
+answer: 1,
+explanation: "Linear morphoea tends to progress faster than plaque-type morphoea and is more likely to involve muscle and bone [17, 44]."
+},
+{
+q: "Up to 13% of children with linear morphoea 'en coup de sabre' have been reported to experience which neurological complication?",
+options: ["Migraines", "Optic atrophy", "Seizures", "Vestibular schwannomas"],
+answer: 2,
+explanation: "Up to 13% of children with linear morphoea en coup de sabre have seizures [44, 45]."
+},
+{
+q: "What is the estimated prevalence of milia in infants?",
+options: ["5%", "16%", "41.7%", "70%"],
+answer: 1,
+explanation: "The estimated prevalence is 16% [2, 46]."
+},
+{
+q: "Transient concavity of the nail plate (Koilonychia) in infants is typically considered a manifestation of what underlying issue?",
+options: ["Iron deficiency", "Fungal infection", "Normal development (self-resolving)", "Systemic lupus erythematosus"],
+answer: 2,
+explanation: "Transient concavity of the nail plate is not uncommon and not usually a manifestation of iron deficiency. The condition is self-resolving, growing out normally over time [47]."
+},
+{
+q: "Which ocular finding in an infant should raise suspicion of shaken baby syndrome (a form of non-accidental injury)?",
+options: ["Blue sclerae", "Ptosis", "Subconjunctival haemorrhages", "Nystagmus"],
+answer: 2,
+explanation: "Subconjunctival haemorrhages in an infant should arouse suspicion that the child is a victim of shaken baby syndrome [25, 47]."
+},
+{
+q: "Calcified cutaneous nodules of the heels are believed to arise in infants subjected to what procedure, often in neonatal intensive care units?",
+options: ["Intralesional corticosteroid injections", "Multiple heel pricks for venesection", "Repeated friction from poorly fitting footwear", "Chronic exposure to UV light"],
+answer: 1,
+explanation: "Small firm, calcified dermal lesions have been described on the heels of infants who have been on neonatal intensive care units and subjected to multiple heel pricks for venesection [6, 48]."
+},
+{
+q: "Juvenile xanthogranuloma (JXG) lesions typically start as red-brown papules that subsequently become what colour?",
+options: ["Blue-black", "Pearly white", "Orange", "Purple"],
+answer: 2,
+explanation: "Lesions generally start as red-brown papules that become orange [49]."
+},
+{
+q: "Somatic activating mutations in which gene play a central role in the pathogenesis of mastocytosis?",
+options: ["NLRP3", "FLG", "KIT", "BRAF V600E"],
+answer: 2,
+explanation: "Somatic activating mutations in the KIT gene, which encodes a tyrosine kinase receptor that induces mast cell growth and maturation, play a central role in the pathogenesis of mastocytosis [28, 50]."
+},
+{
+q: "What is considered the best marker for mast cell burden in infants with mastocytosis?",
+options: ["Serum IgE", "Serum tryptase", "Peripheral blood eosinophilia", "Erythrocyte sedimentation rate (ESR)"],
+answer: 1,
+explanation: "Serum tryptase is the best marker for mast cell burden in infants, and, at baseline, correlates well with the severity of symptoms [15, 50]."
+},
+{
+q: "What term is used for a focal inflammatory lesion associated with Tinea capitis, which may include pustules?",
+options: ["Kerion", "Pityriasis alba", "Granuloma annulare", "Pediculosis"],
+answer: 0,
+explanation: "Pustules, or a focal inflammatory kerion, may also occur [51]."
+},
+{
+q: "What is the characteristic appearance of skin lesions on the palms and soles in Hand, foot and mouth disease?",
+options: ["Large, flaccid bullae with peeling", "Small, tense blisters with a surrounding rim of redness", "Deep-seated purpuric macules", "Honey-coloured crusts"],
+answer: 1,
+explanation: "Small, tense blisters, with a surrounding rim of redness, occur on the palms (Figure 115.10) and soles and fade within 3 days [31]."
+},
+{
+q: "Molluscum contagiosum is characterized by which type of skin lesion?",
+options: ["Honey-coloured crusts", "Discrete, pearly, umbilicated papules", "Large, tense bullae", "Atrophic hypopigmented macules"],
+answer: 1,
+explanation: "This is an extremely common cutaneous viral infection characterised by discrete, pearly, umbilicated papules 2–5mm in diameter (Figure 115.15) [52]."
+},
+{
+q: "Telogen effluvium in infants is more likely to be related to what factor compared to adults?",
+options: ["Hormonal fluctuations", "Sudden and transient illness", "Iron deficiency", "High-dose vitamin A supplementation"],
+answer: 1,
+explanation: "Telogen effluvium is less common in infants than in adults, and is more likely to be related to a sudden and transient illness than to drugs or hormonal fluctuations [49]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
