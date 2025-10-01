@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Squamous Cell Carcinoma and its Precursor Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "Keratinocyte Cancer (KC) is a term encompassing which two primary malignancies?",
+      "options": [
+        "Melanoma and BCC",
+        "SCC and Sarcoma",
+        "Basal Cell Carcinoma (BCC) and Squamous Cell Carcinoma (SCC)",
+        "AK and Keratoacanthoma"
+      ],
+      "answer": 2,
+      "explanation": "KC is the term used to classify basal cell carcinoma (BCC) and squamous cell carcinoma (SCC) together for health care planning and epidemiological purposes [1]."
+    },
+    {
+      "q": "Actinic keratoses (AK) carry a variable and unpredictable risk of progression to which invasive malignancy?",
+      "options": [
+        "Basal Cell Carcinoma (BCC)",
+        "Cutaneous T-cell Lymphoma",
+        "Invasive Squamous Cell Carcinoma (SCC)",
+        "Melanoma"
+      ],
+      "answer": 2,
+      "explanation": "AKs occur on chronically UV-exposed adult skin and carry a variable and, so far, unpredictable risk of progression to invasive SCC [2]."
+    },
+    {
+      "q": "Which term is synonymous with Actinic Keratosis (AK)?",
+      "options": [
+        "Discoid Lupus Erythematosus",
+        "Keratosis senilis",
+        "Seborrhoeic keratosis",
+        "Pityriasis rubra pilaris"
+      ],
+      "answer": 1,
+      "explanation": "Synonyms for Actinic Keratosis include Solar keratosis and Keratosis senilis [3]."
+    },
+    {
+      "q": "Which clinical characteristic often makes Actinic Keratosis (AK) lesions more easily appreciated by palpation than sight?",
+      "options": [
+        "Irregular pigmentary change",
+        "Prominent telangiectasia",
+        "Sandpaper-like keratotic surface",
+        "Deep dermal induration"
+      ],
+      "answer": 2,
+      "explanation": "Sometimes AK lesions are more easily palpable than seen because of their sandpaper-like keratotic surface [3, 4]."
+    },
+    {
+      "q": "Which class of concomitant medication is reported to be significantly associated with Actinic Keratosis (AK) due to its photosensitising action?",
+      "options": [
+        "Beta-blockers",
+        "Calcium channel blockers",
+        "Thiazide diuretics",
+        "ACE inhibitors"
+      ],
+      "answer": 2,
+      "explanation": "Thiazide diuretics have been reported to be significantly associated with AK due to their photosensitising action, in addition to immunosuppressive drugs [5, 6]."
+    },
+    {
+      "q": "Mutations of which tumour suppressor protein, frequently seen in AK, fail to repair UV-induced cellular DNA damage or induce apoptosis?",
+      "options": [
+        "p16",
+        "TP53",
+        "PTCH1",
+        "H-RAS"
+      ],
+      "answer": 1,
+      "explanation": "Mutations of TP53 are frequently seen in AK. TP53 helps to either repair UV-induced cellular DNA damage or induce apoptosis of irreversibly damaged cells [6]."
+    },
+    {
+      "q": "Inactivation of which tumor suppressor protein is thought to advance Actinic Keratosis (AK) to Squamous Cell Carcinoma (SCC)?",
+      "options": [
+        "p21",
+        "H-RAS",
+        "p16",
+        "Notch1"
+      ],
+      "answer": 2,
+      "explanation": "p16 is involved in the arrest of the cell cycle at G1, and its inactivation is thought to advance AK to SCC [7]."
+    },
+    {
+      "q": "The role of cutaneous $\beta$-HPV types in the initiation of carcinogenesis of AK and SCC, but not its maintenance, is known as what theory?",
+      "options": [
+        "'Two-hit' hypothesis",
+        "'Field cancerisation' concept",
+        "'Hit-and-run' theory",
+        "'Oncogene addiction' principle"
+      ],
+      "answer": 2,
+      "explanation": "Cutaneous $\beta$-HPV types have been implicated in the initiation of carcinogenesis but not in its maintenance (the ‘hit-and-run’ theory) [8, 9]."
+    },
+    {
+      "q": "Solid organ transplant recipients (OTRs) exhibit an estimated 250-fold increased incidence for which skin malignancy?",
+      "options": [
+        "Malignant melanoma",
+        "Basal Cell Carcinoma (BCC)",
+        "Cutaneous Squamous Cell Carcinoma (SCC)",
+        "Merkel cell carcinoma"
+      ],
+      "answer": 2,
+      "explanation": "Pharmacological immunosuppression has been studied most comprehensively in solid organ transplant recipients (OTRs) exhibiting an estimated 250-fold increased incidence for cutaneous SCC [10]."
+    },
+    {
+      "q": "What is a characteristic histological feature of Actinic Keratosis (AK)?",
+      "options": [
+        "Liquefaction degeneration of basal cells",
+        "Focal parakeratosis with loss of the underlying granular layer",
+        "Acantholysis",
+        "Prominent dermal mucinosis"
+      ],
+      "answer": 1,
+      "explanation": "Focal parakeratosis with loss of the underlying granular layer is a characteristic feature of AK [11]."
+    },
+    {
+      "q": "What type of inflammatory cell is often numerous in the infiltrate of Actinic Keratosis lesions from the scalp and lips (actinic cheilitis)?",
+      "options": [
+        "Neutrophils",
+        "Plasma cells",
+        "Mast cells",
+        "Eosinophils"
+      ],
+      "answer": 1,
+      "explanation": "Numerous plasma cells may form part of the inflammatory cell infiltrate, particularly in lesions from the scalp and lips (actinic cheilitis) and in ulcerated lesions [12]."
+    },
+    {
+      "q": "In the Röwert-Huber grading system (AK I-III), where are atypical keratinocytes restricted in a grade AK I lesion?",
+      "options": [
+        "The full thickness of the epidermis",
+        "The basal and mid-epidermis",
+        "The lower third of the epidermis",
+        "The papillary dermis"
+      ],
+      "answer": 2,
+      "explanation": "In grade AK I, atypical keratinocytes are restricted to the lower third of the epidermis [13]."
+    },
+    {
+      "q": "In the basal proliferative growth pattern grading system for AK, what histological feature is described as Pro III?",
+      "options": [
+        "Crowding of atypical keratinocytes in the basal epidermis",
+        "Budding of small round nests of atypical keratinocytes",
+        "Spiky or filiform papillary elongation (papillary sprouting)",
+        "Full-thickness atypia"
+      ],
+      "answer": 2,
+      "explanation": "Spiky or filiform papillary elongation of atypical keratinocytes into the papillary dermis without penetrating the basement membrane has been described as Pro III (papillary sprouting) [13]."
+    },
+    {
+      "q": "Histologically, how does Bowenoid Actinic Keratosis (AK) typically differ from classic Bowen Disease (BD)?",
+      "options": [
+        "Presence of interface dermatitis",
+        "Sparing of the basal keratinocytes (eyeliner sign)",
+        "Poor lateral demarcation and gradual transition",
+        "Presence of solar elastosis"
+      ],
+      "answer": 2,
+      "explanation": "Bowenoid AK differs histologically from Bowen disease by a poor lateral demarcation and gradual transition into actinic field disease [14]."
+    },
+    {
+      "q": "Which area commonly involved by AK predominates in men?",
+      "options": [
+        "Dorsa of the hands",
+        "Face",
+        "Scalp",
+        "Ears"
+      ],
+      "answer": 3,
+      "explanation": "The face, scalp and dorsa of the hands are common, but the ears predominate in men [4]."
+    },
+    {
+      "q": "When the characteristic rough adherent scale of an AK is picked off, what clinical finding is revealed?",
+      "options": [
+        "A deep dermal ulcer",
+        "A smooth, pearly surface",
+        "A hyperaemic base with punctate bleeding points",
+        "A central keratin plug"
+      ],
+      "answer": 2,
+      "explanation": "The adherent scale can only be picked off with difficulty, revealing a hyperaemic base with punctate bleeding points [15]."
+    },
+    {
+      "q": "Which clinical pointers favor the diagnosis of an early invasive SCC over an AK?",
+      "options": [
+        "Sandpaper-like texture",
+        "Presence of arborising vessels",
+        "Tenderness, induration, or a raised shoulder",
+        "Minimal scale"
+      ],
+      "answer": 2,
+      "explanation": "Clinical pointers favouring the diagnosis of an early invasive SCC include the presence of tenderness, induration or a raised shoulder that extends beyond the area of disorganised scaling [16]."
+    },
+    {
+      "q": "Which clinical feature is used to differentiate Seborrhoeic Keratosis (SK) from pigmented Actinic Keratosis (AK)?",
+      "options": [
+        "Tenderness",
+        "Induration",
+        "'Stuck on' appearance and horn cysts on dermoscopy",
+        "Adherent scale"
+      ],
+      "answer": 2,
+      "explanation": "Seborrhoeic keratosis is usually larger, darker, and multiple, with a raised 'greasy' warty surface and a 'stuck on' appearance, and dermoscopy shows horn cysts [17]."
+    },
+    {
+      "q": "How does Keratoacanthoma (KA) typically differ from Actinic Keratosis (AK)?",
+      "options": [
+        "It is usually smaller and less hyperkeratotic",
+        "It is non-indurated",
+        "It shows rapid growth and a central hyperkeratotic crater",
+        "It responds well to topical 5-FU"
+      ],
+      "answer": 2,
+      "explanation": "Keratoacanthoma is characterized by rapid growth, a central hyperkeratotic crater, and is generally larger and more hyperkeratotic than AK [18]."
+    },
+    {
+      "q": "Which factor is *not* one of the three parameters used to calculate the Actinic Keratosis Area and Severity Index (AKASI)?",
+      "options": [
+        "Area (scalp, forehead, right/left face)",
+        "Extent of clinical AK severity (redness, thickness, distribution)",
+        "Histological grade (AK I-III)",
+        "Percentage of actinically damaged skin in each area"
+      ],
+      "answer": 2,
+      "explanation": "The three parameters used to calculate AKASI are area, percentage of actinically damaged skin, and the extent of clinical AK severity (redness, thickness and distribution) [19]."
+    },
+    {
+      "q": "According to the clinical risk stratification, which factor denotes 'high-risk' Actinic Keratosis?",
+      "options": [
+        "Immunocompetent status",
+        "Few thin AKs",
+        "Past history of Keratinocyte Cancer (KC)",
+        "AKASI score < 1"
+      ],
+      "answer": 2,
+      "explanation": "'High-risk' features of AK include immunosuppression, numerous thick AK, high AKASI score, and a past history of KC [20, 21]."
+    },
+    {
+      "q": "What is the estimated rate of progression of an individual Actinic Keratosis (AK) to invasive Squamous Cell Carcinoma (SCC) per year?",
+      "options": [
+        "5% per year",
+        "Less than 1 in 1000 per year",
+        "10% per year",
+        "25% per year"
+      ],
+      "answer": 1,
+      "explanation": "The rate of progression of an individual AK to invasive SCC has been estimated to be low (less than 1 in 1000/year) [22]."
+    },
+    {
+      "q": "What is the cornerstone of management for all patients with Actinic Keratosis?",
+      "options": [
+        "Surgical excision of all lesions",
+        "Regular use of topical 5-FU cream",
+        "Avoidance of direct sun exposure and use of sun protective equipment",
+        "Oral retinoids"
+      ],
+      "answer": 2,
+      "explanation": "All patients with AK need to be instructed on avoidance of direct sun exposure and personal sun protective equipment like a hat, clothing and use of sunblocks [23]."
+    },
+    {
+      "q": "Which maximum area (in cm²) applies to the licensed application of certain topical AK treatments like 5% imiquimod cream and 0.5% fluorouracil with 10% salicylic acid?",
+      "options": [
+        "100 cm²",
+        "25 cm²",
+        "500 cm²",
+        "10 cm²"
+      ],
+      "answer": 1,
+      "explanation": "Some topical treatments for AK are limited to a maximum application area of 25 cm² by license. These include 5% imiquimod cream and 0.5% fluorouracil with 10% salicylic acid, and tirbanibulin ointment [24]."
+    },
+    {
+      "q": "The mechanism of action for 5% 5-fluorouracil cream in AK treatment is believed to involve the inhibition of what cellular process?",
+      "options": [
+        "Elastolysis",
+        "Desmosome degradation",
+        "DNA synthesis",
+        "Tyrosinase activity"
+      ],
+      "answer": 2,
+      "explanation": "5% 5-fluorouracil cream is believed to act through inhibition of DNA synthesis and possibly RNA function, leading to cell apoptosis [25]."
+    },
+    {
+      "q": "Imiquimod acts as an agonist for which specific receptors, leading to the upregulation of pro-inflammatory genes?",
+      "options": [
+        "Toll-like receptors 7 and 8 (TLR7 and TLR8)",
+        "Epidermal Growth Factor Receptor (EGFR)",
+        "Transforming Growth Factor $\beta$ Receptor (TGFBR1)",
+        "Adenosine Receptors"
+      ],
+      "answer": 0,
+      "explanation": "Imiquimod is a toll-like receptor 7 (TLR7) and TLR8 agonist that upregulates the expression of pro-inflammatory genes [26]."
+    },
+    {
+      "q": "What is a relevant disadvantage of conventional Photodynamic Therapy (PDT) for AK treatment?",
+      "options": [
+        "Low complete clearance rates",
+        "Inability to treat large fields",
+        "The procedure is often reported to be very painful",
+        "High risk of keloid scarring"
+      ],
+      "answer": 2,
+      "explanation": "In most cases, irradiation of the treatment area is felt to be very painful which is a relevant disadvantage of conventional PDT [27]."
+    },
+    {
+      "q": "What is the clinical definition of a Cutaneous Horn?",
+      "options": [
+        "A clinical diagnosis referring to a horny plug caused exclusively by SCC",
+        "Hard conical projections from the skin made of compact keratin",
+        "A tumor histologically identical to a KA but occurring only on the scalp",
+        "A benign sebaceous neoplasm"
+      ],
+      "answer": 1,
+      "explanation": "Cutaneous horns are hard conical projections from the skin, made of compact keratin. They arise from benign, premalignant or malignant skin lesions [28]."
+    },
+    {
+      "q": "Approximately what percentage of Cutaneous Horns have premalignant or malignant change, usually SCC, at their base?",
+      "options": [
+        "Less than 1%",
+        "5–10%",
+        "Just under 40%",
+        "Over 75%"
+      ],
+      "answer": 2,
+      "explanation": "Just under 40% of horns have premalignant or malignant change, usually a SCC, at their base [29]. A large series suggested approximately 9% showed SCC pathological features at the base [30]."
+    },
+    {
+      "q": "Arsenical Keratoses are characteristically caused by arsenic ingestion and primarily affect which anatomical sites?",
+      "options": [
+        "The face and neck (sun-exposed areas)",
+        "The lower back and buttocks",
+        "The palms and soles",
+        "The oral and conjunctival mucosa"
+      ],
+      "answer": 2,
+      "explanation": "Arsenical Keratoses characteristically affect the palms and soles and tend to occur on light-protected areas, unlike UVR-induced keratoses [31, 32]."
+    },
+    {
+      "q": "Following initial hyperpigmentation in a 'raindrop' pattern, what is the next typical stage of progression in arsenical skin disease?",
+      "options": [
+        "Development of deep dermal sclerosis",
+        "Development of palmar and plantar keratoses",
+        "Systemic lupus erythematosus",
+        "Progressive muscle weakness"
+      ],
+      "answer": 1,
+      "explanation": "Typically, the progression begins with hyperpigmentation... Palmar and plantar keratoses develop and can progress to generalised thickening of the palms and soles [33]."
+    },
+    {
+      "q": "Histologically, Post-ionising Radiation Keratoses show epidermal changes similar to AK but are distinguished by what dermal feature?",
+      "options": [
+        "The presence of Birbeck granules",
+        "Extensive replacement of collagen by scar and elastotic material",
+        "Prominent dermal mucinosis",
+        "Abundant Touton giant cells"
+      ],
+      "answer": 1,
+      "explanation": "Histologically, the dermis shows a much more extensive replacement of collagen by scar and elastotic material, obliterative changes in the vessels and, at times, the presence of abnormally large and irregular fibroblasts [34]."
+    },
+    {
+      "q": "Disseminated superficial actinic porokeratosis (DSAP) is an autosomal dominant disorder with incomplete penetrance, commonly linked to mutations in which pathway?",
+      "options": [
+        "Notch signalling pathway",
+        "Mevalonate pathway",
+        "Sonic hedgehog pathway",
+        "Wnt/beta-catenin pathway"
+      ],
+      "answer": 1,
+      "explanation": "Mutations in the mevalonate pathway which involves mevalonate kinase (MVK), mevalonate diphosphate decarboxylase (MVD), farnesyl diphosphate synthase (FDPS) amongst others have been reported [35]."
+    },
+    {
+      "q": "What is the distinctive pathological feature of all forms of Porokeratosis, including DSAP?",
+      "options": [
+        "Acantholysis",
+        "Follicular plugging",
+        "Cornoid lamella at the margin",
+        "Spongiosis"
+      ],
+      "answer": 2,
+      "explanation": "The distinctive pathological feature of porokeratosis is the cornoid lamella at the margin [36]."
+    },
+    {
+      "q": "Bowen disease (BD) is defined as a form of intraepidermal SCC, also known by what synonym?",
+      "options": [
+        "Actinic keratosis",
+        "Epidermodysplasia verruciformis",
+        "Squamous Cell Carcinoma in situ",
+        "Keratoacanthoma"
+      ],
+      "answer": 2,
+      "explanation": "Bowen disease (BD) is a form of intraepidermal (in situ) SCC. Synonyms include Intraepithelial carcinoma and SCC in situ [37, 38]."
+    },
+    {
+      "q": "What is the lifetime risk of malignant transformation of Bowen Disease (BD) into invasive SCC?",
+      "options": [
+        "Less than 1%",
+        "3–5%",
+        "10–15%",
+        "50%"
+      ],
+      "answer": 1,
+      "explanation": "The risk of malignant transformation is low (3–5%) [38, 39]."
+    },
+    {
+      "q": "The sparing of the basal layer of the epidermis in Bowen Disease (BD), which never occurs in AK, is referred to as what specific histological sign?",
+      "options": [
+        "Tin-tack sign",
+        "Eyeliner sign",
+        "Nikolsky sign",
+        "Auspitz sign"
+      ],
+      "answer": 1,
+      "explanation": "The basal layer of the epidermis is often spared (so called ‘eyeliner sign’). The ‘eyeliner sign’ never occurs in AK [40, 41]."
+    },
+    {
+      "q": "Which clinical feature of early invasive SCC helps differentiate it from Bowen Disease (BD)?",
+      "options": [
+        "Presence of a pearly whipcord edge",
+        "Firm infiltration or ulceration",
+        "Widespread multiple plaques",
+        "Superficial hyperkeratosis"
+      ],
+      "answer": 1,
+      "explanation": "Clinical signs of invasiveness are firm infiltration, ulceration and lesion tenderness. Ulceration is usually a sign of the development of invasive carcinoma [39, 42, 43]."
+    },
+    {
+      "q": "Bowenoid papulosis lesions are commonly found on the shaft of the penis or external genitalia of females and are strongly associated with which type of infection?",
+      "options": [
+        "Syphilis (Treponema pallidum)",
+        "Human Papillomavirus (HPV)",
+        "Herpes Simplex Virus (HSV)",
+        "Chlamydia trachomatis"
+      ],
+      "answer": 1,
+      "explanation": "Bowenoid papulosis occurs most commonly on the shaft of the penis or the external genitalia of females... A number of HPV types, particularly HPV16 and HPV18, have been linked closely to bowenoid papulosis [44, 45]."
+    },
+    {
+      "q": "For solitary or small numbers of Bowen Disease lesions on good healing sites, which destructive therapy is widely used and inexpensive, despite variability in clearance rates?",
+      "options": [
+        "Radiotherapy",
+        "Mohs micrographic surgery",
+        "Cryotherapy",
+        "Laser ablation"
+      ],
+      "answer": 2,
+      "explanation": "Cryotherapy using liquid nitrogen is a simple, inexpensive and quick method of treating BD [46]."
+    },
+    {
+      "q": "Compared to the general population, the incidence of SCC in solid organ transplant recipients (OTRs) is increased by what approximate fold?",
+      "options": [
+        "25-fold",
+        "153-fold",
+        "500-fold",
+        "1000-fold"
+      ],
+      "answer": 1,
+      "explanation": "OTRs... are at a 153-fold excess risk for developing SCC and dying from it compared with the general population [47]."
+    },
+    {
+      "q": "What is the typical ratio of Basal Cell Carcinoma (BCC) to Squamous Cell Carcinoma (SCC) specifically for cancers on the external ear, in the UK?",
+      "options": [
+        "4:1 (BCC dominant)",
+        "1.4:1 (BCC slightly dominant)",
+        "1:1 (Equal)",
+        "1:1.4 (SCC slightly dominant)"
+      ],
+      "answer": 1,
+      "explanation": "For the cancers on the external ear, this ratio reduces to 1.4 : 1 in the UK [47]."
+    },
+    {
+      "q": "The vast majority of TP53 mutations found in SCCs are considered the 'mutational signature' of UV exposure. What type of mutation are they?",
+      "options": [
+        "Insertion/Deletion frameshifts",
+        "C>T and CC>TT tandem double transition mutations",
+        "Splice site donor mutations",
+        "BRAF V600E substitutions"
+      ],
+      "answer": 1,
+      "explanation": "The vast majority of TP53 mutations are C>T and CC>TT tandem double transition mutations, considered the ‘mutational signature’ of UV exposure [48]."
+    },
+    {
+      "q": "Somatic mutations of which receptor proteins have been implicated in about 75% of SCCs, often resulting from a G>A transition induced by UVR?",
+      "options": [
+        "Epidermal Growth Factor Receptor (EGFR)",
+        "NOTCH1 and NOTCH2",
+        "Retinoblastoma protein (pRb)",
+        "Transforming Growth Factor $\beta$ Receptor (TGFBR1)"
+      ],
+      "answer": 1,
+      "explanation": "Somatic mutations of NOTCH receptors (NOTCH1 and NOTCH2) have been implicated in about 75% of SCCs [49]."
+    },
+    {
+      "q": "Which histological variant of SCC is characterized by an exophytic verruciform appearance, a slow growth rate, and rarely metastasizes?",
+      "options": [
+        "Spindle cell carcinoma",
+        "Verrucous carcinoma (epithelioma cuniculatum)",
+        "Adenosquamous carcinoma",
+        "Basaloid carcinoma"
+      ],
+      "answer": 1,
+      "explanation": "Verrucous carcinoma of the foot has been called epithelioma cuniculatum. This is a slow-growing well-differentiated SCC which rarely metastasises [50]."
+    },
+    {
+      "q": "Which staging system for cutaneous SCC is adopted by UK dermatologists and pathologists because it covers non-head/neck SCC, unlike the AJCC8 system?",
+      "options": [
+        "Breslow thickness staging",
+        "Clark level of invasion",
+        "UICC8 (Union for International Cancer Control 8)",
+        "AKASI scoring system"
+      ],
+      "answer": 2,
+      "explanation": "The UICC8 staging system is being adopted by UK dermatologists and pathologists as AJCC8 covers head and neck SCC only [51]."
+    },
+    {
+      "q": "In the TNM8 classification for cSCC, what is the T category for a tumor measuring greater than 4 cm in greatest dimension?",
+      "options": [
+        "T1",
+        "T2",
+        "T3",
+        "T4a"
+      ],
+      "answer": 2,
+      "explanation": "T3 is defined as being greater than 4 cm in greatest dimension or minor bone erosion or specified perineural invasion or deep invasion [52]."
+    },
+    {
+      "q": "Which feature denotes a 'very high-risk' cutaneous SCC tumor, mandating referral to a specialist multidisciplinary team?",
+      "options": [
+        "Tumour thickness $\le$ 4 mm",
+        "Tumour site is the ear or lip",
+        "Invasion beyond subcutaneous fat",
+        "Moderately differentiated histology"
+      ],
+      "answer": 2,
+      "explanation": "Invasion beyond subcutaneous fat is considered a very high-risk tumour factor [53]."
+    },
+    {
+      "q": "Which histological subtype of SCC is commonly classified as high-grade and carries greater risks of metastasis?",
+      "options": [
+        "Spindle/sarcomatoid/metaplastic",
+        "Classic/no special type",
+        "Verrucous",
+        "Keratoacanthomatous type"
+      ],
+      "answer": 0,
+      "explanation": "High-grade histological subtypes include adenosquarnous, desmoplastic, and spindle/sarcomatoid/metaplastic [53]."
+    },
+    {
+      "q": "What is the recommended clinical peripheral margin for standard surgical excision of a low-risk cSCC?",
+      "options": [
+        "2 mm",
+        "4 mm",
+        "6 mm",
+        "10 mm"
+      ],
+      "answer": 1,
+      "explanation": "A clinical peripheral margin of 4mm is recommended when excising low-risk SCC [54]."
+    },
+    {
+      "q": "In the management of advanced SCC, which imaging modality is widely accepted as the imaging of choice in detecting perineural invasion (PNI)?",
+      "options": [
+        "Computed Tomography (CT)",
+        "High-resolution ultrasound",
+        "Magnetic Resonance Imaging (MRI)",
+        "Positron Emission Tomography (PET/CT)"
+      ],
+      "answer": 2,
+      "explanation": "Magnetic resonance imaging (MRI) is widely accepted as the imaging of choice in detecting PNI as it has been shown to have a sensitivity of 95% for detecting PNI in head and neck cancers [55]."
+    },
+    {
+      "q": "Keratoacanthoma (KA) is a rapidly evolving tumour that spontaneously resolves if untreated. In the RCPath UK classification, KA remains classified as:",
+      "options": [
+        "A true malignant sarcoma",
+        "A separate diagnostic clinicopathological entity",
+        "A synonym for Bowen disease",
+        "An in-transit metastasis"
+      ],
+      "answer": 1,
+      "explanation": "In the RCPath UK classification, KA remains as a separate diagnostic clinicopathological entity, if classical features are present, although management is similar to well-differentiated SCC [56]."
+    },
+    {
+      "q": "What is the key clinical feature of Keratoacanthoma (KA) during its rapid growth phase?",
+      "options": [
+        "A smooth, non-keratotic macule",
+        "A deep ulcer with rolled, pearly borders",
+        "A horny plug or crust concealing a keratin-filled crater",
+        "Disseminated vesiculobullous lesions"
+      ],
+      "answer": 2,
+      "explanation": "The centre contains a horny plug or is covered by a crust which conceals a keratin-filled crater [57]."
+    },
+    {
+      "q": "Multiple self-healing squamous epithelioma (MSSE) is an autosomal dominant condition associated with heterozygous loss-of-function mutations in which gene?",
+      "options": [
+        "TGFBR1",
+        "PTCH1",
+        "MSH2",
+        "EGFR"
+      ],
+      "answer": 0,
+      "explanation": "Susceptibility to MSSE is conferred by heterozygous loss-of-function mutations in the TGFBR1 gene [58, 59]."
+    },
+    {
+      "q": "Which syndrome is characterized by the development of sebaceous neoplasms (adenoma, epithelioma, or carcinoma) and/or Keratoacanthoma along with one or more visceral malignancies?",
+      "options": [
+        "Naevoid Basal Cell Carcinoma Syndrome (NBCCS)",
+        "Muir–Torre syndrome (MTS)",
+        "Generalised eruptive keratoacanthoma (Grzybowski)",
+        "Ferguson-Smith disease (MSSE)"
+      ],
+      "answer": 1,
+      "explanation": "Muir–Torre syndrome (MTS) is characterised by the development of one or more sebaceous neoplasms... and/or KA along with one or more visceral malignancies [60]."
+    },
+    {
+      "q": "Muir–Torre syndrome (MTS) is caused by germline mutations in which class of genes?",
+      "options": [
+        "DNA mismatch repair (MMR) genes",
+        "UV-induced TP53 mutation",
+        "BRAF inhibitors",
+        "Tumour necrosis factor receptors (TNFR)"
+      ],
+      "answer": 0,
+      "explanation": "MTS is caused by germline mutations on one of four DNA mismatch repair (MMR) genes. In about 90% of cases, the mutation occurs in the MSH2 gene [61]."
+    },
+    {
+      "q": "In MTS patients, which internal malignancy is the most common, occurring in more than 50% of cases?",
+      "options": [
+        "Carcinoma of the endometrium",
+        "Carcinoma of the breast",
+        "Colorectal carcinoma",
+        "Carcinoma of the stomach"
+      ],
+      "answer": 2,
+      "explanation": "Most patients develop colorectal carcinoma and nearly 50% have two or more visceral carcinomas [62]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

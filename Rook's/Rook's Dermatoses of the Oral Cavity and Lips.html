@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Dermatoses of the Oral Cavity and Lips Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [ { "q": "What is notable about the oral mucosa in health?", "options": [ "It is slow to heal, often requiring extensive scarring.", "It heals very effectively, often with minimal scarring.", "It is characterized by minimal turnover of epithelial cells.", "It has an unusually thin stratum corneum." ], "answer": 1, "explanation": "The oral mucosa heals very effectively, often with minimal scarring in health, partly on account of the rapid turnover of epithelial cells." }, { "q": "Which anatomical feature is contained within the outer lip (vermilion) but is typically absent from the inner labial mucosa?", "options": [ "Minor salivary glands.", "Stratum lucidum.", "Sebaceous glands (Fordyce spots).", "Abundant melanocytes (in pigmented skin)." ], "answer": 2, "explanation": "The outer lip, or vermilion, contains no hair or sweat glands but does contain sebaceous glands (Fordyce spots)." }, { "q": "Which types of cells are absent in the non-keratinized regions of the oral epithelium, such as the buccal mucosa and floor-of-mouth?", "options": [ "Basal cells.", "Progenitor cells.", "Keratinization and granular cells.", "Flattened superficial cells." ], "answer": 2, "explanation": "In the non-keratinized regions such as the buccal mucosa and floor-of-mouth, overt keratinisation and granular cells are absent." }, { "q": "Which area of the oral cavity is primarily covered by masticatory mucosa?", "options": [ "Labial mucosa.", "Floor of the mouth.", "Hard palate.", "Ventral surface of the tongue." ], "answer": 2, "explanation": "Masticatory mucosa (hard palate, attached gingiva) is adapted to the forces of pressure and friction and is keratinized." }, { "q": "Which papillae on the dorsum of the tongue are mushroom-shaped red structures covered by non-keratinised epithelium and contain taste buds on their surface?", "options": [ "Filiform papillae.", "Fungiform papillae.", "Circumvallate papillae.", "Foliate papillae." ], "answer": 1, "explanation": "The fungiform papillae are mushroom-shaped red structures covered by non-keratinised epithelium. They are scattered between the filiform papillae and have taste buds on their surface." }, { "q": "What is the typical rate (mL/min) of resting (unstimulated) salivary flow in a healthy individual?", "options": [ "1.0–2.0 mL/min.", "0.5–1.0 mL/min.", "0.2–0.5 mL/min.", "Less than 0.1 mL/min." ], "answer": 2, "explanation": "In health, the resting (unstimulated) salivary flow rate will normally be around 0.35 mL/min, with a range of 0.2–0.5 mL/min." }, { "q": "Which component of the oral immune system aggregates bacteria and reduces dental plaque formation, especially concerning Streptococcus mutans?", "options": [ "Lysozyme.", "Histatins.", "Gingival crevicular fluid.", "Salivary IgA." ], "answer": 3, "explanation": "Salivary IgA aggregates oral bacteria such as Streptococcus mutans, reducing the formation of dental plaque." }, { "q": "Patients with which underlying conditions are predisposed to severe gingivitis and rapid periodontal breakdown, as well as ulceration and infections, highlighting the importance of neutrophils and other leukocytes?", "options": [ "Type II diabetes and chronic kidney disease.", "Sjögren’s syndrome and scleroderma.", "HIV infection, neutropenia, or leukaemia.", "Coeliac disease and inflammatory bowel disease." ], "answer": 2, "explanation": "Neutrophils and other leukocytes are particularly essential for oral health as shown by the fact that patients with HIV infection, neutropenia, agranulocytopenia, leukaemia or chronic granulomatous disease are predisposed to severe gingivitis and rapid periodontal breakdown, as well as ulceration and infections." }, { "q": "When examining the mouth, where is the posterior part most difficult to examine, leading to potential missed lesions?", "options": [ "Dorsum of the tongue.", "Hard palate.", "Floor of mouth and ventrum of the tongue.", "Labial mucosa." ], "answer": 2, "explanation": "The posterior part of the floor of the mouth is the most difficult area to examine well and one where lesions are most easily missed." }, { "q": "What clinical feature in the lips is often seen in cardiac or respiratory disease?", "options": [ "Angular cheilitis.", "Cyanosis.", "Fordyce spots.", "Mucoceles." ], "answer": 1, "explanation": "Features such as cyanosis are seen mainly in the lips in cardiac or respiratory disease." }, { "q": "Which structure is most often responsible for bony lumps found on the alveolar ridge lingual to the premolars?", "options": [ "Torus palatinus.", "Osteoma mucosae.", "Torus mandibularis.", "Dermoid cyst." ], "answer": 2, "explanation": "Bony lumps on the alveolar ridge lingual to the premolars are most often tori (torus mandibularis)." }, { "q": "The Oral Disease Severity Score (ODSS) divides the mouth into how many weighted sites?", "options": [ "10.", "14.", "17.", "21." ], "answer": 2, "explanation": "The ODSS divides the mouth into 17 sites weighted according to area of possible involvement." }, { "q": "A sinus appearing on the chin may be related to an abscess originating from which site?", "options": [ "A periodontal cyst.", "A dental abscess on a mandibular incisor tooth.", "The parotid gland.", "A necrotizing ulcerative gingivitis lesion." ], "answer": 1, "explanation": "Most intraoral abscesses are odontogenic in origin. Most discharge intraorally on the buccal gingiva but occasionally discharge... on the chin or submental region (Figure 108.7 shows a sinus on the chin related to a dental abscess on a mandibular incisor tooth)." }, { "q": "What is the most consistent precipitating event for an attack of hereditary angioedema (HAE)?", "options": [ "Emotional stress.", "Oral contraceptive use.", "Blunt injury/trauma.", "Allergic antigen exposure." ], "answer": 2, "explanation": "Blunt injury is the most consistent precipitating event for HAE. The trauma of dental treatment is a potent trigger." }, { "q": "What is the common term for a mucocele resulting from saliva retention, especially found in the floor of the mouth?", "options": [ "Ranula.", "Extravasation mucocele.", "Eruption cyst.", "Dermoid cyst." ], "answer": 0, "explanation": "Occasionally mucoceles are caused by saliva retention (retention mucoceles), especially in the floor of mouth and are termed ‘ranula’." }, { "q": "Oral allergy syndrome (OAS) is a type of food allergy limited to the oral mucosa and caused by uncooked fruit, raw vegetables, flavors, and nuts, mediated by which mechanism?", "options": [ "T-cell mediated cytotoxic response.", "IgG-mediated complex deposition.", "IgE-mediated hypersensitivity.", "Type IV delayed hypersensitivity." ], "answer": 2, "explanation": "Oral allergy syndrome (OAS) is a type of food allergy limited to the oral mucosa... An IgE-mediated hypersensitivity to an environmental allergen triggers the food allergy." }, { "q": "Which is the most frequent site of occurrence of lymphangioma in the mouth?", "options": [ "Buccal mucosa.", "Gingiva.", "Lips.", "Tongue." ], "answer": 3, "explanation": "Although uncommon, the most frequent site of occurrence of lymphangioma in the mouth is on the tongue, followed by the palate, gingiva, lips, alveolar ridge and rarely buccal mucosa." }, { "q": "Multiple endocrine neoplasia (MEN) type 2b is characterized by medullary carcinoma of the thyroid, phaeochromocytoma, and which oral finding?", "options": [ "Recurrent aphthous stomatitis.", "Melanotic macules.", "Multiple mucosal neuromas.", "Torus palatinus." ], "answer": 2, "explanation": "Multiple endocrine neoplasia type 2b is characterised by medullary carcinoma of the thyroid and phaeochromocytoma, in association with multiple mucosal neuromas and an abnormal phenotype." }, { "q": "Which lesion is described as a white or pink, cauliflower-like lesion that may resemble a wart, often found at the junction of the hard and soft palate?", "options": [ "Fibroepithelial polyp.", "Papilloma.", "Verruciform xanthoma.", "Lipoma." ], "answer": 1, "explanation": "Papilloma are benign epithelial neoplasms caused by HPV. The papilloma is a white or pink, cauliflower-like lesion that may resemble a wart." }, { "q": "Verruciform xanthoma is most commonly found at which intraoral site?", "options": [ "Buccal mucosa and lip.", "Tongue and soft palate.", "Gingiva, alveolar mucosa, and hard palate.", "Floor of the mouth." ], "answer": 2, "explanation": "The gingiva, alveolar mucosa and hard palate are the most common intraoral sites of involvement for verruciform xanthoma." }, { "q": "Which oral lesion is a common cause of blue-black pigmentation, usually seen in the mandibular gingiva or close to the teeth?", "options": [ "Melanoma.", "Amalgam tattoo.", "Melanotic macule.", "Laugier–Hunziker syndrome." ], "answer": 1, "explanation": "Amalgam tattoos are a common cause of blue-black pigmentation, usually seen in the mandibular gingiva or at least close to the teeth." }, { "q": "In Peutz–Jeghers syndrome, mucocutaneous pigmentation is caused by pigment-laden macrophages in which layer of tissue?", "options": [ "Basal layer of epithelium.", "Lamina propria.", "Dermis.", "Submucosa." ], "answer": 2, "explanation": "Mucocutaneous pigmented macules are present in more than 95% of individuals with Peutz–Jeghers syndrome and are caused by pigment-laden macrophages in the dermis." }, { "q": "The most common site for mucosal melanoma in the oral cavity is:", "options": [ "Buccal mucosa.", "Floor of the mouth.", "Palate or maxillary alveolus.", "Ventral surface of the tongue." ], "answer": 2, "explanation": "Malignant melanoma may arise in apparently normal oral mucosa or in a pre-existent pigmented naevus, most commonly (∼80%) in the palate or maxillary alveolus." }, { "q": "Angina bullosa haemorrhagica results in haemorrhagic bullae that spontaneously rupture, typically healing without scarring within what timeframe?", "options": [ "1–2 days.", "1–2 weeks.", "1–2 months.", "6 months." ], "answer": 0, "explanation": "Angina bullosa haemorrhagica results in haemorrhagic bullae that spontaneously rupture leaving a ragged ulcer that heals within 1–2 days." }, { "q": "Median rhomboid glossitis is characterized by which appearance and location on the tongue?", "options": [ "Depapillated red rhomboidal area in the midline anterior to the sulcus terminalis.", "White corrugated plaque on the lateral borders.", "Red and white areas with map-like changes.", "Widespread atrophy and smoothness affecting the entire dorsum." ], "answer": 0, "explanation": "Median rhomboid glossitis is a depapillated red rhomboidal area in the centre line of the dorsum of the tongue, just anterior to the sulcus terminalis." }, { "q": "Which vasculitis is characterized by granulomatous sinusitis and strawberry-like gingival lesions?", "options": [ "Giant cell arteritis.", "Polyarteritis nodosa.", "Behçet syndrome.", "Granulomatosis with polyangiitis." ], "answer": 3, "explanation": "The strawberry-like gingival lesions present with reddened, swollen and somewhat granular tissue that is often covered with petechiae and small punctate lesions, characteristic of Granulomatosis with polyangiitis." }, { "q": "Which oral anatomical variant is typically seen as yellowish small grains beneath the buccal or labial mucosa, often becoming more obvious after puberty and requiring no treatment?", "options": [ "Linear naevus.", "Warty dyskeratoma.", "White sponge naevus.", "Fordyce spots." ], "answer": 3, "explanation": "Fordyce spots are sebaceous glands... Yellowish small grains seen beneath the buccal or labial mucosa... often not noticeable in children until after puberty. No treatment is indicated, other than reassurance." }, { "q": "Leukoedema, commonly seen in black people, is the result of fluid accumulation within which cell type?", "options": [ "Melanocytes.", "Keratinocytes.", "Langerhans cells.", "Fibroblasts." ], "answer": 1, "explanation": "Leukoedema is the result of fluid accumulation within keratinocytes." }, { "q": "Which type of acquired candidiasis is characterized by soft creamy patches that resemble milk curds and can be wiped off to leave an area of erythema?", "options": [ "Acute pseudomembranous candidiasis (thrush).", "Erythematous candidiasis.", "Chronic hyperplastic candidiasis (candidal leukoplakia).", "Median rhomboid glossitis." ], "answer": 0, "explanation": "Acute pseudomembranous candidiasis... presents as soft creamy patches of thrush, which resemble milk curds, and can be wiped off the oral mucosa with gauze, leaving an area of erythema." }, { "q": "Oral hairy leukoplakia, typically seen in immunocompromised individuals, is caused by which virus?", "options": [ "Herpes simplex virus (HSV).", "Human papillomavirus (HPV).", "Epstein–Barr virus (EBV).", "Cytomegalovirus (CMV)." ], "answer": 2, "explanation": "Oral hairy leukoplakia is caused by the Epstein–Barr virus and is usually seen in immunocompromised individuals." }, { "q": "Which type of leukoplakia has the highest risk of malignant transformation (e.g., non-homogeneous, speckled, or verrucous)?", "options": [ "Homogeneous leukoplakia.", "Speckled (erythroleukoplakia).", "Hairy leukoplakia.", "Smoker's keratosis (stomatitis nicotina)." ], "answer": 1, "explanation": "Non-homogeneous leukoplakia (which includes speckled/erythroleukoplakia and verrucous types) has a high risk of malignant transformation. Speckled leukoplakia is listed as one of the most predictive markers of transformation." }, { "q": "What is the approximate annual malignant transformation rate for Oral Lichen Planus (OLP)?", "options": [ "1 in 20 patients/year.", "1 in 200 patients/year.", "1 in 1000 patients/year.", "5% per year." ], "answer": 1, "explanation": "Long-term follow-up of patients with OLP reveals a malignant transformation rate of 1:200 patients/year." }, { "q": "In Recurrent Aphthous Stomatitis (RAS), which subtype of ulceration typically heals with scarring?", "options": [ "Minor aphthous ulcers.", "Herpetiform ulcers.", "Complex aphthosis.", "Major aphthous ulcers." ], "answer": 3, "explanation": "Major aphthous ulcers can be large and are extremely painful; they may heal with scarring. Minor aphthae heal without scarring." }, { "q": "Which anatomical structure is commonly involved by oral lesions in Crohn disease, presenting as linear ulceration?", "options": [ "Dorsum of the tongue.", "Buccal sulci.", "Hard palate.", "Gingival margins." ], "answer": 1, "explanation": "Oral lesions in Crohn disease include linear ulceration in the sulci, mucosal tags, cobblestoned appearance in the buccal mucosa and gingival hyperplasia." }, { "q": "In primary amyloidosis, amyloid deposition within the tongue manifests clinically as what prominent feature?", "options": [ "Microstomia.", "Macroglossia.", "Strawberry tongue.", "Plaque-like leukoplakia." ], "answer": 1, "explanation": "In primary amyloidosis the tongue is enlarged and firm or hard (macroglossia). Amyloid deposition within the tongue manifests as macroglossia and results in restriction of tongue movement." }, { "q": "Which type of non-syndromic facial cleft has a higher male to female ratio (2:1)?", "options": [ "Cleft palate (CP) only.", "Cleft lip with or without cleft palate (CL/P).", "Submucous cleft palate.", "Midline mandibular cleft." ], "answer": 1, "explanation": "Cleft of the lip with or without cleft palate (CL/P) is one of the commonest congenital malformations in western countries. The male to female ratio of CL/P is 2:1." }, { "q": "Primary herpetic gingivostomatitis is differentiated from herpangina because, in herpangina, ulceration is mainly restricted to which site?", "options": [ "The gingiva and hard palate.", "The soft palate, fauces, and tonsillar areas.", "The lateral borders of the tongue.", "The buccal and labial mucosae." ], "answer": 1, "explanation": "The main differential diagnosis is primary herpetic stomatitis, but in herpangina there is no acute gingivitis and ulceration is mainly restricted to the soft palate." }, { "q": "What is the main predisposing factor for actinic cheilitis?", "options": [ "Chronic tobacco smoking.", "Low vitamin A levels.", "Chronic sun exposure (UV radiation).", "Use of topical steroids." ], "answer": 2, "explanation": "Actinic cheilitis... is a pre-malignant disorder of the lip caused by chronic sun exposure. The main factor is UV radiation." }, { "q": "Trigeminal neuralgia (classic TN) is primarily ascribed to pressure on the trigeminal nerve from which type of adjacent structure?", "options": [ "A neoplastic lesion (neuroma).", "A large venous sinus.", "An atherosclerotic artery.", "Inflammatory demyelination." ], "answer": 2, "explanation": "Classic TN... is then usually ascribed to pressure on the trigeminal nerve from an adjacent but atherosclerotic artery." }, { "q": "Which immunobullous disorder is characterized by autoantibodies targeting Dsg3, strongly expressed in oral epithelia, and where oral lesions are commonly the presenting feature in over 60% of cases?", "options": [ "Bullous pemphigoid.", "Pemphigus vulgaris (PV).", "Mucous membrane pemphigoid (MMP).", "Epidermolysis bullosa acquisita." ], "answer": 1, "explanation": "Pemphigus vulgaris (PV) is a rare mucocutaneous disorder presenting in over 90% of patients with oral lesions. Dsg3 is strongly expressed in oral epithelia. Oral lesions are commonly the presenting feature in over 60% of cases." } ]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

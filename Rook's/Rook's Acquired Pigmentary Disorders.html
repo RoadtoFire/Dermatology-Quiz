@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Acquired Pigmentary Disorders Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "Besides melanin, which chromophores significantly contribute to normal skin color?",
+      "options": [
+        "Porphyrins and Fibrin",
+        "Haemoglobin and Carotenoids",
+        "Lipofuscin and Biliverdin",
+        "Tyrosine and DOPA"
+      ],
+      "answer": 1,
+      "explanation": "Besides melanin, haemoglobin (in both the oxygenated and reduced state) and carotenoids both contribute significantly to skin colour [1]."
+    },
+    {
+      "q": "What term is used for the amount of melanin pigmentation that is genetically determined in the absence of sun exposure?",
+      "options": [
+        "Facultative skin colour",
+        "Delayed tanning reaction",
+        "Immediate pigment darkening",
+        "Constitutive skin colour"
+      ],
+      "answer": 3,
+      "explanation": "Constitutive skin colour is the amount of melanin pigmentation that is genetically determined in the absence of sun exposure and other influences [1]."
+    },
+    {
+      "q": "Where are melanocytes primarily situated within the epidermis?",
+      "options": [
+        "Stratum corneum",
+        "Spinous layer",
+        "Basal epidermis",
+        "Granular layer"
+      ],
+      "answer": 2,
+      "explanation": "Melanocytes are situated in the basal epidermis [2]."
+    },
+    {
+      "q": "It is estimated that a single epidermal melanocyte supplies melanosomes to a group of about how many viable keratinocytes?",
+      "options": [
+        "12",
+        "36",
+        "50",
+        "100"
+      ],
+      "answer": 1,
+      "explanation": "It is estimated that a single melanocyte supplies melanosomes to a group of about 36 viable keratinocytes [3]."
+    },
+    {
+      "q": "A reduction in the number of melanocytes occurs with ageing, with an approximate decrease in density per decade of about:",
+      "options": [
+        "1–2%",
+        "6–8%",
+        "10–12%",
+        "15–20%"
+      ],
+      "answer": 1,
+      "explanation": "A reduction in the number of melanocytes occurs with ageing, with a decrease in melanocyte density of about 6–8% per decade [2]."
+    },
+    {
+      "q": "Which type of melanin is characterized as brown to black, insoluble, and nitrogenous pigments?",
+      "options": [
+        "Trichochromes",
+        "Phaeomelanins",
+        "Eumelanins",
+        "Carotenoids"
+      ],
+      "answer": 2,
+      "explanation": "Eumelanins are brown or black nitrogenous pigments, insoluble in all solvents, which arise by oxidative polymerisation of 5,6-dihydroxyindoles derived biogenetically from tyrosine [4]."
+    },
+    {
+      "q": "Both eumelanin and phaeomelanin are derived from dopaquinone, which is formed by the oxidation of which common amino acid?",
+      "options": [
+        "L-Cysteine",
+        "L-Tyrosine",
+        "L-Tryptophan",
+        "L-Histidine"
+      ],
+      "answer": 1,
+      "explanation": "Both pigments are derived from dopaquinone, which is formed by the oxidation of the common amino acid L-tyrosine by tyrosinase [5]."
+    },
+    {
+      "q": "The blue coloration seen in congenital pigmentation like the 'Mongolian spot' is primarily due to what mechanism?",
+      "options": [
+        "Reduced oxygenated haemoglobin levels",
+        "Enhanced reflection of red wavelengths",
+        "An optical effect altering the perceived color of brown pigment",
+        "Deposition of blue pigment granules"
+      ],
+      "answer": 2,
+      "explanation": "The blue coloration of the skin in both of these disorders is due to an optical effect that alters the perceived colour of brown pigment in the dermis [6]."
+    },
+    {
+      "q": "Mutations in the Rab27a-Mlph-Myo5a tripartite complex genes result in which genetic pigmentation disorder?",
+      "options": [
+        "Waardenburg syndrome",
+        "Griscelli syndrome",
+        "Milroy disease",
+        "Peutz–Jeghers syndrome"
+      ],
+      "answer": 1,
+      "explanation": "The protein–protein interactions between the members of the Rab27a-Mlph-Myo5a tripartite complex have been extensively investigated and mutations in one of these genes result in genetic pigmentation disorders (e.g. Griscelli syndrome) [7]."
+    },
+    {
+      "q": "What is generally assumed to be the major biological function of melanin?",
+      "options": [
+        "Thermoregulation through increased heat absorption",
+        "Facilitation of Vitamin D synthesis",
+        "Protection of lower skin layers against UV light",
+        "Enhancing immune cell trafficking"
+      ],
+      "answer": 2,
+      "explanation": "The major biological function of melanin is generally assumed to be protection of the lower layers of the skin against UV light [8]."
+    },
+    {
+      "q": "In Addison disease, the diffuse brown hyperpigmentation results from the melanogenic action of melanocortins derived from which source?",
+      "options": [
+        "Adrenal cortex",
+        "Pituitary gland",
+        "Thyroid gland",
+        "Melanocytes (autocrine factors)"
+      ],
+      "answer": 1,
+      "explanation": "In Addison disease, the diffuse brown hyperpigmentation results from the melanogenic action of melanocortins derived from the pituitary [9, 10]."
+    },
+    {
+      "q": "Tanned skin has been shown to offer a sun protection factor (SPF) of approximately what maximum value?",
+      "options": [
+        "3–5",
+        "10–15",
+        "20–30",
+        "50+"
+      ],
+      "answer": 0,
+      "explanation": "Tanned skin... has a sun protection factor of 3–5 at best [11]."
+    },
+    {
+      "q": "Which two factors appear to be the most significant predisposing factors linked to melasma?",
+      "options": [
+        "Genetic predisposition and nutritional deficiency",
+        "UV exposure and hormonal factors",
+        "Chronic stress and smoking",
+        "Systemic inflammation and renal failure"
+      ],
+      "answer": 1,
+      "explanation": "Several factors have been linked to melasma, among which UV exposure and hormonal factors appear to be the most significant [12]."
+    },
+    {
+      "q": "What is the cornerstone of long-term melasma treatment?",
+      "options": [
+        "Chemical peels",
+        "Daily application of sunscreen and avoidance of strong sun exposure",
+        "Oral tranexamic acid",
+        "Laser therapy"
+      ],
+      "answer": 1,
+      "explanation": "Daily application of sunscreen and avoidance of strong sun exposure are the cornerstones of long-term melasma treatment [13]."
+    },
+    {
+      "q": "What three components typically constitute the highly effective 'Triple combination therapy' for melasma?",
+      "options": [
+        "Hydroquinone, Retinoid, and Corticosteroid",
+        "Azelaic acid, Glycolic acid, and SPF",
+        "Tretinoin, Tranexamic acid, and Laser",
+        "Hydroquinone, Monobenzylether, and Tacrolimus"
+      ],
+      "answer": 0,
+      "explanation": "Triple combination therapy, composed of hydroquinone, a retinoid and a corticosteroid, is a highly effective and safe treatment for melasma [14, 15]."
+    },
+    {
+      "q": "Which of the following is a synonym for Photocontact facial melanosis?",
+      "options": [
+        "Poikiloderma of Civatte",
+        "Melasma",
+        "Pigmented cosmetic dermatitis",
+        "Erythromelanosis follicularis"
+      ],
+      "answer": 2,
+      "explanation": "Synonyms and inclusions for Photocontact facial melanosis include Riehl melanosis, Melanodermatitis toxica, and Pigmented cosmetic dermatitis [16]."
+    },
+    {
+      "q": "Poikiloderma of Civatte typically presents on the sides of the face and neck with hyperpigmentation, telangiectasia and atrophy, but spares which area?",
+      "options": [
+        "The preauricular region",
+        "The submandibular and submental areas",
+        "The upper chest",
+        "The temples"
+      ],
+      "answer": 1,
+      "explanation": "The submandibular and submental areas are spared thus implicating sunlight in the pathogenesis of this condition [17]."
+    },
+    {
+      "q": "Erythromelanosis follicularis of the face and neck is clinically characterized by a triad of hyperpigmentation, erythema (with or without telangiectasia), and which other feature?",
+      "options": [
+        "Depapillated central zone",
+        "Follicular plugging",
+        "Atrophy of the dermis",
+        "Vegetating erosions"
+      ],
+      "answer": 1,
+      "explanation": "The clinical picture is distinctive, characterised by a triad of hyperpigmentation, follicular plugging and erythema with or without telangiectasia [18]."
+    },
+    {
+      "q": "Peribuccal pigmentation of Brocq is a diffuse brownish-red pigmentation around the mouth that spares what?",
+      "options": [
+        "The chin",
+        "The vermilion border",
+        "A narrow perioral ring",
+        "The angles of the jaw"
+      ],
+      "answer": 2,
+      "explanation": "Peribuccal pigmentation of Brocq is a diffuse brownish-red pigmentation around the mouth but sparing a narrow perioral ring [19, 20]."
+    },
+    {
+      "q": "Ephelides (Freckles) typically appear on the light-exposed skin of fair-skinned individuals, especially those of which origin and hair color?",
+      "options": [
+        "Asian descent with dark hair",
+        "Middle Eastern descent with brown hair",
+        "Celtic origin with red or blond hair",
+        "Latin American descent with black hair"
+      ],
+      "answer": 2,
+      "explanation": "Freckles or ephelides are very common and first appear at about the age of 5 years as light-brown pigmented macules on the light-exposed skin of fair-skinned individuals, typically of Celtic (Scottish, Irish, Welsh) origin with red or blond hair, fair skin and blue eyes [21]."
+    },
+    {
+      "q": "Progressive hypermelanosis (Nelson syndrome) develops in some Cushing syndrome patients after which procedure?",
+      "options": [
+        "Adrenalectomy",
+        "Pituitary irradiation",
+        "Initiation of ACTH administration",
+        "Treatment with ketoconazole"
+      ],
+      "answer": 0,
+      "explanation": "After adrenalectomy, progressive hypermelanosis develops in a proportion of patients (about 10%), in spite of adequate hormone replacement therapy. These patients with Nelson syndrome show marked hypermelanosis [22]."
+    },
+    {
+      "q": "Which specific sign, characterized by conspicuous pigmentation of the eyelids, is occasionally noted in patients with hyperthyroidism?",
+      "options": [
+        "Peribuccal ring",
+        "Jellinek sign",
+        "Nikolsky sign",
+        "Auspitz sign"
+      ],
+      "answer": 1,
+      "explanation": "The eyelids are occasionally conspicuously pigmented (the Jellinek sign) [23]."
+    },
+    {
+      "q": "A rare complication of advanced metastatic melanoma is diffuse dermal melanosis, which is often associated with which finding?",
+      "options": [
+        "Systemic amyloidosis",
+        "Melanuria",
+        "Hyperkeratosis",
+        "Carcinoid syndrome"
+      ],
+      "answer": 1,
+      "explanation": "A diffuse dermal melanosis, having a slaty-blue colour, can occur in patients with advanced melanoma and may be associated with melanuria [24]."
+    },
+    {
+      "q": "The diffuse pigmentation seen in Haemochromatosis is described by what specific color?",
+      "options": [
+        "Ashy grey",
+        "Bronze or bluish-grey",
+        "Bright yellow",
+        "Violaceous brown"
+      ],
+      "answer": 1,
+      "explanation": "It manifests in the skin as diffuse bronze pigmentation [25]. Pigmentation, bronzed or bluish-grey in colour, initially involves exposed sites but later becomes generalised [26]."
+    },
+    {
+      "q": "The localized pigmentation seen in Macular amyloidosis is often distinguished by what specific clinical pattern?",
+      "options": [
+        "'Raindrop' appearance",
+        "'Inverted champagne bottle' shape",
+        "'Ripple' pattern",
+        "'Crown of jewels' sign"
+      ],
+      "answer": 2,
+      "explanation": "The macular type of amyloidosis may be mistaken for postinflammatory hyperpigmentation, but the lesions usually have a distinctive ‘ripple’ pattern [27]."
+    },
+    {
+      "q": "Pellagra, resulting from niacin (vitamin B3) deficiency, is classically characterized by the three 'D's: Dermatitis, Diarrhoea, and what else?",
+      "options": [
+        "Dysphagia",
+        "Deafness",
+        "Dementia",
+        "Dyspnoea"
+      ],
+      "answer": 2,
+      "explanation": "Also seen in pellagra are dermatitis, diarrhoea and dementia (the three ‘D’s) [28]."
+    },
+    {
+      "q": "Long-term use of Amiodarone may cause drug-induced discoloration characterized by what color, primarily affecting sun-exposed skin like the face?",
+      "options": [
+        "Bright orange",
+        "Slate-gray or purple",
+        "Chalky white",
+        "Copper brown"
+      ],
+      "answer": 1,
+      "explanation": "Fewer than 5% of patients develop drug-induced discoloration of the skin, characterised by a slate-gray or purple discoloration of mainly the sun-exposed skin, especially the face [29, 30]."
+    },
+    {
+      "q": "Minocycline-induced hyperpigmentation Types I and II are believed to be caused by which specific chemical process?",
+      "options": [
+        "Minocycline–melanin complex formation",
+        "Direct induction of tyrosinase",
+        "Minocycline–iron chelation products",
+        "Postinflammatory destruction of melanocytes"
+      ],
+      "answer": 2,
+      "explanation": "Minocycline-induced hyperpigmentation types I and II are believed to be caused by minocycline-iron chelation products [31]."
+    },
+    {
+      "q": "What pathological finding is responsible for the residual slate-brown color following a fixed drug eruption?",
+      "options": [
+        "Hemosiderin deposition",
+        "Dermal fibrosis",
+        "Pigmentary incontinence with melanophages in the upper dermis",
+        "Acantholysis"
+      ],
+      "answer": 2,
+      "explanation": "The slate-brown colour in fixed drug eruption is due to pigmentary incontinence with melanophages in the upper dermis [32]."
+    },
+    {
+      "q": "Berloque dermatitis results from the potentiation of UV-stimulated melanogenesis by 5-methoxypsoralen (bergapten) found in which common cosmetic product ingredient?",
+      "options": [
+        "Topical hydroquinone",
+        "Tretinoin cream",
+        "Perfumes containing bergamot oil",
+        "Salicylic acid peels"
+      ],
+      "answer": 2,
+      "explanation": "Berloque dermatitis results from the potentiation of UV-stimulated melanogenesis by 5-methoxypsoralen (bergapten) in perfumes containing bergamot oil [33]."
+    },
+    {
+      "q": "Which term is considered synonymous with Ashy dermatosis, particularly referring to its clinical appearance?",
+      "options": [
+        "Poikiloderma of Civatte",
+        "Dermatosis cenicienta",
+        "Melasma",
+        "Erythema multiforme"
+      ],
+      "answer": 1,
+      "explanation": "Synonyms and inclusions for ashy dermatosis include Ashy dermatosis of Ramirez and Dermatosis cenicienta [34]."
+    },
+    {
+      "q": "Clinically, Ashy dermatosis is characterized by numerous macules of varying shades of which color?",
+      "options": [
+        "Yellow-green",
+        "Reddish-brown",
+        "Slaty-blue",
+        "Grey"
+      ],
+      "answer": 3,
+      "explanation": "Clinically, ashy dermatosis is characterised by numerous macules of varying shades of grey [35]."
+    },
+    {
+      "q": "According to the Vitiligo Global Issue Consensus Conference, which form of vitiligo is classified separately from the non-segmental (umbrella) forms?",
+      "options": [
+        "Acrofacial vitiligo",
+        "Universal vitiligo",
+        "Segmental vitiligo",
+        "Mucosal vitiligo"
+      ],
+      "answer": 2,
+      "explanation": "Segmental vitiligo (uni-, bi-, or plurisegmental) is classified separately [36]."
+    },
+    {
+      "q": "Among the autoimmune diseases associated with vitiligo, which condition has the strongest link?",
+      "options": [
+        "Pernicious anaemia",
+        "Addison disease",
+        "Diabetes",
+        "Thyroid disease"
+      ],
+      "answer": 3,
+      "explanation": "Among autoimmune diseases, the strongest association is with thyroid disease [37]."
+    },
+    {
+      "q": "What is currently the leading hypothesis regarding the aetiology of vitiligo?",
+      "options": [
+        "Self-destruction theory due to toxic melanin precursors",
+        "Defective keratinocyte metabolism",
+        "Neurogenic mechanism",
+        "The autoimmune/autoinflammatory theory"
+      ],
+      "answer": 3,
+      "explanation": "The autoimmune/autoinflammatory theory is currently the leading hypothesis and is supported by strong evidence [38]."
+    },
+    {
+      "q": "A halo naevus typically designates the development of a halo of hypomelanosis around a central cutaneous tumor, which is usually what type of lesion?",
+      "options": [
+        "Malignant melanoma",
+        "Neuroid naevus",
+        "Blue naevus",
+        "Benign melanocytic naevus"
+      ],
+      "answer": 3,
+      "explanation": "This tumour is usually a benign melanocytic naevus but may be a neuroid naevus, blue naevus, neurofibroma, or primary or secondary malignant melanoma [39]."
+    },
+    {
+      "q": "Vogt–Koyanagi–Harada syndrome (VKHS) involves the skin, inner ears, meninges, and which other organ, often presenting first?",
+      "options": [
+        "Heart",
+        "Lungs",
+        "Eyes",
+        "Kidneys"
+      ],
+      "answer": 2,
+      "explanation": "VKHS affects the skin, eyes, inner ears and meninges [40]. Typically, this condition is first diagnosed by ophthalmologists as the uveitis starts the march of symptoms and signs [40]."
+    },
+    {
+      "q": "Pityriasis versicolor, characterized by hypopigmented or hyperpigmented macules, is a superficial fungal infection caused by dimorphic, lipophilic organisms in which genus?",
+      "options": [
+        "Candida",
+        "Malassezia",
+        "Trichophyton",
+        "Epidermophyton"
+      ],
+      "answer": 1,
+      "explanation": "Pityriasis versicolor is one of the most common yeast infections associated with pigmentary changes. It is caused by dimorphic, lipophilic organisms in the genus Malassezia [41]."
+    },
+    {
+      "q": "Idiopathic guttate hypomelanosis (IGH) is characterized by acquired leukoderma presenting as discrete, round to oval macules of what color?",
+      "options": [
+        "Light brown",
+        "Porcelain-white",
+        "Ashy grey",
+        "Erythematous pink"
+      ],
+      "answer": 1,
+      "explanation": "Idiopathic guttate hypomelanosis (IGH) is an acquired leukoderma with discrete round to oval porcelain-white macules approximately 2–5mm in diameter [42, 43]."
+    },
+    {
+      "q": "The pigmentation resulting from systemic absorption or external contact with silver (Argyria) is usually described by what color?",
+      "options": [
+        "Bronze-green",
+        "Orange-red",
+        "Slate-grey or blue-grey",
+        "Yellowish-brown"
+      ],
+      "answer": 2,
+      "explanation": "The pigmentation is usually a slate-grey colour [44]. In some patients, the entire skin has a slate blue-grey colour [44]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Soft-tissue Tumours and Tumour-like Conditions Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "Soft-tissue tumours are often confusing for clinical dermatologists primarily because most present clinically as what non-specific finding?",
+      "options": [
+        "Multifocal pigmented macules",
+        "Non-specific, dermal or deep-seated nodules",
+        "Eruptive vesiculobullous lesions",
+        "Fixed palpable purpura"
+      ],
+      "answer": 1,
+      "explanation": "Most soft-tissue tumours have no characteristic clinical appearance and present as non-specific, dermal or deep-seated nodules [1]."
+    },
+    {
+      "q": "What is the biological significance of soft-tissue tumours classified as having 'intermediate malignancy'?",
+      "options": [
+        "They are locally destructive but frequently metastasize.",
+        "They have low-grade malignant potential with frequent local recurrences but little or no potential for metastatic spread.",
+        "They are entirely benign but histologically mimic high-grade sarcoma.",
+        "They are restricted to tumors arising below the deep fascia."
+      ],
+      "answer": 1,
+      "explanation": "There is a group of soft-tissue tumours that have low-grade malignant potential (intermediate malignancy) with frequent local recurrences but little or no potential for metastatic spread (e.g. dermatofibrosarcoma protuberans (DFSP)) [1]."
+    },
+    {
+      "q": "Which histological features tend to be associated with malignant soft-tissue lesions rather than benign ones?",
+      "options": [
+        "Hyalinised collagen bundles and dilated vascular channels.",
+        "The presence of mucin and a marginal palisade of tumour cells.",
+        "Mitoses (particularly abnormal mitotic figures) and necrosis.",
+        "Elastophagocytosis and foamy macrophages."
+      ],
+      "answer": 2,
+      "explanation": "Mitoses (particularly abnormal mitotic figures) and necrosis both tend to be associated with malignant rather than benign lesions [2]."
+    },
+    {
+      "q": "Fibrous papule of the face is a small facial papule with a distinctive fibrovascular component. What protein is notably absent in its lesional cells, supporting its non-melanocytic proliferation theory?",
+      "options": [
+        "Smooth muscle actin",
+        "CD34",
+        "S100 protein",
+        "Keratin"
+      ],
+      "answer": 2,
+      "explanation": "S100 protein is never present in lesional cells, giving further support to the theory of a non-melanocytic proliferation [3]."
+    },
+    {
+      "q": "What is a synonym for Storiform collagenoma?",
+      "options": [
+        "Fibrous papule of the nose",
+        "Giant cell collagenoma",
+        "Sclerotic fibroma",
+        "Pleomorphic fibroma"
+      ],
+      "answer": 2,
+      "explanation": "Storiform collagenoma is also known as Sclerotic fibroma [4]."
+    },
+    {
+      "q": "When Storiform collagenoma is multiple, it may be associated with which syndrome caused by PTEN loss-of-function mutations?",
+      "options": [
+        "Neurofibromatosis type 1",
+        "Cowden disease/PTEN hamartoma syndrome",
+        "Multiple endocrine neoplasia type 2b",
+        "Maffucci syndrome"
+      ],
+      "answer": 1,
+      "explanation": "Storiform collagenoma, when multiple, may be associated with Cowden disease or phosphatase and tensin homologue (PTEN) hamartoma syndrome (multiple hamartoma and neoplasia syndrome) [4]."
+    },
+    {
+      "q": "Nodular fasciitis is a rapidly enlarging subcutaneous neoplasm histologically resembling a sarcoma. What is a synonym for this condition?",
+      "options": [
+        "Fibrous digital fibromatosis",
+        "Pseudosarcomatous fasciitis",
+        "Desmoplastic fibroblastoma",
+        "Myxoinflammatory fibroblastic sarcoma"
+      ],
+      "answer": 1,
+      "explanation": "Nodular fasciitis is also known as Pseudosarcomatous fasciitis or Pseudosarcomatous fibromatosis [5]."
+    },
+    {
+      "q": "What is the cell of origin in Nodular fasciitis?",
+      "options": [
+        "Epithelioid endothelial cells",
+        "Histiocyte-like cells",
+        "Myofibroblasts and fibroblasts",
+        "Adipocytes (Brown Fat)"
+      ],
+      "answer": 2,
+      "explanation": "Nodular fasciitis is a rapidly enlarging subcutaneous neoplasm due to a proliferation of myofibroblasts and fibroblasts [6]."
+    },
+    {
+      "q": "Nodular fasciitis is characterized by prominent myxoid change and mucin deposition, resulting in what typical appearance?",
+      "options": [
+        "Spider-web pattern",
+        "Tissue culture-like appearance",
+        "Cobblestone pattern",
+        "Herring-bone pattern"
+      ],
+      "answer": 1,
+      "explanation": "Myxoid change and mucin deposition is often prominent, resulting in a typical tissue culture-like appearance [7, 8]."
+    },
+    {
+      "q": "Fibro-osseous pseudotumour of the digits is a USP6-driven myofibroblastic proliferation with bone formation, characterized by a consistent genetic alteration involving which gene rearrangement?",
+      "options": [
+        "FUS-CREB3L2",
+        "COL1A1-USP6",
+        "MYH9-USP6",
+        "PTCH1-SHH"
+      ],
+      "answer": 1,
+      "explanation": "COL1A1-USP6 gene rearrangement has been identified as a consistent genetic alteration in these lesions [9]."
+    },
+    {
+      "q": "The main driver mutation in Calcifying aponeurotic fibroma is which fusion gene?",
+      "options": [
+        "FN1-EGF fusion",
+        "EWSR1-SMAD3 fusion",
+        "SERPINE-FOSB fusion",
+        "YAP1-MAML2 fusion"
+      ],
+      "answer": 0,
+      "explanation": "The FN1-EGF fusion is the main driver mutation in calcifying aponeurotic fibroma [10]."
+    },
+    {
+      "q": "Where does Calcifying aponeurotic fibroma show a predilection?",
+      "options": [
+        "The axillae and shoulder girdle",
+        "The head and neck (scalp)",
+        "The hands and feet",
+        "The upper trunk"
+      ],
+      "answer": 2,
+      "explanation": "Lesions have a predilection for the hands and, less commonly, the feet [10]."
+    },
+    {
+      "q": "Dermatomyofibroma is a benign myofibroblastic proliferation that microscopically mimics a fibromatosis. What is its common synonym?",
+      "options": [
+        "Elastofibroma dorsi",
+        "Dermal plaque-like fibromatosis",
+        "Desmoid tumour",
+        "Dermato-aponeurotic fibroma"
+      ],
+      "answer": 1,
+      "explanation": "Dermatomyofibroma is also known as Dermal plaque-like fibromatosis [11]."
+    },
+    {
+      "q": "Angiomyofibroblastoma and Cellular angiofibroma are distinctive benign neoplasias that occur almost always in which anatomical region?",
+      "options": [
+        "Upper extremities (forearm)",
+        "The distal lower limb (ankle/foot)",
+        "The pelvis and perineum (vulva/scrotum)",
+        "The fingers and toes (digits)"
+      ],
+      "answer": 2,
+      "explanation": "Angiomyofibroblastoma is a distinctive benign neoplasia that occurs almost always in the pelvis and perineum, particularly affecting the vulva [12]. Cellular angiofibroma occurs almost exclusively in the vulva and less commonly in the scrotum and inguinal soft tissues of men [13]."
+    },
+    {
+      "q": "Tumour cells in Angiomyofibroblastoma are positive for which hormone receptors?",
+      "options": [
+        "Androgen receptors and Progesterone receptors",
+        "Oestrogen and Progesterone receptors",
+        "Melanocortin receptors (MC1R)",
+        "Parathyroid hormone receptors"
+      ],
+      "answer": 1,
+      "explanation": "Tumour cells are positive for desmin and for oestrogen and progesterone receptors [14]."
+    },
+    {
+      "q": "Elastofibroma is a reactive, probably degenerative, process of the elastic fibres that occurs almost exclusively around which location?",
+      "options": [
+        "The hip joint",
+        "The axilla and upper arm",
+        "The knee joint",
+        "The shoulder (dorsi)"
+      ],
+      "answer": 3,
+      "explanation": "Elastofibroma is a reactive, probably degenerative, process of the elastic fibres of deep soft tissues that occurs almost exclusively around the shoulder [15]."
+    },
+    {
+      "q": "What is a synonym for Inclusion body (digital) fibromatosis, reflecting its common age of onset?",
+      "options": [
+        "Infantile digital fibromatosis",
+        "Acquired digital fibrokeratoma",
+        "Lipofibromatosis",
+        "Fibroma of tendon sheath"
+      ],
+      "answer": 0,
+      "explanation": "Inclusion body fibromatosis is also known as Infantile digital fibromatosis [16]."
+    },
+    {
+      "q": "What is the distinctive histological feature of Inclusion body fibromatosis?",
+      "options": [
+        "Amorphous hyaline material deposition (chondroitin sulphate)",
+        "Bright, round, intracytoplasmic, eosinophilic inclusions in myofibroblasts",
+        "A central area devoid of elastic fibres due to elastoclasis",
+        "Sheets of epithelioid cells with abundant granular cytoplasm"
+      ],
+      "answer": 1,
+      "explanation": "Inclusion body fibromatosis is a fibro/myofibroblastic proliferation... characterised by bright, round, intracytoplasmic, eosinophilic inclusions [16, 17]."
+    },
+    {
+      "q": "What is a synonym for Desmoplastic fibroblastoma, reflecting its prominent collagenous stroma?",
+      "options": [
+        "Storiform fibroma",
+        "Collagenous fibroma",
+        "Fibroma of tendon sheath",
+        "Lipofibromatosis"
+      ],
+      "answer": 1,
+      "explanation": "Desmoplastic fibroblastoma is also known as Collagenous fibroma [18]."
+    },
+    {
+      "q": "Nuchal-type fibroma, presenting mainly on the nape of the neck, is associated with which underlying systemic condition?",
+      "options": [
+        "Type 1 diabetes",
+        "Type 2 diabetes",
+        "Neurofibromatosis type 1",
+        "Antiphospholipid syndrome"
+      ],
+      "answer": 1,
+      "explanation": "Patients often have type 2 diabetes [19]."
+    },
+    {
+      "q": "Palmar fibromatosis is known as Dupuytren disease. What is Plantar fibromatosis known as?",
+      "options": [
+        "Peyronie disease",
+        "Ainhum",
+        "Ledderhose disease",
+        "Knuckle pads"
+      ],
+      "answer": 2,
+      "explanation": "Plantar fibromatosis is also known as Ledderhose disease [20]."
+    },
+    {
+      "q": "What is the synonym for Penile fibromatosis?",
+      "options": [
+        "Glomus tumour",
+        "Peyronie disease",
+        "Cavernous haemangioma",
+        "Ledderhose disease"
+      ],
+      "answer": 1,
+      "explanation": "Penile fibromatosis is also known as Peyronie disease [21]."
+    },
+    {
+      "q": "Which chromosomal translocation is invariably found in Dermatofibrosarcoma protuberans (DFSP)?",
+      "options": [
+        "t(1;10) involving TGFBR3 and OGA",
+        "t(12;22) involving EWSR1 and ATF1",
+        "t(17;22) involving COL1A1 and PDGFB",
+        "t(11;22) involving EWSR1 and FLI-1"
+      ],
+      "answer": 2,
+      "explanation": "Cytogenetic studies are helpful, as ring chromosomes indicative of a 17;22 translocation are invariably found [22]."
+    },
+    {
+      "q": "DFSP extensively infiltrates and replaces the subcutaneous tissue in what characteristic histological pattern?",
+      "options": [
+        "Onion-ring appearance",
+        "Lace-like pattern (Honeycomb fat infiltration)",
+        "Indian-file arrangement",
+        "Cartwheel pattern"
+      ],
+      "answer": 1,
+      "explanation": "The subcutaneous tissue is extensively infiltrated and replaced in a typical lace-like pattern [23]. Figure 136.6 caption mentions the characteristic 'honeycomb' fat infiltration [24]."
+    },
+    {
+      "q": "Giant cell fibroblastoma is a locally recurrent fibroblastic tumour closely related to DFSP. In which population group do most cases present?",
+      "options": [
+        "Middle-aged adults (40-60 years)",
+        "Elderly patients with sun-damage",
+        "Children",
+        "Immunosuppressed adults"
+      ],
+      "answer": 2,
+      "explanation": "Most cases present in children [25]."
+    },
+    {
+      "q": "Tenosynovial giant cell tumour, in its localised variant on the hands, is characterized by rearrangements of which macrophage-related gene?",
+      "options": [
+        "CSF1 (macrophage colony-stimulating factor)",
+        "PTCH1",
+        "FUS-CREB3L2",
+        "MYC"
+      ],
+      "answer": 0,
+      "explanation": "The tumours are characterised by rearrangements of CSF1 (macrophage colony-stimulating factor) [26]."
+    },
+    {
+      "q": "Which variant of Fibrous Histiocytoma (FH) shows extensive haemorrhage and prominent cavernous-like pseudovascular spaces that are not lined by endothelial cells?",
+      "options": [
+        "Cellular FH",
+        "Aneurysmal FH",
+        "Epithelioid FH",
+        "Atrophic FH"
+      ],
+      "answer": 1,
+      "explanation": "Aneurysmal FH shows extensive haemorrhage, with prominent cavernous-like pseudovascular spaces, which are not lined by endothelial cells [27]."
+    },
+    {
+      "q": "The rare epithelioid variant of Fibrous Histiocytoma (Epithelioid FH) is often associated with rearrangement of which gene?",
+      "options": [
+        "FUS gene",
+        "ALK gene",
+        "PTCH1 gene",
+        "WWTR1 gene"
+      ],
+      "answer": 1,
+      "explanation": "Most epithelioid FH harbour ALK rearrangement and show ALK overexpression by immunohistochemistry [28]."
+    },
+    {
+      "q": "Atypical fibroxanthoma (AFX) characteristically arises in the sun-damaged skin of which population group?",
+      "options": [
+        "Infants and children",
+        "Young adults with immunosuppression",
+        "Elderly people",
+        "Middle-aged females with hormonal changes"
+      ],
+      "answer": 2,
+      "explanation": "Atypical fibroxanthoma (AFX), by definition, arises in the sun-damaged skin of elderly people [29]."
+    },
+    {
+      "q": "Which tumour, arising in the sun-damaged skin, is characterized by its histological resemblance to a highly malignant soft-tissue sarcoma, making its diagnosis one of exclusion?",
+      "options": [
+        "Nodular fasciitis",
+        "Plexiform neurofibroma",
+        "Atypical fibroxanthoma (AFX)",
+        "Glomus tumour"
+      ],
+      "answer": 2,
+      "explanation": "The remarkable and paradoxical feature of AFX is its histological resemblance to a highly malignant soft-tissue sarcoma [30]. The diagnosis of AFX is a diagnosis of exclusion [31]."
+    },
+    {
+      "q": "What is a synonym for Intravascular papillary endothelial hyperplasia, a lesion regarded as a form of organising thrombus?",
+      "options": [
+        "Pyogenic granuloma",
+        "Masson pseudoangiosarcoma",
+        "Hobnail haemangioma",
+        "Glomeruloid haemangioma"
+      ],
+      "answer": 1,
+      "explanation": "Intravascular papillary endothelial hyperplasia is also known as Masson pseudoangiosarcoma [32]."
+    },
+    {
+      "q": "Glomeruloid haemangioma is a distinctive multifocal vascular proliferation that occurs in association with which systemic condition?",
+      "options": [
+        "Neurofibromatosis type 1 (NF1)",
+        "POEMS syndrome or multicentric Castleman disease",
+        "Hereditary haemorrhagic telangiectasia",
+        "Lupus erythematosus"
+      ],
+      "answer": 1,
+      "explanation": "Glomeruloid haemangioma... occurs in association with POEMS syndrome (polyneuropathy, organomegaly, endocrinopathy, M protein and skin changes) or with multicentric Castleman disease [33]."
+    },
+    {
+      "q": "What is a common synonym for Lobular capillary haemangioma?",
+      "options": [
+        "Glomus tumour",
+        "Granuloma telangiectaticum (Pyogenic granuloma)",
+        "Cirsoid aneurysm",
+        "Tufted angioma"
+      ],
+      "answer": 1,
+      "explanation": "Lobular capillary haemangioma is also known as Granuloma telangiectaticum [34]."
+    },
+    {
+      "q": "The histological appearance of Bacillary angiomatosis is almost identical to Pyogenic granuloma, but is distinguished by the presence of violaceous amorphous aggregates of which component, identifiable with Giemsa or Warthin–Starry stains?",
+      "options": [
+        "Melanin pigment",
+        "Collagen fibres",
+        "Fibrin thrombi",
+        "Bacilli"
+      ],
+      "answer": 3,
+      "explanation": "Bacillary angiomatosis shows an almost identical histology to that of pyogenic granuloma... violaceous amorphous aggregates of bacilli which are positive with either Giemsa or Warthin–Starry stains are easily identified [35]."
+    },
+    {
+      "q": "Hobnail haemangioma (Targetoid haemosiderotic haemangioma) has been suggested to represent a form of lymphatic malformation because its endothelial cells stain positively for which lymphatic marker?",
+      "options": [
+        "CD31",
+        "WT1",
+        "Podoplanin (D2-40)",
+        "CD34"
+      ],
+      "answer": 2,
+      "explanation": "The endothelial cells stain for the lymphatic marker podoplanin (D2-40), suggesting that these lesions represent lymphangiomas rather than haemangiomas [36]."
+    },
+    {
+      "q": "Spindle cell haemangioma is often associated with which syndrome characterized by multiple enchondromas?",
+      "options": [
+        "Nelson syndrome",
+        "Maffucci syndrome",
+        "Ehlers-Danlos syndrome",
+        "Gardner syndrome"
+      ],
+      "answer": 1,
+      "explanation": "The process is often associated with lymphoedema, Maffucci syndrome (multiple enchondromas), early-onset varicose veins or Klippel–Trenaunay syndrome [37]."
+    },
+    {
+      "q": "Retiform haemangioendothelioma is a rare variant of low-grade angiosarcoma characterized by arborising vascular channels lined by endothelial cells of what specific morphology?",
+      "options": [
+        "Spindle cell",
+        "Epithelioid cell",
+        "Hobnail morphology",
+        "Clear cell"
+      ],
+      "answer": 2,
+      "explanation": "Retiform haemangioendothelioma is... characterised by arborising vascular channels lined by endothelial cells with hobnail morphology [38]."
+    },
+    {
+      "q": "Epithelioid haemangioendothelioma is characterized by a translocation t(1;3) that results in the fusion of which two genes?",
+      "options": [
+        "FUS and CREB3L2",
+        "WWTR1 and CAMTA1",
+        "COL1A1 and PDGFB",
+        "SERPINE and FOSB"
+      ],
+      "answer": 1,
+      "explanation": "Most tumours show a translocation t(1;3) (p36.3;q25) that results in fusion of the WWTR1 and CAMTA1 genes [39]."
+    },
+    {
+      "q": "What is the mean interval, in years, between mastectomy and the appearance of Angiosarcoma in Stewart–Treves syndrome?",
+      "options": [
+        "3.5 years",
+        "5.5 years",
+        "10.5 years",
+        "15.0 years"
+      ],
+      "answer": 2,
+      "explanation": "Stewart–Treves syndrome occurs in 0.5% of patients who survive mastectomy for more than 5 years and the mean interval between mastectomy and the appearance of the tumour is 10.5 years [40]."
+    },
+    {
+      "q": "Which gene amplification and overexpression by immunohistochemistry has been demonstrated mainly in post-irradiation angiosarcomas and is an important aid in differential diagnosis?",
+      "options": [
+        "PTCH1",
+        "MYC gene",
+        "NF1 gene",
+        "VEGF"
+      ],
+      "answer": 1,
+      "explanation": "MYC gene amplification and overexpression by immunohistochemistry has been demonstrated mainly in post-irradiation angiosarcomas [41, 42]."
+    },
+    {
+      "q": "Atypical vascular proliferation after radiotherapy (AVPR) typically stabilizes within 3 years. Changes noted after this period should prompt suspicion because the median latency period following radiation exposure is how long?",
+      "options": [
+        "6 months",
+        "2 years",
+        "5–6 years",
+        "10–12 years"
+      ],
+      "answer": 2,
+      "explanation": "As acute and chronic radiation dermatitis typically stabilises within 3 years, changes noted after this period should prompt suspicion of AVPR. The median latency period following radiation exposure is 5–6 years [43]."
+    },
+    {
+      "q": "Infantile myofibromatosis and adult myofibroma are now best regarded as part of the spectrum of which group of perivascular lesions?",
+      "options": [
+        "Glomus tumours",
+        "Myopericytomas",
+        "Epithelioid angiosarcomas",
+        "Plexiform neurofibromas"
+      ],
+      "answer": 1,
+      "explanation": "Infantile myofibromatosis and adult myofibroma/myofibromatosis are best regarded as part of the spectrum of lesions described more recently as myopericytomas [44]."
+    },
+    {
+      "q": "Which term describes the characteristic appearance in myopericytoma where concentric layers of tumour cells surround vascular channels?",
+      "options": [
+        "Verocay bodies",
+        "Antoni A areas",
+        "Onion-ring appearance",
+        "Storiform pattern"
+      ],
+      "answer": 2,
+      "explanation": "A common feature is the presence of concentric layers of tumour cells around vascular channels resulting in a typical onion-ring appearance [45]."
+    },
+    {
+      "q": "What is the commonest site for a solitary, conspicuously painful Glomus tumour?",
+      "options": [
+        "The neck and scalp",
+        "The lower trunk (buttocks)",
+        "The hands, particularly the fingers",
+        "The oral cavity"
+      ],
+      "answer": 2,
+      "explanation": "The commonest site [for solitary glomus tumour] is the hands, particularly the fingers [46]."
+    },
+    {
+      "q": "Solitary neurofibroma is typically not related to neurofibromatosis type 1. What pathological feature is often prominent in neurofibroma that helps distinguish it from other tumours in the background stroma?",
+      "options": [
+        "Prominent mast cells",
+        "Verocay bodies",
+        "Hyaline cartilage deposits",
+        "Calcification"
+      ],
+      "answer": 0,
+      "explanation": "They [solitary neurofibromas] are composed of bland spindle-shaped cells with wavy nuclei in a myxoid or collagenous stroma. Mast cells are usually prominent [47]."
+    },
+    {
+      "q": "What is the characteristic clinical finding when a Plexiform neurofibroma is palpated?",
+      "options": [
+        "A palpable thrill and bruit",
+        "An ill-defined area of pain and induration",
+        "An appearance and feeling of a ‘bag of worms’",
+        "A painful, red nodule that blanches with pressure"
+      ],
+      "answer": 2,
+      "explanation": "The lesion is described as having an appearance and feeling on palpation of a ‘bag of worms’ [48]."
+    },
+    {
+      "q": "What is a useful immunohistochemical marker for Perineurioma, reflecting its differentiation toward perineural fibroblasts?",
+      "options": [
+        "S100 protein",
+        "Smooth muscle actin (SMA)",
+        "Epithelial membrane antigen (EMA)",
+        "HMB45"
+      ],
+      "answer": 2,
+      "explanation": "Tumour cells are distinctively positive for EMA [49]."
+    },
+    {
+      "q": "In Granular cell tumour, the overlying epithelium may show pseudoepitheliomatous hyperplasia, which in small biopsies may be confused with which malignancy?",
+      "options": [
+        "Basal cell carcinoma",
+        "Melanoma",
+        "Sarcomatoid squamous cell carcinoma",
+        "Atypical fibroxanthoma"
+      ],
+      "answer": 2,
+      "explanation": "The epithelium over the area may show pseudoepitheliomatous hyperplasia and in small biopsies this may be confused with a squamous cell carcinoma [50]."
+    },
+    {
+      "q": "Leiomyosarcomas arising primarily in the dermis (atypical intradermal smooth muscle neoplasm) are distinguished from subcutaneous leiomyosarcomas due to their much lower risk of what?",
+      "options": [
+        "Local recurrence",
+        "Metastasis",
+        "Associated pain",
+        "Need for Mohs surgery"
+      ],
+      "answer": 1,
+      "explanation": "Dermal lesions have a very different behaviour from those arising in the subcutis... Atypical intradermal smooth muscle neoplasms have a 5% recurrence rate, but they almost never metastasise [51, 52]."
+    },
+    {
+      "q": "Which tumour of fat cells is characterized by being composed of mature white adipose tissue intermingled with a prominent vascular component, where some vessels contain fibrin thrombi?",
+      "options": [
+        "Lipoma",
+        "Hibernoma",
+        "Angiolipoma",
+        "Lipoblastoma"
+      ],
+      "answer": 2,
+      "explanation": "Angiolipoma is a benign tumour composed of mature white adipose tissue admixed with a variable amount of thin-walled vessels. By definition, some of the vessels should contain fibrin microthrombi [53]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

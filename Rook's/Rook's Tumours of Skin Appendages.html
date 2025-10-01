@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Tumours of Skin Appendages Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+{
+q: "The great majority of appendage-derived tumours are benign, but metastases are known to occur, with the exception of which group of malignant tumors?",
+options: ["Malignant pilomatricomas and benign sebaceous adenomas", "Malignant trichoepitheliomas and syringomas", "Malignant eccrine and apocrine gland-derived tumours and ocular sebaceous carcinoma", "Proliferating trichilemmal tumors and cylindromas"],
+answer: 2,
+explanation: "The great majority of appendage-derived tumours are benign, while behavior and prognosis for most tumors with malignant potential is no worse than the one seen in basal cell carcinoma [1]. Metastases are rare, with the exception of the malignant eccrine and apocrine gland-derived tumours and ocular sebaceous carcinoma [1]."
+},
+{
+q: "Inverted follicular keratosis is considered a variant of which other skin lesion?",
+options: ["Basal cell carcinoma", "Squamous cell carcinoma", "Seborrheic keratosis", "Melanoma"],
+answer: 2,
+explanation: "Inverted follicular keratosis is considered a variant of seborrheic keratosis [2]. Endophytic seborrheic keratosis is a synonym for this lesion [3]."
+},
+{
+q: "What characteristic pathological feature of Inverted Follicular Keratosis may lead to confusion with squamous cell carcinoma?",
+options: ["Perineural invasion", "Whorls of cells, so-called ‘squamous eddies’", "Prominent sebaceous differentiation", "Extensive ghost cell formation"],
+answer: 1,
+explanation: "Irritated keratinocytes form whorls of cells, so-called ‘squamous eddies,’ and keratin cysts. All of these features may give rise to problems with the differential diagnosis of squamous cell carcinoma [3]."
+},
+{
+q: "Dilated pore (Pore of Winer) is a comedo-like lesion found mainly on which anatomical area?",
+options: ["Palms and soles", "Trunk and abdomen", "Head and neck area", "Lower extremities"],
+answer: 2,
+explanation: "The pore is a comedo-like lesion found mainly on the head and neck area [4]. Synonyms include Pore of Winer [5]."
+},
+{
+q: "Tumour of the follicular infundibulum (TFI) typically presents pathologically as what architectural feature?",
+options: ["A large vertically orientated plaque of clear cells", "A wide, crater-like cavity extending to subcutaneous fat", "A large horizontally orientated plate of small dark cells situated in the superficial dermis", "A spherical, deeply situated nodule encapsulated by stroma"],
+answer: 2,
+explanation: "The pathology is that of a large horizontally orientated plate of small dark cells situated in the superficial dermis, usually with multiple connections to the overlying epidermis [6]."
+},
+{
+q: "Pilar sheath acanthoma is most commonly seen on which specific part of the body?",
+options: ["Scalp", "Upper lip area", "Periauricular area", "Cheeks"],
+answer: 1,
+explanation: "These lesions are most commonly seen on the upper lip area [7]."
+},
+{
+q: "What component of the hair follicle does Trichoadenoma differentiate towards, supported by keratin profile expression?",
+options: ["Hair matrix and cortex", "Inner root sheath", "Follicular infundibulum and the follicular bulge region", "Arrector pili muscle"],
+answer: 2,
+explanation: "The keratin profile expression supports the theory that this tumour differentiates towards the follicular infundibulum and the follicular bulge region [8]."
+},
+{
+q: "What somatic genetic alteration causes comedo naevus?",
+options: ["Mutations in the CYLD gene", "Somatic mutations in NEK9", "Loss of heterozygosity at 9q22.3", "Activation of $\\beta$-catenin gene"],
+answer: 1,
+explanation: "Somatic mutations in NEK9 cause comedo naevus [9]."
+},
+{
+q: "Proliferating Trichilemmal Tumour (PTT) is a tumor of external root sheath derivation that usually arises in what pre-existent structure?",
+options: ["Basaloid follicular hamartoma", "Naevus sebaceous", "Pilomatricoma", "Trichilemmal cyst (pilar cyst)"],
+answer: 3,
+explanation: "A proliferating trichilemmal tumour is a tumour of external root sheath derivation usually arising in a pre-existent pilar cyst [10]."
+},
+{
+q: "The diagnosis of a malignant proliferating trichilemmal tumour requires the presence of frank invasion, tumour necrosis, cytological atypia, and what additional feature?",
+options: ["Association with Cowden syndrome", "Lack of myoepithelial cells", "Increased mitotic activity", "Perineural infiltration"],
+answer: 2,
+explanation: "If there is frank invasion into adjacent structures in association with tumour necrosis, cytological atypia and increased mitotic activity, the diagnosis of a malignant proliferating trichilemmal tumour should be made [11]."
+},
+{
+q: "The prominent clear cytoplasm seen in Trichilemmoma tumor cells is secondary to the deposition of which substance?",
+options: ["Mucin", "Hyalinized collagen", "Glycogen", "Haemosiderin"],
+answer: 2,
+explanation: "Tumour cells display prominent clear cytoplasm secondary to the deposition of glycogen [12]. The presence of glycogen can be confirmed with a positive periodic acid–Schiff (PAS) stain, which becomes negative after treatment with diastase [12]."
+},
+{
+q: "Multiple Trichilemmomas should stimulate a search for other evidence of which associated syndrome?",
+options: ["Muir-Torre syndrome", "Brooke-Spiegler syndrome", "Birt-Hogg-Dubé syndrome", "Cowden syndrome"],
+answer: 3,
+explanation: "The diagnosis of multiple trichilemmomas should stimulate a search for other evidence of Cowden syndrome [13]. Patients with Cowden syndrome... have large numbers of trichilemmomas [14]."
+},
+{
+q: "Trichilemmal Carcinoma is a rare tumour with low metastatic potential, typically arising in what type of skin of the elderly?",
+options: ["Genital skin", "Scalp under hair", "Sun-exposed skin", "Trunk and proximal limbs"],
+answer: 2,
+explanation: "Trichilemmal carcinoma is a rare tumour... usually arising in sun-exposed skin of the elderly [15]."
+},
+{
+q: "What is the key pathological criterion necessary for making the diagnosis of Trichilemmal Carcinoma?",
+options: ["The presence of clear-cell change alone", "Clear evidence of trichilemmal (abrupt) keratinisation", "Prominent sebaceous differentiation", "Diffuse neuroendocrine differentiation"],
+answer: 1,
+explanation: "The diagnosis of trichilemmal carcinoma should only be made in the presence of clear evidence of trichilemmal differentiation [15]. There is central trichilemmal (abrupt) keratinisation [15]."
+},
+{
+q: "Hair follicle naevus, considered a rare hamartoma, is composed of which specific hair structures?",
+options: ["Immature sebaceous glands", "Apocrine ducts", "Vellus hair follicles", "Mummified ghost cells"],
+answer: 2,
+explanation: "Hair follicle naevus is a rare hamartoma composed of vellus hair follicles [16]."
+},
+{
+q: "Eruptive Vellus Hair Cysts (EVHCs) are more frequent than expected in patients with which specific genetic skin disorder?",
+options: ["Cowden syndrome", "Pachyonychia congenita", "Rubinstein–Taybi syndrome", "Naevoid basal cell carcinoma syndrome"],
+answer: 1,
+explanation: "They are more frequent than expected in patients with pachyonychia congenita [17]."
+},
+{
+q: "Which clinical feature characterizes Trichofolliculoma?",
+options: ["Solitary, stone-hard consistency nodule", "A rapidly growing ulcerated lesion", "Small raised nodules with two or three hairs protruding together in a small tuft", "Multiple small papules exhibiting pain on pressure"],
+answer: 2,
+explanation: "Clinically, lesions can be recognised as small raised nodules with two or three hairs protruding together in a small tuft [18]."
+},
+{
+q: "Trichoepithelioma is regarded as part of the spectrum of which other hair germ tumour?",
+options: ["Pilomatricoma", "Desmoplastic trichoepithelioma", "Trichoblastoma", "Trichilemmoma"],
+answer: 2,
+explanation: "Trichoepithelioma is now regarded as part of the spectrum of trichoblastoma and it is increasingly described under the same heading in some textbooks [19]."
+},
+{
+q: "Brooke–Spiegler syndrome is characterized by the presence of multiple trichoepitheliomas, spiradenomas, and which other tumor type?",
+options: ["Pilomatricomas", "Cylindromas", "Fibrofolliculomas", "Sebaceous adenomas"],
+answer: 1,
+explanation: "The Brooke–Spiegler syndrome inherited by autosomal dominant transmission consists of multiple trichoepitheliomas, cylindromas and spiradenomas [20]."
+},
+{
+q: "What key pathological finding differentiates Trichoepithelioma from Basal Cell Carcinoma (BCC)?",
+options: ["Acellular stroma", "Absence of peripheral palisading", "Stroma containing clefts with absence of retraction artefact", "Presence of widespread clear cell change"],
+answer: 2,
+explanation: "The stroma in trichoepithelioma is distinctive in that it contains clefts, with an absence of retraction artefact between tumour cells and the surrounding stroma [21]."
+},
+{
+q: "Desmoplastic trichoepithelioma (DTE) may be clinically confused with basal cell carcinoma (BCC) due to which feature?",
+options: ["The high degree of nuclear atypia", "The depressed centre and a raised rolled edge", "The prominent infiltration of lymphocytes", "The presence of ghost cells"],
+answer: 1,
+explanation: "Lesions are found mainly on the face and have a depressed centre and a raised rolled edge in many cases, causing clinical confusion with basal cell carcinoma [22]."
+},
+{
+q: "Immunostaining with Cytokeratin 20 (CK20) is useful in differentiating Desmoplastic Trichoepithelioma from Sclerosing Basal Cell Carcinoma and Microcystic Adnexal Carcinoma because CK20 identifies which cells, typically present in DTE but absent in the others?",
+options: ["Apocrine secretory cells", "Melanocytes", "Myoepithelial cells", "Merkel cells"],
+answer: 3,
+explanation: "Merkel cells are present in desmoplastic trichoepithelioma and absent in microcystic adnexal carcinoma and in most cases of morphoeic basal cell carcinoma [23]. Immunostaining with cytokeratin 20, to identify Merkel cells, is therefore useful in the differential diagnosis of these neoplasms [23]."
+},
+{
+q: "Adamantinoid trichoblastoma is also known by which synonym, reflecting its pathological appearance?",
+options: ["Turban tumour", "Cutaneous lymphadenoma", "Mammary-type secretory carcinoma", "Infundibuloma"],
+answer: 1,
+explanation: "Synonyms and inclusions for Adamantinoid trichoblastoma include Cutaneous lymphadenoma [24]."
+},
+{
+q: "What is the most common hair follicle tumor, comprising around 20% of all hair follicle-related tumors?",
+options: ["Trichoepithelioma", "Pilomatricoma", "Trichoblastoma", "Fibrofolliculoma"],
+answer: 1,
+explanation: "This lesion (Pilomatricoma) makes up around 20% of all hair follicle-related tumours in most series and is therefore the commonest hair follicle tumour [25]."
+},
+{
+q: "What is the term for the characteristic mummified cells with retained cellular outlines found in the central areas of a Pilomatricoma?",
+options: ["Clear cells", "Adipocytes", "Ghost cells", "Squamous eddies"],
+answer: 2,
+explanation: "The cells usually undergo ‘mummification’, i.e. a particular form of degeneration with retained cellular outlines [26]. When all basophilic material disappears, a mummified ‘ghost cell’ remains [27]."
+},
+{
+q: "What genetic alteration is found in 75% of Pilomatricomas?",
+options: ["MYB-NFIB fusion", "PTCH gene mutations", "Activating mutations of the $\\beta$-catenin gene", "FLCN gene mutations"],
+answer: 2,
+explanation: "Studies have shown that 75% of pilomatricomas possess activating mutations of the $\\beta$-catenin gene [28]."
+},
+{
+q: "Pilomatrical Carcinoma is locally aggressive and most tumors develop predominantly in which anatomical area?",
+options: ["Lower extremities", "Trunk", "Head and neck", "Vulva and axilla"],
+answer: 2,
+explanation: "Most tumours develop on the head and neck followed much less frequently by the trunk [29]."
+},
+{
+q: "Trichodiscoma and Fibrofolliculoma are related appendageal tumors seen in association with which autosomal dominant genodermatosis?",
+options: ["Cowden syndrome", "Neurofibromatosis", "Muir–Torre syndrome", "Birt–Hogg–Dubé syndrome"],
+answer: 3,
+explanation: "Multiple trichodiscomas, trichofolliculomas and acrochordon-like lesions as well as perifollicular fibromas have been described as part of the Birt–Hogg–Dubé syndrome [30]. Multiple lesions in Fibrofolliculoma are seen in the Birt–Hogg–Dubé syndrome [31]."
+},
+{
+q: "Birt–Hogg–Dubé syndrome is associated with an increased risk of which serious internal conditions?",
+options: ["Colorectal carcinoma and polyps", "Lung cysts, spontaneous pneumothorax and renal neoplasms", "Myasthenia gravis and lupus erythematosus", "Thyroid carcinoma and gastrointestinal malignancies"],
+answer: 1,
+explanation: "This syndrome is an autosomal dominant genodermatosis also associated with lung cysts, spontaneous pneumothorax and renal neoplasms (chromophobe renal carcinoma and oncocytoma) [30]."
+},
+{
+q: "Patients presenting with multiple benign sebaceous tumours (other than sebaceous hyperplasia) should be suspected of having which syndrome associated with internal visceral malignancies?",
+options: ["Brooke–Spiegler syndrome", "Muir–Torre syndrome", "Lynch syndrome subset", "Myotonic dystrophy"],
+answer: 1,
+explanation: "Patients with multiple benign sebaceous tumours (other than sebaceous hyperplasia) should be suspected of having the Muir–Torre syndrome (Chapter 141), associated with multiple visceral malignancies [32]."
+},
+{
+q: "In Sebaceous Carcinoma, which feature is frequently observed, particularly in tumors arising around the eye?",
+options: ["Perineural invasion in deep dermis", "Diffuse infiltration of T lymphocytes", "Pagetoid infiltration of the epidermis", "Central necrosis (comedo-like)"],
+answer: 2,
+explanation: "Pagetoid infiltration of the epidermis is frequent, particularly in tumours arising around the eye [33, 34]."
+},
+{
+q: "Where is the commonest site for Apocrine Hidrocystoma?",
+options: ["Axilla", "Ano-genital area", "Trunk", "Around the eye"],
+answer: 3,
+explanation: "The commonest site is around the eye, particularly lateral to the outer canthus [35]."
+},
+{
+q: "Syringocystadenoma papilliferum (SCAP) commonly arises in association with which pre-existing lesion?",
+options: ["Eccrine hidrocystoma", "Naevus sebaceous (organoid naevus)", "Hidradenoma papilliferum", "Acrosyringeal naevus"],
+answer: 1,
+explanation: "An exuberant proliferating lesion, commonly seen on the scalp in association with an organoid naevus (naevus sebaceous) [36]. Lesions often occur in a pre-existing organoid naevus [37]."
+},
+{
+q: "Hidradenoma papilliferum is a tumour of the ano-genital area of adult females that most likely arises from which structures?",
+options: ["Eccrine sweat glands", "Mammary ducts", "Ano-genital mammary-like glands", "Follicular infundibulum"],
+answer: 2,
+explanation: "It most likely arises from ano-genital mammary-like glands [38, 39]."
+},
+{
+q: "What is a key difference between Apocrine Hidrocystoma and Eccrine Hidrocystoma used for pathological distinction?",
+options: ["Size of the cystic cavity", "Presence of myoepithelial cells", "Presence of decapitation secretion", "Presence of mucin"],
+answer: 2,
+explanation: "Distinction from apocrine hidrocystoma is based on the presence of decapitation secretion in the cells of the inner layer [40]. Apocrine hidrocystomas are lined by apocrine secretory cells with decapitation secretion [41]."
+},
+{
+q: "In Eccrine Hidrocystoma, which environmental factor is historically known to cause the lesions to enlarge?",
+options: ["Exposure to cold", "Exposure to heat", "Topical application of retinoids", "Mechanical evacuation"],
+answer: 1,
+explanation: "There is frequently a history of enlargement when the skin is exposed to heat and flattening of the lesion when the skin is exposed to cold [42]."
+},
+{
+q: "Eccrine Poroma is one of the easiest appendage tumors to recognize clinically because the great majority of lesions are found where?",
+options: ["Head, neck and chest", "Palms and soles", "Axilla and groin", "Lower limbs"],
+answer: 1,
+explanation: "The great majority of these lesions (Eccrine Poroma) are found on the palms and soles [43], in contrast to other skin appendage tumours, which tend to be concentrated around the head and neck area [43]."
+},
+{
+q: "Which specific pathological feature gives Syringoma ducts a characteristic 'tadpole' or 'comma' appearance?",
+options: ["Cribriform pattern of growth", "Large central cysts filled with amorphous debris", "Tail-like strand of cells projecting from one side of the duct into the stroma", "Central areas of hyalinization"],
+answer: 2,
+explanation: "A characteristic feature is the tail-like strand of cells projecting from one side of the duct into the stroma, giving a resemblance to a tadpole or comma [44]."
+},
+{
+q: "Cylindroma is associated with mutations in which tumor suppressor gene, also implicated in Brooke–Spiegler syndrome?",
+options: ["PTEN", "MYB", "CYLD", "FGFR4"],
+answer: 2,
+explanation: "The lesions may be familial and a suppressor gene (cylindromatosis gene, CYLD) has been identified on chromosome 16q12–13, loss of which is associated with cylindroma development [45]."
+},
+{
+q: "Clinically, what feature frequently characterizes Spiradenoma?",
+options: ["Yellowish waxy hue", "Usually solitary and painful", "Translucent, dome-shaped nodules", "Plaque-like lesion with small tufts of hairs"],
+answer: 1,
+explanation: "The lesion (Spiradenoma) is usually solitary and painful and consists of a firm rounded bluish dermal nodule [46]."
+},
+{
+q: "Malignant eccrine poroma (Porocarcinoma) most often presents on which anatomical area?",
+options: ["Upper trunk", "Head and neck", "Palms and soles", "Lower limbs"],
+answer: 3,
+explanation: "The lesion presents as an endoexophytic often ulcerated tumour, most often on the lower limbs (44% of cases) [47]."
+},
+{
+q: "Digital papillary adenocarcinoma is a rare tumour found on the hands and feet with a high risk of local recurrence and what other factor?",
+options: ["Rapid spontaneous regression", "Metastasis", "Malignant transformation to basal cell carcinoma", "Hyperpigmentation"],
+answer: 1,
+explanation: "There is a high recurrence rate, both locally and via metastatic spread [48]."
+},
+{
+q: "Malignant cylindroma usually develops from a pre-existing benign dermal cylindroma. It is locally aggressive and often does what?",
+options: ["Undergoes spontaneous regression", "Metastasises", "Transforms into a microcystic adnexal carcinoma", "Remains confined to the upper dermis"],
+answer: 1,
+explanation: "It is locally aggressive and often metastasises [49]."
+},
+{
+q: "Hidradenocarcinoma is a malignant tumour with a poor prognosis that may recur locally and/or do what?",
+options: ["Develop widespread clear cell change", "Metastasise", "Transform into eccrine poroma", "Resolve with topical treatment"],
+answer: 1,
+explanation: "The lesions may recur locally and/or metastasise [50]. The prognosis is poor [50]."
+},
+{
+q: "Which carcinoma is defined by the presence of cords of cytologically banal epithelial cells with ductal differentiation set in a very sclerotic desmoplastic stroma, with a predilection for the central face?",
+options: ["Sebaceous carcinoma", "Microcystic adnexal carcinoma", "Squamoid eccrine ductal carcinoma", "Adenoid cystic carcinoma"],
+answer: 1,
+explanation: "The salient histological features (of Microcystic Adnexal Carcinoma) are the presence of cords of cytologically banal epithelial cells with focal, variable ductal differentiation set in a very sclerotic desmoplastic stroma [51]."
+},
+{
+q: "What is a major problem associated with Microcystic Adnexal Carcinoma?",
+options: ["High metastatic potential", "Rapid growth and tumor necrosis", "Extensive local recurrence (up to 40%)", "Lack of definitive immunohistochemical markers"],
+answer: 2,
+explanation: "Metastatic spread is very rare, but extensive local recurrence can be a major problem [52]. The rate of local recurrence is very high (up to 40%) [52]."
+},
+{
+q: "Mucinous carcinoma of the skin is a rare apocrine mucin-producing carcinoma arising on the head and neck area in more than what percentage of cases?",
+options: ["10%", "50%", "90%", "65%"],
+answer: 2,
+explanation: "Mucinous carcinoma is a rare adnexal apocrine mucin-producing carcinoma arising on the head and neck area in more than 90% of the cases [53]."
+},
+{
+q: "Endocrine mucin-producing sweat gland carcinoma (EMPSGC) is considered a rare low-grade carcinoma that is believed to be a precursor of which other tumor?",
+options: ["Hidradenocarcinoma", "Mucinous carcinoma", "Spiradenocarcinoma", "Apocrine carcinoma"],
+answer: 1,
+explanation: "Endocrine mucin-producing sweat gland carcinoma is a rare low-grade sweat gland carcinoma that is believed to represent a precursor of mucinous carcinoma [54]."
+},
+{
+q: "What genetic alteration characterizes most cases of Cutaneous Secretory Carcinoma?",
+options: ["MYB translocations", "TP53 mutations", "ETV6-NTRK3 fusion", "CRTC1-MALM2 fusion"],
+answer: 2,
+explanation: "Similarly to its breast and salivary gland counterparts, most of secretory carcinomas are characterised by a t(12;15)(p13;q25) translocation, resulting in an ETV6-NTRK3 fusion [55]."
+},
+{
+q: "Paget disease of the nipple is an uncommon occurrence and is due to the invasion of the epidermis by malignant cells originating from what underlying structure?",
+options: ["An underlying intraductal carcinoma of the breast", "A basal cell carcinoma", "A malignant melanoma", "An eccrine poroma"],
+answer: 0,
+explanation: "Paget disease of the nipple is a progressive, marginated, scaling or crusting of the nipple and areola due to invasion of the epidermis by malignant cells, which usually but not always originate from an intraductal carcinoma of the breast [56]."
+},
+{
+q: "Extramammary Paget disease (EMPD) occurs in sites rich in apocrine glands. In what percentage of cases is an underlying primary adenocarcinoma typically found (secondary Paget disease)?",
+options: ["10%", "25%", "50%", "75%"],
+answer: 1,
+explanation: "The current view is that in about 75% of cases, extramammary Paget disease arises as a primary intraepidermal neoplasm... In the remaining 25% of cases, an underlying primary adenocarcinoma is found [57]. These cases are referred to as secondary Paget disease [57]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

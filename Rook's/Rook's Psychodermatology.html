@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Psychodermatology Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+{
+q: "Which of the following is an example of a primarily cutaneous disorder that can be exacerbated by psychological and emotional factors?",
+options: ["Delusional infestation", "Body dysmorphic disorder", "Psoriasis", "Dermatitis artefacta"],
+answer: 2,
+explanation: "Psoriasis and eczema are examples of primarily cutaneous disorders that can be exacerbated by psychological and emotional factors [1]."
+},
+{
+q: "Which category encompasses psychiatric diseases that present via the skin, such as delusional infestation and body dysmorphic disorder?",
+options: ["Psychiatric illness resulting from skin disease", "Co-morbidity of skin disease with psychiatric disorder", "Primary psychiatric disease presenting as a perceived dermatological disorder", "Primarily cutaneous disorders exacerbated by psychological factors"],
+answer: 2,
+explanation: "Primary psychiatric disease presenting to dermatology healthcare professionals (HCPs) as a perceived dermatological disorder includes conditions like delusional infestation, body dysmorphic disorder, dermatitis artefacta and trichotillosis [2]."
+},
+{
+q: "Which model of psychodermatology service provision is considered optimal for managing disorders where a primary psychiatric disorder presents via the skin and the patient lacks insight?",
+options: ["A well-informed dermatologist referring to a remote psychologist.", "A dermatologist who refers to a psychiatrist in a remote clinic.", "A dermatologist and a psychiatrist seeing patients concurrently.", "A dermatologist managing the case using only psychological screening tools."],
+answer: 2,
+explanation: "The model where a psychiatrist and dermatologist see patients concurrently is optimal in managing disorders where there is a primary psychiatric disorder presenting via the skin and the patient lacks insight [3]."
+},
+{
+q: "What is an essential component of the treatment of concomitant psychiatric/psychological disease, known as one of the 'golden rules of psychodermatology'?",
+options: ["Excluding the need for dermatological treatment.", "Treating the skin disease without assessing psychological comorbidities.", "Assessment of risk both to the patients and to others (self-harm and suicidality).", "Immediate referral to specialist psychotherapy without drug intervention."],
+answer: 2,
+explanation: "Part of the essential treatment of concomitant psychiatric/psychological disease is the assessment of risk both to the patients and to others (self-harm and suicidality), which should be in one’s mind for every dermatology consultation [4]. One of the 'golden rules' is also to 'Appropriately assess and treat the dermatological disease at the same time as appropriately assessing and treating the psychological disease' [5]."
+},
+{
+q: "In patients with psoriasis, how did high levels of worry affect the response to phototherapy, compared to those with low worry?",
+options: ["They showed twice the response rate.", "The response was slightly improved.", "The response was almost half.", "Worry had no significant correlation with response rate."],
+answer: 2,
+explanation: "The response to phototherapy in highly worried individuals was almost half that of those who were deemed to have low worry and was constant for disease severity, disease duration, gender, age and skin type [6]."
+},
+{
+q: "The word stigma originally referred to a mark or brand on Greek slaves. In psychodermatology, the term describes a situation where an individual is disqualified from what?",
+options: ["Receiving appropriate medical care.", "Full social acceptance.", "Engaging in competitive employment.", "Understanding their diagnosis."],
+answer: 1,
+explanation: "The term describes the situation of an individual who is disqualified from full social acceptance [7]."
+},
+{
+q: "Which coping strategy, suggested by Changing Faces, involves looking back and smiling, or asking someone not to stare?",
+options: ["REACHOUT", "3-2-1-Go!", "Habit Reversal", "Socratic Questioning"],
+answer: 1,
+explanation: "The '3-2-1-Go!' strategy prepares a patient with a visible difference with coping strategies for staring, such as 'Look back and smile' or 'Ask them not to stare' [8]."
+},
+{
+q: "Which statement best describes the relationship between the extent of skin disease and quality of life (QOL)?",
+options: ["Physical disease extent is directly and linearly associated with QOL.", "Greater disease extent always correlates with a lower QOL.", "The amount of skin disease does not correlate linearly with the extent of psychosocial co-morbidity.", "Patients with skin disease invariably have low QOL scores."],
+answer: 2,
+explanation: "The amount of skin disease... does not correlate with the extent of psychosocial co-morbidity; nor does greater disease extent and longevity necessarily correlate with a lower QOL [9]."
+},
+{
+q: "A false, unshakeable belief that arises from internal processes in a patient, is not amenable to logic, and is out of keeping with the person’s background is defined as what?",
+options: ["An overvalued idea", "A secondary delusion", "A primary delusion", "A nihilistic delusion"],
+answer: 2,
+explanation: "A true primary delusion is a false, unshakeable belief that arises from internal processes in a patient, which are not amenable to logic and are out of keeping with the person’s educational and cultural background [10]."
+},
+{
+q: "Which condition is classified as a monosymptomatic hypochondriacal psychosis?",
+options: ["Schizophrenia", "Delusional infestation", "Bipolar disorder", "Body dysmorphic disorder"],
+answer: 1,
+explanation: "Primary delusions can be an isolated phenomenon (a monosymptomatic hypochondriacal psychosis such as delusional infestation) or part of a broader psychosis [10]."
+},
+{
+q: "Delusional Infestation (DI) is reported to occur in women versus men at approximately what ratio?",
+options: ["1:1", "1:2.5", "2.5:1", "10:1"],
+answer: 2,
+explanation: "The occurrence of DI is probably equally distributed in the sexes... but is reported to occur in a ratio of male : female 1 : 2.5 [11]."
+},
+{
+q: "Approximately what percentage of patients presenting with Delusional Infestation (DI) will have secondary DI due to concomitant organic or psychiatric disease?",
+options: ["5%", "30%", "50%", "90%"],
+answer: 2,
+explanation: "Approximately half of patients presenting with DI will have secondary DI [12]. Secondary to organic disease occurs in approximately 60% of all cases [11]."
+},
+{
+q: "Which type of hallucination experienced by patients with Delusional Infestation describes the sensation of crawling on the skin?",
+options: ["Visual", "Auditory", "Olfactory", "Tactile (Formication)"],
+answer: 3,
+explanation: "Tactile [hallucinations] Patients with DI, particularly secondary to certain drugs, will describe formication (sensations of crawling on the skin), itch, pain and burning sensations of the skin or the subcutaneous tissues [13]."
+},
+{
+q: "What is the crucial step in managing Delusional Infestation (DI)?",
+options: ["Confrontation regarding the delusional belief.", "Immediate hospitalisation.", "Engagement of the patient.", "Surgical excision of perceived organisms."],
+answer: 2,
+explanation: "The crucial step in managing DI is engagement of the patient [14, 15]."
+},
+{
+q: "What term is used for the patient-provided specimens of organisms or material they believe are infesting them, which historically was known as the 'matchbox sign'?",
+options: ["The Münchausen specimen", "The specimen sign", "The proxy evidence", "The hallucination sample"],
+answer: 1,
+explanation: "Many will bring along specimens of the organisms that they believe are infesting them... This has been termed the ‘specimen sign’ [16]."
+},
+{
+q: "Which conventional antipsychotic agent is usually avoided as a first-line treatment for Delusional Infestation (DI) due to its cardiotoxic risks?",
+options: ["Risperidone", "Olanzapine", "Pimozide", "Amisulpride"],
+answer: 2,
+explanation: "Most psychodermatologists now avoid pimozide due to its cardiotoxic risks [17]."
+},
+{
+q: "Olfactory Reference Syndrome (ORS) is characterized by a patient's preoccupation with a smell described as being emitted from the patient. This type of smell hallucination is termed:",
+options: ["Extrinsic", "Phantosmia", "Intrinsic", "Cacosmia"],
+answer: 2,
+explanation: "Characteristically, the smell in ORS is described as being emitted from the patient – that is, intrinsic as opposed to extrinsic [18]."
+},
+{
+q: "In which demographic group is Olfactory Reference Syndrome (ORS) most common?",
+options: ["Elderly females with dementia.", "Young male adults.", "Adolescent girls with bulimia.", "Children with shared delusions."],
+answer: 1,
+explanation: "This is a rare condition, which is more common in young male adults (male : female 4.5 : 1) [19]."
+},
+{
+q: "Which condition, requiring urinalysis for diagnosis, is listed as a differential diagnosis for Olfactory Reference Syndrome (ORS)?",
+options: ["Temporal lobe epilepsy", "Multiple sclerosis", "Trimethylaminuria", "Parkinson disease"],
+answer: 2,
+explanation: "Urinalysis should be used to exclude trimethylaminuria (fish odour syndrome) [20]."
+},
+{
+q: "Most dermatologists consider Morgellons syndrome to be a variant of which other psychodermatological condition?",
+options: ["Body Dysmorphic Disorder", "Delusional Infestation", "Lichen Simplex Chronicus", "Factitious Dermatitis"],
+answer: 1,
+explanation: "Most dermatologists consider Morgellons to be a variant of DI and assess and manage the patients accordingly [21]."
+},
+{
+q: "Studies estimate that obsessive–compulsive behaviour is present in up to what percentage of dermatology out-patients?",
+options: ["3%", "10%", "25%", "50%"],
+answer: 2,
+explanation: "Studies of obsessive–compulsive behaviour in dermatology out-patients estimate that it is present in up to 25% of patients [22]."
+},
+{
+q: "Body Dysmorphic Disorder (BDD) is characterized by a preoccupation with a real or imagined defect in physical appearance, or if a slight anomaly exists, the concern is out of proportion. What must the individual also perform, according to the DSM-5 definition?",
+options: ["Self-starvation leading to a BMI < 17.5 kg/m2", "Repetitive behaviours (e.g., mirror checking, grooming)", "Self-cutting or burning with suicidal intent", "Reporting hallucinations or delusions of infestation"],
+answer: 1,
+explanation: "At some point during the course of the disorder, the individual has performed repetitive behaviours (e.g. mirror checking, excessive grooming, skin picking, reassurance seeking) or mental acts (e.g. comparing their appearance with that of others) in response to the appearance concerns [23]."
+},
+{
+q: "What proportion of patients with Body Dysmorphic Disorder (BDD) are reported to act on their suicidal ideation?",
+options: ["Up to 5%", "Up to 10%", "Up to 25%", "Up to 50%"],
+answer: 2,
+explanation: "Co-morbid affective disease is common, as is suicidal ideation (up to 25% of patients will act on their suicidal ideation) [24]."
+},
+{
+q: "Which combination is cited as the treatment of choice for Body Dysmorphic Disorder (BDD)?",
+options: ["Antipsychotics and Phototherapy", "SSRIs and Cognitive–Behavioural Therapy (CBT)", "Lithium and Systemic Immunosuppressants", "Supportive Psychotherapy alone and high-dose benzodiazepines"],
+answer: 1,
+explanation: "Selective serotonin reuptake inhibitors and CBT are the treatments of choice [25]."
+},
+{
+q: "Lichen simplex chronicus (LS) most commonly affects which specific anatomical site with localized, thickened plaques?",
+options: ["Nape of the neck", "Scrotal skin in men and outer labia majora in women", "Scalp (picker’s nodules)", "Dorsal hands"],
+answer: 1,
+explanation: "Lichen simplex chronicus is common and can affect various body sites including the shins, nape of neck and the genital skin (particularly the scrotal skin in men) [26]. Localised, thickened plaques... most commonly affecting the outer labia majora [27, 28]."
+},
+{
+q: "In Nodular Prurigo, which area of the skin is frequently spared, resulting in the 'butterfly sign'?",
+options: ["The flexural surfaces", "The palms and soles", "The face and neck", "The mid-back"],
+answer: 3,
+explanation: "The ‘butterfly sign’ of mid-back sparing is where the individual cannot reach that area of skin [29]."
+},
+{
+q: "In chronic episodes of Nodular Prurigo, the patient's scratching continues until the pruritus is relieved and replaced by soreness and pain. This abrupt cessation is described as:",
+options: ["A fugue state", "Psychogenic pain", "Orgasm cutanée", "The prodromal phase"],
+answer: 2,
+explanation: "The change from itch to pain is quite sudden and this abrupt cessation has been described as ‘orgasm cutanée’ [29]."
+},
+{
+q: "How does Skin Picking Disorder (SPD) primarily differ from true Dermatitis Artefacta?",
+options: ["SPD involves chemical burns, while DA involves only mechanical trauma.", "SPD patients generally deny the urge to pick.", "SPD patients admit to an urge to pick and gouge at their skin.", "SPD lesions are confined solely to the face."],
+answer: 2,
+explanation: "Skin picking disorder differs from true dermatitis artefacta as affected individuals admit to an urge to pick and gouge at their skin [30]."
+},
+{
+q: "Acné excoriée is considered a variant of skin picking disorder with the lesions largely confined to which anatomical area?",
+options: ["The chest and upper back", "The neck and shoulders", "The face", "The arms and legs"],
+answer: 2,
+explanation: "The condition should be considered a variant of skin picking disorder with the lesions largely confined to the face [31]."
+},
+{
+q: "Current thinking suggests which term is more accurate for the condition previously known as trichotillomania, as the condition is not a 'mania'?",
+options: ["Trichophagia", "Onychotillomania", "Trichotillosis", "Acné excoriée"],
+answer: 2,
+explanation: "Current thinking is that the term trichotillosis is more accurate as the condition is not a ‘mania’ but more of an OCD spectrum disorder [32]."
+},
+{
+q: "What feeling is typically experienced by patients with trichotillosis immediately after pulling out the hair, according to diagnostic criteria?",
+options: ["An intense urge to sleep", "Pleasure, gratification or relief", "Overwhelming guilt and shame", "An acute panic attack"],
+answer: 1,
+explanation: "Diagnostic criteria that have been cited include... Pleasure, gratification or relief when pulling out the hair [33]."
+},
+{
+q: "The complication where a trichobezoar has a tail that extends at least to the jejunum is known as what syndrome?",
+options: ["Meadow syndrome", "Prader–Willi syndrome", "Rapunzel syndrome", "Secretan syndrome"],
+answer: 2,
+explanation: "The Rapunzel syndrome describes a trichobezoar with a tail that extends at least to the jejunum [34]."
+},
+{
+q: "Onychotillomania refers to which compulsive habit?",
+options: ["Nail biting", "Hair pulling", "Nail picking/tearing", "Skin scraping"],
+answer: 2,
+explanation: "The compulsive habits of nail picking (onychotillomania) and nail biting (onychophagia) are common [35]."
+},
+{
+q: "In the context of skin-related health anxieties, high-frequency compulsive hand washing leading to irritant dermatitis is often precipitated by an overwhelming fear of:",
+options: ["Malignancy", "Blushing", "Contamination or infection (dirt phobia)", "Developing acne"],
+answer: 2,
+explanation: "Dirt, infection and wart phobias [are] OCDs where the patient has an overwhelming fear of contamination or infection of the skin or body. Hand washing leading to dermatitis is common [36]."
+},
+{
+q: "Callosities of the knuckles from manual forced vomiting, often seen in patients with bulimia, is known as which sign?",
+options: ["Russell sign", "Godfrey sign", "Nikolsky sign", "Mona Lisa smile"],
+answer: 0,
+explanation: "Russell sign (knuckle pads from chewing the skin overlying the knuckles) [is a cutaneous co-morbidity often found in sufferers of bulimia] [37]."
+},
+{
+q: "For a diagnosis of psychogenic pruritus (functional itch disorder) to be made, how many compulsory criteria must be met, according to the proposed diagnostic criteria?",
+options: ["One", "Two", "Three", "Seven"],
+answer: 2,
+explanation: "Misery and colleagues have proposed diagnostic criteria for psychogenic pruritus... there are three compulsory criteria [160, Table 84.2]."
+},
+{
+q: "A key feature distinguishing Dermatitis Artefacta from Deliberate Self-Harm is that patients with Dermatitis Artefacta usually do what regarding their actions?",
+options: ["Own the mutilation and have suicidal intent.", "Admit to the urge to scratch or pick.", "Hide the responsibility for their actions from their doctors.", "Perform the acts in a fugue or dissociative state."],
+answer: 2,
+explanation: "Dermatitis artefacta is a disorder caused entirely by the actions of the fully aware... patient on the skin... These patients hide the responsibility for their actions from their doctors [38, 39]. Deliberate self-harm differs from dermatitis artefacta in that patients will often own that they are ‘mutilating’ their skin [40]."
+},
+{
+q: "Which characteristic best describes the physical appearance of lesions in Dermatitis Artefacta?",
+options: ["Round or oval lesions corresponding to dermatomes.", "Symmetrical lesions with associated primary underlying dermatosis.", "Geometrical, bizarrely shaped, and often linear lesions in accessible areas.", "Targetoid lesions with central blistering on the trunk."],
+answer: 2,
+explanation: "The lesions are usually linear, angulated or assume patterns that do not conform to recognised skin disease morphology, and are often the result of thermal, chemical or instrumental injury [41]. They are usually geometrical and bizarrely shaped [42]."
+},
+{
+q: "The intentional aggravation of an existing dermatosis using the explanation of its genesis provided by the dermatologist is termed what?",
+options: ["Dermatitis simulata", "Dermatitis passivata", "Dermatological pathomimicry", "Pseudologia fantastica"],
+answer: 2,
+explanation: "Dermatological pathomimicry: Some patients may intentionally aggravate an existing dermatosis using the explanation of its genesis given by their dermatologist [43]."
+},
+{
+q: "What is the primary motivation driving Malingering?",
+options: ["An internal, unconscious need to adopt the sick role.", "A desire to avoid social exclusion.", "External incentives such as avoiding duty, seeking financial compensation, or evading prosecution.", "A response to a delusional belief of infestation."],
+answer: 2,
+explanation: "The essential feature of malingering is the intentional production of false or grossly exaggerated physical or psychological symptoms, motivated by external incentives such as avoiding military duty, avoiding work, seeking financial compensation, evading criminal prosecution, or obtaining drugs [44]."
+},
+{
+q: "Which quick screening tool uses four questions, including asking about feeling 'Guilty' or needing an 'Eye opener,' to identify alcohol problems?",
+options: ["GAD-2", "BDI", "CAGE questionnaire", "SCOFF questionnaire"],
+answer: 2,
+explanation: "The four-question CAGE questionnaire (Box 84.17) used as part of a general health enquiry is a consistent indicator of alcohol problems [45]."
+},
+{
+q: "Which cutaneous disease is listed as being caused by alcohol misuse, rather than just exacerbated by it?",
+options: ["Psoriasis", "Rosacea", "Atopic eczema", "Porphyria cutanea tarda"],
+answer: 3,
+explanation: "Porphyria cutanea tarda and Delusional infestation are listed as diseases that may be caused by alcohol [46]."
+},
+{
+q: "Major depressive disorder is defined by symptoms lasting for at least how long?",
+options: ["48 hours", "1 week", "2 weeks or longer", "6 months"],
+answer: 2,
+explanation: "DSM-5 criteria for major depressive disorders are the duration of 2 weeks or longer of one of the following: Depressed mood most of the day, nearly every day [47]."
+},
+{
+q: "What is the completed suicide rate in the year following a self-harm presentation to an emergency department, compared to the general population?",
+options: ["3 times higher", "10 times higher", "37 times higher", "50 times higher"],
+answer: 2,
+explanation: "The rate of completed suicide in the year following such a presentation with self-harm is 37 times higher than in the general population [48]."
+},
+{
+q: "For dermatological patients on isotretinoin, why is there controversy regarding the drug's role in increased risk of attempted suicide?",
+options: ["The risk is confined only to patients taking high doses.", "The increased risk had already been increasing before the treatment was started.", "The increased risk only occurs in males.", "The studies were all conducted in children."],
+answer: 1,
+explanation: "A recent study reported a rise in the risk of attempted suicide in patients both on treatment and after treatment with isotretinoin... However, the risk of attempted suicide had been increasing before the treatment was started, so it could not be established whether the increased risk during and after treatment was because of the isotretinoin [49]."
+},
+{
+q: "Which specific class of antidepressant is generally avoided for first-line use in depression due to cardiotoxicity in overdose, but is sometimes used by dermatologists for pruritus and urticaria?",
+options: ["SSRIs (Selective Serotonin Reuptake Inhibitors)", "SNRIs (Serotonin and Norepinephrine Reuptake Inhibitors)", "Tricyclic Antidepressants (TCAs)", "MAOIs (Monoamine oxidase inhibitors)"],
+answer: 2,
+explanation: "Tricyclic antidepressants are no longer recommended for first line use in depression [50]. In lower doses tricyclics are commonly used by dermatologists for pruritus and urticaria... Cardiotoxicity, including heart block, is recognised in larger doses and overdoses [50]."
+},
+{
+q: "What is the core theory of Cognitive–Behavioural Therapy (CBT)?",
+options: ["Exploring transference and counter-transference in relationships.", "Challenging negative automatic thoughts and exploring alternative responses.", "Identifying repressed childhood memories.", "Using exposure and response prevention only."],
+answer: 1,
+explanation: "The theory of CBT is that the patient automatically responds to certain situations and stimuli with ingrained negative thoughts... Treatment in CBT is based around the process of sympathetically challenging these negative automatic thoughts and exploring alternative responses [51]."
+},
+{
+q: "What is the target duration for use of benzodiazepine anxiolytics, due to rapid development of tolerance and dependence?",
+options: ["1 week", "2 weeks", "6 months", "1 year"],
+answer: 1,
+explanation: "The benzodiazepine anxiolytics... should be avoided, but if needed use should be limited to the short term (2 weeks) [52]."
+}
+];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

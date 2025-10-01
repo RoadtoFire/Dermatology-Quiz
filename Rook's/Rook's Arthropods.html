@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Anthropods Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+    {
+      "q": "The arthropod phylum is the most diverse of all animal phyla, with most species belonging to which class?",
+      "options": [
+        "Chilopoda",
+        "Diplopoda",
+        "Insecta",
+        "Arachnida"
+      ],
+      "answer": 2,
+      "explanation": "The arthropod phylum is the most diverse of all the animal phyla, most of the species being in the class Insecta [1]."
+    },
+    {
+      "q": "Which group of arthropods includes scorpions, spiders, and mites?",
+      "options": [
+        "Mandibulates",
+        "Chelicerates",
+        "Diptera",
+        "Hymenoptera"
+      ],
+      "answer": 1,
+      "explanation": "The chelicerates include scorpions, spiders and mites [1]."
+    },
+    {
+      "q": "Which type of arthropod feeder lacerates the skin and blood vessels to feed on extravasated blood (e.g., stable flies)?",
+      "options": [
+        "Vessel feeders (solenophages)",
+        "Pool feeders",
+        "Subcutaneous feeders",
+        "Tissue scrapers"
+      ],
+      "answer": 1,
+      "explanation": "‘Pool feeders’ lacerate the skin, damage blood vessels and feed on the extravasated blood. Examples include stable flies and tsetse flies [2]."
+    },
+    {
+      "q": "The venoms of which order of insects are more likely to induce severe systemic hypersensitivity reactions, such as anaphylaxis?",
+      "options": [
+        "Diptera (Flies)",
+        "Acari (Mites)",
+        "Araneae (Spiders)",
+        "Hymenoptera (Bees, wasps, ants)"
+      ],
+      "answer": 3,
+      "explanation": "The antigenic substances in the venoms of Hymenoptera (bees, wasps, hornets) are more likely to induce severe systemic hypersensitivity reactions than are the antigens of most other insects [3]."
+    },
+    {
+      "q": "The 'Exaggerated reaction of insect bite', or 'eosinophilic eruption of haematoproliferative disease', is a relatively common and disturbing skin reaction in patients with which underlying condition?",
+      "options": [
+        "Systemic Lupus Erythematosus",
+        "Chronic Lymphocytic Leukaemia (CLL)",
+        "Type 1 Diabetes Mellitus",
+        "Neurofibromatosis"
+      ],
+      "answer": 1,
+      "explanation": "‘Exaggerated reaction of insect bite’, also called ‘insect-bite-like reaction’ or ‘eosinophilic eruption of haematoproliferative disease’, is a relatively common and disturbing skin reaction in chronic lymphocytic leukaemia patients [3]."
+    },
+    {
+      "q": "Pruritic papular eruption (PPE) in HIV-infected individuals is most accepted to reflect what pathophysiological mechanism?",
+      "options": [
+        "Direct viral cytopathic effect on keratinocytes",
+        "Systemic IgA vasculitis",
+        "Altered and exaggerated immune response to arthropod antigens",
+        "Reaction to antiretroviral therapy"
+      ],
+      "answer": 2,
+      "explanation": "The most accepted hypothesis is that pruritic papular eruption reflects an altered and **exaggerated immune response to arthropod antigens** in a subset of susceptible HIV-infected patients [3]."
+    },
+    {
+      "q": "Persistent granulomatous papules or nodules following an arthropod bite, such as those caused by ticks, are primarily provoked by what?",
+      "options": [
+        "Injection of cytotoxic venom",
+        "Chronic infection with *Staphylococcus aureus*",
+        "Retained mouthparts",
+        "Dermal fibrosis resulting from scratching"
+      ],
+      "answer": 2,
+      "explanation": "Persistent granulomatous papules or nodules may be provoked by **retained mouthparts**, for example those of ticks [4]."
+    },
+    {
+      "q": "Which diseases are transmitted by fleas (Siphonaptera)?",
+      "options": [
+        "Malaria and Yellow Fever",
+        "Sleeping Sickness and Leishmaniasis",
+        "Typhus and Bubonic Plague",
+        "Lyme Borreliosis and Q Fever"
+      ],
+      "answer": 2,
+      "explanation": "Fleas transmit Typhus and Bubonic Plague [5]."
+    },
+    {
+      "q": "Which two factors guide arthropods such as mosquitoes, ticks, fleas, and bedbugs to their host?",
+      "options": [
+        "Skin colour and visual motion",
+        "Human sweat composition and pheromones",
+        "Body heat and carbon dioxide in exhaled air",
+        "Skin moisture and sound vibrations"
+      ],
+      "answer": 2,
+      "explanation": "The methods by which an arthropod is attracted to its host species include **body heat** and **carbon dioxide in exhaled air** (e.g. mosquitoes, ticks, fleas, bedbugs) [6]."
+    },
+    {
+      "q": "In the acute phase of an arthropod bite, the histopathological perivascular and interstitial inflammatory infiltrate is characterized by what specific geometric shape?",
+      "options": [
+        "Homogeneous",
+        "Rectangular",
+        "Wedge shaped",
+        "Annular"
+      ],
+      "answer": 2,
+      "explanation": "In the acute phase, there is a superficial and deep, perivascular and interstitial inflammatory infiltrate, which is characteristically **wedge shaped** [7]."
+    },
+    {
+      "q": "What is the key pathological finding that distinguishes papular urticaria from an acute reaction with epidermal changes?",
+      "options": [
+        "Epidermal necrosis",
+        "Prominent papillary dermal oedema",
+        "Dense neutrophilic infiltrate",
+        "Foreign-body giant cells"
+      ],
+      "answer": 1,
+      "explanation": "In papular urticaria there is **prominent papillary dermal oedema** and a perivascular chronic inflammatory infiltrate with a significant admixture of eosinophils [8]."
+    },
+    {
+      "q": "Chronic arthropod reactions often have a pseudolymphomatous appearance, characterized histologically by a dense inflammatory infiltrate containing which primary cell types?",
+      "options": [
+        "Neutrophils and plasma cells only",
+        "Lymphoid cells, histiocytes, eosinophils and plasma cells",
+        "Mast cells and keratinocytes",
+        "Atypical fibroblasts and fat cells"
+      ],
+      "answer": 1,
+      "explanation": "Chronic reactions often have a pseudolymphomatous appearance. The dermis contains a **dense inflammatory infiltrate of lymphoid cells and histiocytes, with an admixture of eosinophils and plasma cells**, and the presence of atypical mononuclear cells with hyperchromatic nuclei [9]."
+    },
+    {
+      "q": "What is the most frequently encountered clinical response to an arthropod bite?",
+      "options": [
+        "A painful hemorrhagic ulcer",
+        "A firm pruritic papule (papular urticaria)",
+        "A systemic febrile illness",
+        "A localized purpuric macule"
+      ],
+      "answer": 1,
+      "explanation": "The most frequently encountered response is **papular urticaria** [10]."
+    },
+    {
+      "q": "Bullous reactions to arthropod bites are common on the lower legs, often influenced by which contributing factor?",
+      "options": [
+        "Venous hypertension (gravitational factors)",
+        "Repeated trauma from walking",
+        "High concentration of eccrine glands",
+        "Lack of blood supply"
+      ],
+      "answer": 0,
+      "explanation": "Bullous reactions are common on the lower legs... Gravitational factors probably play a role in the development of bullae on the legs [11, 12]."
+    },
+    {
+      "q": "What is the characteristic pattern of lesions often seen on uncovered areas of the body following bedbug bites?",
+      "options": [
+        "Widespread, diffuse macules",
+        "Grouped in clusters following a hair follicle line",
+        "3–4 bites in a line or curve ('breakfast-lunch-dinner alignment')",
+        "Target lesions with central necrosis"
+      ],
+      "answer": 2,
+      "explanation": "The distribution of the lesions may be evocative if the lesions are **grouped on a line or a curve** (‘breakfast-lunch-dinner alignment’); however, this pattern is not specific [13, 14]."
+    },
+    {
+      "q": "When is the itching associated with scabies typically the worst?",
+      "options": [
+        "Upon waking in the morning",
+        "When outside in the cold",
+        "At night and when the patient is warm",
+        "After applying topical medications"
+      ],
+      "answer": 2,
+      "explanation": "Itching is the most obvious manifestation of scabies, usually sparing the face in adult classical scabies. It is generally **worst at night and when the patient is warm** [15]."
+    },
+    {
+      "q": "Which synthetic chemical is the most widely used insect repellent, often cited as the primary example of its category?",
+      "options": [
+        "Citronella",
+        "Picaridin",
+        "DEET (N,N-diethyl-m-toluamide)",
+        "Soybean oil"
+      ],
+      "answer": 2,
+      "explanation": "**DEET (N,N-diethyl-m-toluamide)**... the most widely used repellent, is an example of the latter [synthetic chemicals] [16]."
+    },
+    {
+      "q": "What general management supportive measure is required immediately in case of severe allergic (anaphylaxis) or toxic reaction following an arthropod sting?",
+      "options": [
+        "Intravenous immunoglobulin (IVIG)",
+        "Tetanus prophylaxis",
+        "Application of a cold pack only",
+        "Adrenaline (epinephrine) administration"
+      ],
+      "answer": 3,
+      "explanation": "General treatment principles include **Institution of supportive measures such as adrenaline in case of severe allergic (anaphylaxis) or toxic reaction** [17]."
+    },
+    {
+      "q": "Which genus of mosquitoes is exclusively responsible for the transmission of human malaria?",
+      "options": [
+        "*Aedes*",
+        "*Culex*",
+        "*Anopheles*",
+        "*Lutzomyia*"
+      ],
+      "answer": 2,
+      "explanation": "Three mosquito genera – *Anopheles*, *Aedes* (*Ochlerotatus*) and *Culex* – are responsible for the transmission of a number of human diseases... **Human malaria is transmitted exclusively by Anopheles species** [18, 19]."
+    },
+    {
+      "q": "Most mosquitoes are nocturnal feeders, but species from which genus are known to be diurnal feeders, carrying diseases like dengue and Zika virus?",
+      "options": [
+        "*Anopheles*",
+        "*Simulium*",
+        "*Culex*",
+        "*Aedes* (*Ochlerotatus*)"
+      ],
+      "answer": 3,
+      "explanation": "Most mosquitoes are nocturnal feeders, but **species from the genus Aedes** (*Ochlerotatus*) **are diurnal** [19]."
+    },
+    {
+      "q": "Blackflies (Simuliidae) have a worldwide distribution but breed only in areas of what type of water?",
+      "options": [
+        "Stagnant, brackish water",
+        "Fast-flowing water",
+        "Highly polluted urban canals",
+        "Coastal marshlands"
+      ],
+      "answer": 1,
+      "explanation": "Blackflies... breed only in areas of **fast-flowing water** and bite during the day [20]."
+    },
+    {
+      "q": "What is the definition of Myiasis?",
+      "options": [
+        "Infestation of skin by adult, blood-sucking flies",
+        "Systemic reaction to mosquito saliva",
+        "Infestation of body tissues of animals by the larvae (maggots) of Diptera",
+        "A form of chronic fungal infection"
+      ],
+      "answer": 2,
+      "explanation": "**Myiasis is the infestation of body tissues of animals by the larvae (maggots) of Diptera** [21]."
+    },
+    {
+      "q": "The Human botfly (*Dermatobia hominis*) utilizes other insects (like mosquitoes) as vectors to carry its eggs to the host. What is this phenomenon called?",
+      "options": [
+        "Phoresia",
+        "Solenophagy",
+        "Transovarial transmission",
+        "Histophagocytosis"
+      ],
+      "answer": 0,
+      "explanation": "The female fly does not deposit her eggs directly, but uses other insects... as vectors to carry her eggs to the host. This phenomenon is called ‘**phoresia**’ [22]."
+    },
+    {
+      "q": "Which type of Diptera larva is responsible for migratory cutaneous myiasis, known clinically as 'creeping eruption'?",
+      "options": [
+        "*Cordylobia* larvae",
+        "*Dermatobia* larvae",
+        "*Hypoderma* larvae",
+        "*Gasterophilus* larvae"
+      ],
+      "answer": 3,
+      "explanation": "The second principal clinical form (migratory myiasis) is a creeping eruption... This form of myiasis is produced by **Gasterophilus larvae** [23, 24]."
+    },
+    {
+      "q": "Ivermectin is generally not recommended for furuncular myiasis because of which risk?",
+      "options": [
+        "High cost and low availability",
+        "Risk of systemic neurological toxicity",
+        "It may kill the larva inside the lesion, causing a subsequent inflammatory reaction",
+        "Inability to penetrate the thick dermis"
+      ],
+      "answer": 2,
+      "explanation": "**Ivermectin is not recommended for furuncular myiasis because it may kill the larva inside the lesion with a consequent inflammatory reaction** [25]."
+    },
+    {
+      "q": "Cat fleas (*Ctenocephalides felis*) have been shown to be vectors of which pathogen, responsible for cat scratch disease and bacillary angiomatosis?",
+      "options": [
+        "*Rickettsia typhi*",
+        "*Bartonella henselae*",
+        "*Yersinia pestis*",
+        "*Borrelia burgdorferi*"
+      ],
+      "answer": 1,
+      "explanation": "Cat fleas have been shown to be vectors of **Bartonella henselae**, the pathogen responsible for cat scratch disease and bacillary angiomatosis [26]."
+    },
+    {
+      "q": "Tungiasis is caused by which specific sand flea?",
+      "options": [
+        "*Xenopsylla cheopis*",
+        "*Pulex irritans*",
+        "*Ctenocephalides canis*",
+        "*Tunga penetrans*"
+      ],
+      "answer": 3,
+      "explanation": "Tungiasis is caused by the sand flea **Tunga penetrans** [27]."
+    },
+    {
+      "q": "The sting apparatus of a honeybee is barbed, which typically results in what upon stinging a human?",
+      "options": [
+        "The sting is rapidly removed, allowing the bee to sting repeatedly.",
+        "A large dose of anesthetic is immediately released.",
+        "The sting and venom apparatus are avulsed from the bee’s abdomen.",
+        "The venom is neutralized upon contact with human skin."
+      ],
+      "answer": 2,
+      "explanation": "Honeybees possess a barbed sting. When humans are stung, the bee is frequently unable to remove the sting. **The sting and venom apparatus are avulsed from the bee’s abdomen** in its struggles [28]."
+    },
+    {
+      "q": "What is the treatment of choice for systemic anaphylactic reactions to Hymenoptera stings in adults?",
+      "options": [
+        "Oral H1 and H2 antihistamines",
+        "Intramuscular injection of adrenaline",
+        "Intravenous glucocorticosteroids",
+        "Adrenergic beta-blockers"
+      ],
+      "answer": 1,
+      "explanation": "The treatment of choice for anaphylaxis in adults is **intramuscular injection of adrenaline** in the mid-outer thigh [29]."
+    },
+    {
+      "q": "What is thought to be the majority method of transmission for head louse infections (*Pediculus capitis*)?",
+      "options": [
+        "Sharing combs or brushes (fomites)",
+        "Direct head-to-head contact",
+        "Airborne transmission via dried nits",
+        "Through contaminated water sources"
+      ],
+      "answer": 1,
+      "explanation": "It is thought that the majority of head louse infections are acquired by **direct head-to-head contact** [30]."
+    },
+    {
+      "q": "What is considered the most reliable method for diagnosing current active head louse infestation, confirmed to be superior to direct visual inspection?",
+      "options": [
+        "Skin biopsy for histology",
+        "Detection combing",
+        "PCR for louse DNA",
+        "Wood's light examination"
+      ],
+      "answer": 1,
+      "explanation": "The most reliable method of diagnosing current active infestation is by **detection combing**, which has been shown to be superior to direct visual examination of the hair and scalp [31]."
+    },
+    {
+      "q": "Why is repeat treatment (after 7–10 days) commonly advised when using chemical pediculicides for head lice?",
+      "options": [
+        "To combat acquired resistance",
+        "Due to limited ovicidal activity of the products",
+        "To manage secondary bacterial infection",
+        "To reduce cutaneous irritation"
+      ],
+      "answer": 1,
+      "explanation": "General guidelines for the use of chemical pediculicides have included advice to **repeat treatment after 7–10 days because of limited ovicidal activity** [32]."
+    },
+    {
+      "q": "Permethrin resistance in head lice is primarily conferred by mutations in which specific gene that regulates neuronal activity?",
+      "options": [
+        "The p53 gene",
+        "The Patched-1 (PTCH1) gene",
+        "The Voltage-gated sodium channel (VGSC) $\alpha$-subunit gene",
+        "The Glucocorticoid receptor gene"
+      ],
+      "answer": 2,
+      "explanation": "Permethrin resistance in head lice is mostly conferred by the knock-down resistance (*kdr*) trait, conferred by three point mutations... in the **VGSC $\alpha$-subunit gene** [33]."
+    },
+    {
+      "q": "Long-term harborage of clothing lice (*Pediculus humanus humanus*) can result in hyperpigmentation of the skin, known historically as what?",
+      "options": [
+        "Poikiloderma of Civatte",
+        "Vagabonds’ disease (morbus errorum)",
+        "Plica polonica",
+        "Riehl melanosis"
+      ],
+      "answer": 1,
+      "explanation": "In those who have harboured clothing lice for long periods of time the skin is often hyperpigmented (so-called ‘**vagabonds’ disease**’; morbus errorum) [34]."
+    },
+    {
+      "q": "Triatome reduviid bugs, which are vectors for Chagas disease, are known as 'kissing bugs' due to their tendency to bite which anatomical area?",
+      "options": [
+        "The hands and fingers",
+        "The axillae and groin",
+        "The scalp and neck",
+        "The face, especially around the lips"
+      ],
+      "answer": 3,
+      "explanation": "Triatome reduviids are known as kissing bugs because of their tendency to bite the **face, especially around the lips** [35]."
+    },
+    {
+      "q": "The evocative clinical term 'breakfast-lunch-dinner alignment' refers to the characteristic distribution of bites from which arthropod?",
+      "options": [
+        "Fleas",
+        "Harvest mites",
+        "Mosquitoes",
+        "Bedbugs"
+      ],
+      "answer": 3,
+      "explanation": "The distribution of the lesions may be evocative if the lesions are grouped on a line or a curve (‘**breakfast-lunch-dinner alignment**’) [14]."
+    },
+    {
+      "q": "Which highly toxic substance, historically known as 'Spanish fly', is contained in Blister beetles (Meloidae) and used to treat warts and molluscum contagiosum?",
+      "options": [
+        "Pederin",
+        "Cantharidin",
+        "Melittin",
+        "Thaumetopoein"
+      ],
+      "answer": 1,
+      "explanation": "Many species [of Meloidae] contain the irritant **cantharidin**, which commonly is called ‘Spanish fly’ [36]."
+    },
+    {
+      "q": "Cantharidin causes vesicles and bullae by leading to the degeneration of which specific cellular structures in the epidermis?",
+      "options": [
+        "Tight junctions",
+        "Desmosomes",
+        "Hemidesmosomes",
+        "Keratin filaments"
+      ],
+      "answer": 1,
+      "explanation": "Cantharidin... is absorbed into the lipid component of keratinocyte membranes where it activates neutral serine proteases leading to the degeneration of **desmosomes** and resulting in vesicles and bullae [36]."
+    },
+    {
+      "q": "The vesicant pederin, found in rove beetles (*Paederus*), is released under what condition, often causing linear or 'kissing' lesions?",
+      "options": [
+        "When the beetle deposits eggs",
+        "When the beetle is crushed",
+        "Exposure to high humidity",
+        "Ingestion by an animal host"
+      ],
+      "answer": 1,
+      "explanation": "The genus Paederus... includes many species containing a vesicant, **pederin**, which is chemically distinct from cantharidin. Pederin is released **when the beetles are crushed**, provoking an acute irritant contact dermatitis [37]."
+    },
+    {
+      "q": "Latrodectism (widow spider bite) is characterized by severe systemic symptoms, including severe cramp-like or colicky pain in which anatomical region?",
+      "options": [
+        "The chest or abdomen",
+        "The fingertips and toes",
+        "The eyes and orbits",
+        "The scalp and neck"
+      ],
+      "answer": 0,
+      "explanation": "Cramp-like or **colicky abdominal pain** is particularly common [in latrodectism]. The pain also spreads to the adjacent region or even to the back, chest or abdomen [38]."
+    },
+    {
+      "q": "What is the characteristic appearance of the 'target' lesion associated with severe necrotic cutaneous loxoscelism (Loxosceles spider bite)?",
+      "options": [
+        "A central area of hyperkeratosis surrounded by erythema",
+        "A central blue/purple discoloration surrounded by an ischaemic halo and an outer ring of redness",
+        "Multiple vesicles forming a 'crown of jewels' sign",
+        "Fixed urticarial plaque without central change"
+      ],
+      "answer": 1,
+      "explanation": "In severe envenomation [loxoscelism], a ‘target’ lesion is seen – **central blue/purple discoloration surrounded by an ischaemic halo and an outer ring of redness** (the ‘red, white and blue’ sign) [39]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

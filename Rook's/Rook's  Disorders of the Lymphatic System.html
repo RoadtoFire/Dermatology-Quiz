@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's  Disorders of the Lymphatic System Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "The lymphatic system is often described as the body’s second circulation. Besides cleansing and drainage, what primary transport functions does it serve?",
+      "options": [
+        "Carrying hormones and metabolic waste products exclusively",
+        "Transporting oxygen and carbon dioxide",
+        "Transporting immune cells and fat",
+        "Regulating blood glucose levels"
+      ],
+      "answer": 2,
+      "explanation": "The lymphatic system is the body’s cleansing and drainage system as well as being a transport route for immune cells and fat [2]."
+    },
+    {
+      "q": "Lymph, the fluid flowing through lymphatic vessels, is essentially interstitial fluid originally formed from what?",
+      "options": [
+        "A plasma ultrafiltrate",
+        "Direct blood cell leakage",
+        "Exclusively chyle from the gut",
+        "Tissue waste products"
+      ],
+      "answer": 0,
+      "explanation": "Lymph is interstitial (tissue) fluid, originally formed from a plasma ultrafiltrate, containing salts, proteins, fat and immune cells, particularly lymphocytes and dendritic cells [3]."
+    },
+    {
+      "q": "According to the sources, what primarily controls tissue fluid volume, a function previously thought to be mainly venous reabsorption?",
+      "options": [
+        "Arterial hydraulic pressure",
+        "Venous reabsorption",
+        "Lymph drainage",
+        "Osmotic pressure gradient (πp – πi)"
+      ],
+      "answer": 2,
+      "explanation": "Fluid released from blood vessels into tissues is then drained away in the lymph and not, as was previously thought, removed by venous reabsorption. It is therefore lymph drainage that mainly controls tissue fluid volume [4]."
+    },
+    {
+      "q": "Chronic peripheral oedema is defined as excess fluid within skin and subcutaneous tissues persisting for at least how long?",
+      "options": [
+        "1 month",
+        "3 months",
+        "6 months",
+        "1 year"
+      ],
+      "answer": 1,
+      "explanation": "Chronic peripheral oedema means excess fluid within skin and subcutaneous tissues that is of more than 3 months’ duration [5]."
+    },
+    {
+      "q": "Interstitial fluid volume must increase by what approximate percentage before oedema is clinically detectable through pitting or indentation of the skin?",
+      "options": [
+        "10%",
+        "50%",
+        "100%",
+        "200%"
+      ],
+      "answer": 2,
+      "explanation": "Interstitial fluid volume must increase by over 100% before oedema is clinically detectable through pitting or indentation of the skin from pressure [6]."
+    },
+    {
+      "q": "In physiological terms, which condition is considered a surrogate for lymphoedema, as it is easy to identify and has the same physiological effects?",
+      "options": [
+        "Elephantiasis",
+        "Chronic oedema",
+        "Phlebolymphoedema",
+        "Lipodermatosclerosis"
+      ],
+      "answer": 1,
+      "explanation": "In physiological terms chronic oedema always represents lymph drainage failure, and as it is easy to identify and has the same physiological effects, it can be considered a surrogate for lymphoedema [7]."
+    },
+    {
+      "q": "Impaired immune cell trafficking resulting from lymphatic dysfunction produces an increased risk of which specific infection, often becoming recurrent?",
+      "options": [
+        "Impetigo",
+        "Fungal infection (tinea)",
+        "Cellulitis (erysipelas)",
+        "Psoriasis"
+      ],
+      "answer": 2,
+      "explanation": "Impaired immune cell trafficking results in an increased risk of infection, particularly cellulitis (erysipelas), which often becomes recurrent [8]."
+    },
+    {
+      "q": "Which cells act as antigen-presenting cells (APCs) in the skin, transporting antigens via the lymphatics to the lymph nodes to prime immune responses?",
+      "options": [
+        "Neutrophils",
+        "Keratinocytes",
+        "Dendritic cells (Langerhans cells)",
+        "Mast cells"
+      ],
+      "answer": 2,
+      "explanation": "Dendritic cells such as Langerhans cells acting as APCs play an essential sentinel function by taking up antigen and transporting it via the lymphatics to the lymph nodes for T-cell recognition and the priming of immune responses [9]."
+    },
+    {
+      "q": "Most chronic oedemas arise from what physiological mechanism?",
+      "options": [
+        "Absolute reduction in blood pressure",
+        "Increased capillary filtration overwhelming the lymph drainage",
+        "Venous reabsorption failure due to high osmotic pressure",
+        "Innate immune system overactivation"
+      ],
+      "answer": 1,
+      "explanation": "Most chronic oedemas arise from increased microvascular filtration overwhelming the lymph drainage [5]."
+    },
+    {
+      "q": "Primary lymphoedema (PL) results from what underlying problem?",
+      "options": [
+        "Identifiable injury to lymph draining routes (e.g., surgery or trauma)",
+        "A deficiency in the structure or function of the lymph conducting pathways",
+        "Chronic infection with filarial worms",
+        "Sustained high microvascular filtration rates"
+      ],
+      "answer": 1,
+      "explanation": "Primary lymphoedema (PL) is a build-up of lymph within tissues resulting from an inborn or intrinsic abnormality of lymph conducting pathways, that is, lymphatic vessels and nodes [10]."
+    },
+    {
+      "q": "A positive Kaposi–Stemmer sign, pathognomonic of lymphoedema, is described as the inability to pinch a fold of skin at the base of which anatomical location?",
+      "options": [
+        "The wrist joint",
+        "The elbow",
+        "The base of the second toe",
+        "The thigh"
+      ],
+      "answer": 2,
+      "explanation": "A failure to pinch a fold of skin at the base of the second toe is a positive Kaposi–Stemmer sign and is pathognomonic of lymphoedema [11]."
+    },
+    {
+      "q": "Which clinical feature specifically indicates a lymphatic cause for persistent swelling, differentiating it from oedema caused by salt and water overload?",
+      "options": [
+        "Swelling resolves significantly overnight with elevation",
+        "Swelling improves dramatically with diuretics",
+        "Swelling shows a poor response to diuretics",
+        "Tissue texture is invariably soft and pitting"
+      ],
+      "answer": 2,
+      "explanation": "Features that indicate primarily a lymphatic cause are: (ii) oedema that does not resolve with overnight elevation; and (iii) a poor response to diuretics [12]."
+    },
+    {
+      "q": "Chronic venous disease can lead to permanent damage of the lymph drainage system, progressing to what specific condition?",
+      "options": [
+        "Lipodermatosclerosis",
+        "Phlebolymphoedema",
+        "Lymphangiomatosis",
+        "Dermatitis"
+      ],
+      "answer": 1,
+      "explanation": "A good example is chronic venous disease which progresses to phlebolymphoedema [13]. Phlebolymphoedema results from high fluid filtration from venous hypertension overwhelming lymph drainage until eventually lymphatic routes become permanently damaged and lymphoedema ensues [14]."
+    },
+    {
+      "q": "Approximately what proportion of women who survive breast cancer develop arm swelling (breast cancer-related lymphoedema)?",
+      "options": [
+        "One in fifty",
+        "One in twenty",
+        "One in ten",
+        "One in five"
+      ],
+      "answer": 3,
+      "explanation": "More than one in five women who survive breast cancer will develop arm lymphoedema [15]."
+    },
+    {
+      "q": "To diagnose Yellow-nail syndrome (YNS), typically how many of the characteristic features (yellow nails, respiratory ailment, and lymphoedema) are required, given the complete triad is only seen in about one-third of patients?",
+      "options": [
+        "All three features",
+        "At least two features",
+        "Only yellow nails are necessary",
+        "Only lymphoedema is necessary"
+      ],
+      "answer": 1,
+      "explanation": "Typically, the patient has (i) lymphoedema; (ii) a respiratory disease such as pleural effusion; and (iii) yellow dystrophic nails. Two of these features are required for the diagnosis, since the complete triad is only observed in about one-third of patients [16]."
+    },
+    {
+      "q": "Which gene mutation is causative of Milroy disease, a congenital-onset primary lymphoedema?",
+      "options": [
+        "FOXC2",
+        "GATA2",
+        "VEGFR3 (FLT4)",
+        "PIK3CA"
+      ],
+      "answer": 2,
+      "explanation": "Abnormalities within the gene that encodes vascular endothelial growth factor receptor type 3 (VEGFR-3) on chromosome 5q35 are causal of Milroy disease [17]. VEGFR3 is also known as FLT4 [18]."
+    },
+    {
+      "q": "Lymphoedema distichiasis syndrome (LDS), caused by mutations in FOXC2, is characterized by pubertal-onset lymphoedema combined with what distinctive physical feature?",
+      "options": [
+        "Abnormally short stature",
+        "Hydrocele in affected males",
+        "Aberrant eyelashes (distichiasis)",
+        "Severe skeletal deformities"
+      ],
+      "answer": 2,
+      "explanation": "Lymphoedema distichiasis syndrome... presents with pubertal onset of bilateral lower limb lymphoedema. Distichiasis (aberrant eyelashes arising from the meibomian glands) is present in 95% of affected individuals [19]."
+    },
+    {
+      "q": "What is the single largest cause of lymphoedema worldwide?",
+      "options": [
+        "Cancer treatment",
+        "Primary genetic syndromes",
+        "Lymphatic filariasis",
+        "Obesity"
+      ],
+      "answer": 2,
+      "explanation": "The single largest cause of lymphoedema worldwide is lymphatic filariasis (LF) [20]."
+    },
+    {
+      "q": "Lymphatic malformations (lymphangioma circumscriptum) often manifest clinically as what distinctive appearance on the skin surface?",
+      "options": [
+        "Target lesions (iris)",
+        "Groups of watery or haemorrhagic vesicles ('frogspawn')",
+        "Palpable purpura",
+        "Non-pitting, brown pigmentation"
+      ],
+      "answer": 1,
+      "explanation": "Lymphatic malformations (lymphangioma circumscriptum) manifest at birth or during infancy either as a localised subcutaneous swelling or as ‘frogspawn’ (groups of watery or haemorrhagic vesicles or lymph blisters) on the skin [21]."
+    },
+    {
+      "q": "Lipodermatosclerosis (LDS) is an inflammatory condition commonly affecting which specific region of the lower leg?",
+      "options": [
+        "The foot and ankle exclusively",
+        "The upper thigh",
+        "The lower third of the leg",
+        "The entire limb symmetrically"
+      ],
+      "answer": 2,
+      "explanation": "LDS is an inflammatory condition of the skin and subcutaneous tissues affecting the lower third of the leg [22]."
+    },
+    {
+      "q": "In its chronic form, lipodermatosclerosis often results in the leg contour taking on what specific shape?",
+      "options": [
+        "Hourglass shape",
+        "Inverted champagne bottle shape",
+        "Stovepipe shape",
+        "Ski-jump shape"
+      ],
+      "answer": 1,
+      "explanation": "Eventually redness gives rise to brown pigmentation and the leg contour takes on an ‘inverted champagne bottle’ shape [23]."
+    },
+    {
+      "q": "In managing fluid swelling in a swollen leg, what approach concerning diuretics is discouraged, as they are often ineffective over time in treating impaired lymph drainage?",
+      "options": [
+        "High-dose loop diuretic therapy",
+        "Empirical use of diuretics",
+        "Diuretics combined with exercise",
+        "Sustained use of potassium-sparing diuretics"
+      ],
+      "answer": 1,
+      "explanation": "Fluid swelling should not be treated empirically with diuretics but should be managed through a reduction of any excess fluid filtration or improvement of lymph drainage or both [24]. The empirical use of diuretics is to be discouraged as they are often ineffective over time [25]."
+    },
+    {
+      "q": "Which type of bacteria is responsible for nearly three-quarters of cellulitis cases?",
+      "options": [
+        "Staphylococcus aureus",
+        "Group G Haemolytic streptococci",
+        "Beta-haemolytic streptococci",
+        "Mycobacterium marinum"
+      ],
+      "answer": 2,
+      "explanation": "Beta-haemolytic streptococci cause nearly three-quarters of cases of cellulitis [26]."
+    },
+    {
+      "q": "The pleural effusion associated with Yellow-nail syndrome (YNS) is primarily classified as what type of fluid?",
+      "options": [
+        "Transudate",
+        "Chyle",
+        "Exudate",
+        "Seroma"
+      ],
+      "answer": 2,
+      "explanation": "The pleural effusion in YNS is an exudate in the vast majority of patients with lymphocytic predominance in 96% and a low count of nucleated cells [27]."
+    },
+    {
+      "q": "What characteristic pattern of superficial cutaneous lesions progress along the path of lymphatic drainage in lymphangitis, classically seen with fungi like sporotrichosis?",
+      "options": [
+        "Reticular livedo",
+        "Sporotrichoid spread",
+        "Carcinoma erysipeloides",
+        "Atypical vascular lesions"
+      ],
+      "answer": 1,
+      "explanation": "Sporotrichoid spread (also known as nodular lymphangitis) describes a characteristic pattern of superficial cutaneous lesions that progress along the path of lymphatic drainage [28]."
+    },
+    {
+      "q": "Carcinoma erysipeloides manifests clinically with what appearance, often mistaken for cellulitis?",
+      "options": [
+        "A deep, fluctuant abscess",
+        "A fixed red patch or plaque resembling cellulitis, but without fever",
+        "Multifocal papules resembling Kaposi sarcoma",
+        "Extensive hyperkeratosis and papillomatosis"
+      ],
+      "answer": 1,
+      "explanation": "Carcinoma erysipeloides manifests clinically with a fixed red patch or plaque resembling cellulitis, but without fever [29, 30]."
+    },
+    {
+      "q": "Which class of drugs is a common cause of peripheral oedema (up to 30% of cases), with amlodipine being a noted offender?",
+      "options": [
+        "Systemic corticosteroids",
+        "mTOR inhibitors (e.g., sirolimus)",
+        "Non-steroidal anti-inflammatory drugs (NSAIDs)",
+        "Calcium channel antagonists"
+      ],
+      "answer": 3,
+      "explanation": "Calcium channel antagonists are a common cause of peripheral oedema (up to 30% of cases), with amlodipine one of the worst offenders [31]."
+    },
+    {
+      "q": "How do established lymphatic malformations (LMs) typically increase in size?",
+      "options": [
+        "By increased cellular proliferation (true tumour growth)",
+        "By expansion/distension from lymph fluid accumulation",
+        "By spontaneous bone and muscle overgrowth",
+        "By continuous neovascularization"
+      ],
+      "answer": 1,
+      "explanation": "Lymphatic malformations... are non-proliferative and increase in size mainly from distension [32]. In an LM, lymph fluid is trapped within the ectatic malformed lymph vessels [33]."
+    },
+    {
+      "q": "What is considered the gold standard investigation for determining if chronic oedema may be due predominantly to a failure of lymph drainage?",
+      "options": [
+        "Colour Doppler duplex ultrasound",
+        "Computed tomography (CT)",
+        "Lymphoscintigraphy (isotope lymphography)",
+        "X-ray contrast lymphography (lymphangiography)"
+      ],
+      "answer": 2,
+      "explanation": "The gold standard investigation for chronic venous disease is colour Doppler duplex ultrasound and for lymph drainage abnormalities it is lymphoscintigraphy [34]. Lymphoscintigraphy (isotope lymphography) is currently the investigation of choice for determining if chronic oedema may be due predominantly to a failure of lymph drainage [35]."
+    },
+    {
+      "q": "Which specific marker is considered the most robust for staining initial lymphatics and collecting vessels in a skin biopsy, but does not stain blood vessels?",
+      "options": [
+        "CD31",
+        "CD34",
+        "Prox-1",
+        "D2-40 (podoplanin)"
+      ],
+      "answer": 3,
+      "explanation": "D2-40 (podoplanin) is considered the most robust as it stains the initial lymphatics, pre-collectors and collecting vessels but not blood vessels [36]."
+    },
+    {
+      "q": "Although listed as a genetic disease, Yellow-nail syndrome (YNS) more commonly develops late in adulthood as what kind of condition?",
+      "options": [
+        "Autosomal dominant",
+        "Autosomal recessive",
+        "X-linked",
+        "A sporadic condition"
+      ],
+      "answer": 3,
+      "explanation": "Although listed by McKusick as a genetic disease it more commonly develops late in adulthood as a sporadic condition [37]."
+    },
+    {
+      "q": "Klippel–Trenaunay syndrome (KTS) is characterized by a combination of which findings within a single limb?",
+      "options": [
+        "Microcephaly, chorioretinopathy, and lymphoedema",
+        "Hyperkeratosis, papillomatosis, and bone loss",
+        "Limb length hypertrophy, varicose veins, vascular malformation, and lymphoedema",
+        "Diffuse, symmetrical fat deposition sparing the feet"
+      ],
+      "answer": 2,
+      "explanation": "Patients present with a combination of several or all of the following within a single limb: limb length hypertrophy of muscle, fat or bone... varicose veins, vascular malformation (e.g. capillary malformations) and lymphoedema [38]."
+    },
+    {
+      "q": "Pretibial myxoedema (PTM), a form of cutaneous mucinosis, typically occurs in association with which systemic condition?",
+      "options": [
+        "Sjögren’s syndrome",
+        "Granulomatosis with polyangiitis",
+        "Graves disease",
+        "Lymphoedema distichiasis syndrome"
+      ],
+      "answer": 2,
+      "explanation": "Pretibial myxoedema (PTM) is a form of cutaneous mucinosis that typically occurs in association with Graves disease, hence the synonym thyroid dermopathy [39]."
+    },
+    {
+      "q": "Pretibial myxoedema (PTM) results from the deposition of which substance within the dermis and subcutis?",
+      "options": [
+        "Keratin",
+        "Hemosiderin",
+        "Hyaluronic acid (glycosaminoglycans)",
+        "Collagen type I"
+      ],
+      "answer": 2,
+      "explanation": "Deposition of hyaluronic acid within the dermis and subcutis causes the development of asymptomatic ‘swelling’, nodules and plaques, typically of the pretibal region of both lower limbs [40]."
+    },
+    {
+      "q": "What mechanical factor, often associated with obesity, reduces initial lymphatic absorption and transport, thereby contributing significantly to obesity-related lower limb lymphoedema?",
+      "options": [
+        "High dietary protein intake",
+        "Good adherence to compression garments",
+        "Poor mobility and lack of exercise",
+        "Increased plasma albumin levels"
+      ],
+      "answer": 2,
+      "explanation": "Lymph drainage, unlike blood flow, requires intermittent changes in local tissue pressure generated by movement and exercise in order to produce initial lymphatic transport [41]. Poor mobility results in no enhancement of lymph drainage [42]."
+    },
+    {
+      "q": "For chronic lymphoedema, why is liposuction (suction lipectomy) sometimes used as an adjunctive therapy?",
+      "options": [
+        "It cures the lymphatic defect by repairing vessels.",
+        "It removes the excessive adipose tissue component of the swelling.",
+        "It enhances lymph node transfer viability.",
+        "It eliminates the need for lifelong compression therapy."
+      ],
+      "answer": 1,
+      "explanation": "Excess adipose tissue will not respond to decongestive lymphoedema treatments, anastomosis surgery or lymph node transfer procedures. Liposuction creates significant volume reduction in therapy-resistant lymphoedema of the extremities [43]."
+    },
+    {
+      "q": "Besides fungi like sporotrichosis, which atypical infectious agent is listed as commonly exhibiting sporotrichoid spread through lymphangitis?",
+      "options": [
+        "Staphylococcus aureus",
+        "Group A Streptococcus",
+        "Atypical mycobacterium (e.g., Mycobacterium marinum)",
+        "Wuchereria bancrofti"
+      ],
+      "answer": 2,
+      "explanation": "Sporotrichoid spread through lymphangitis has been described with leishmaniaisis and atypical mycobacterium (e.g. Mycobacterium marinum) [28]."
+    },
+    {
+      "q": "What is the only proven therapy for Lipodermatosclerosis (LDS)?",
+      "options": [
+        "Antibiotics alone",
+        "High-dose systemic steroids",
+        "Compression therapy",
+        "Surgical stripping of superficial veins"
+      ],
+      "answer": 2,
+      "explanation": "Compression therapy is the only proven therapy [44]. Bacterial infection (true cellulitis) can frequently complicate LDS but antibiotics alone do not resolve it and the only proven treatment is compression therapy to ‘decongest’ the tissues [45]."
+    },
+    {
+      "q": "Secondary lymphoedema refers to forms where the lymphatic damage occurred due to what general mechanism?",
+      "options": [
+        "An inborn or constitutional deficiency in lymphatics",
+        "Postzygotic somatic mutations leading to overgrowth",
+        "An identifiable injury to lymph draining routes or effects of a disease",
+        "A failure of initial lymphatic absorption only"
+      ],
+      "answer": 2,
+      "explanation": "Secondary lymphoedema refers to those forms where there has been an identifiable injury to lymph draining routes such as occurs following cancer surgery where lymph glands are removed [46]. Secondary lymphoedema occurs when an identifiable damage to lymph conducting pathways or a disease affects lymphatic function [47]."
+    },
+    {
+      "q": "In immobile patients, sitting with legs dependent is commonly referred to by what descriptive term, associated with severe lymphoedema skin changes?",
+      "options": [
+        "Dependency oedema",
+        "Stasis panniculitis",
+        "Armchair legs",
+        "Complex regional pain syndrome"
+      ],
+      "answer": 2,
+      "explanation": "A common scenario is ‘armchair legs’, a term coined by Sneddon and Church where patients sit in a chair day and night with their legs dependent (otherwise known as elephantiasis nostras verrucosa because of the severe lymphoedema skin changes that ensue) [48, 49]."
+    },
+    {
+      "q": "Patients with lymphoedema are liable to episodes of secondary infection. In filariasis and podoconiosis, this process is known by which specific term?",
+      "options": [
+        "Sporotrichoid spread",
+        "Carcinoma en cuirasse",
+        "Acute dermatolymphangioadenitis (ADLA)",
+        "Puffy hand syndrome"
+      ],
+      "answer": 2,
+      "explanation": "Episodes of secondary infection, particularly cellulitis, are a characteristic feature of lymphoedema. Patients with lymphoedema irrespective of cause are liable to these attacks. Acute dermatolymphangioadenitis as seen in filariasis and podoconiosis represents the same process [50]."
+    },
+    {
+      "q": "In the context of lymphoedema, what common term is used for a big swollen limb that also refers to appearances resembling elephant skin, including hyperkeratosis and warty changes?",
+      "options": [
+        "Macroglossia",
+        "Elephantiasis",
+        "Lipoedema",
+        "Myxoedema"
+      ],
+      "answer": 1,
+      "explanation": "Elephantiasis refers to a big swollen limb but also to appearances resembling elephant skin. The epidermis becomes hyperkeratotic and warty and the dermis markedly thickened and fibrotic [51]."
+    },
+    {
+      "q": "Which feature of established lymphoedema can develop and bulge on the skin surface, sometimes leading to lymphorrhoea?",
+      "options": [
+        "Angiosarcoma",
+        "Arteriovenous fistulae",
+        "Dermal backflow of lymph",
+        "Distended dermal lymphatics (lymphangiectasia)"
+      ],
+      "answer": 3,
+      "explanation": "Distended dermal lymphatics (lymphangiectasia) can bulge on the skin surface to create lymph blisters and, with time and tissue organisation, can produce a cobblestone appearance [51]."
+    },
+    {
+      "q": "What is the primary role of intestinal lymphatics (lacteals)?",
+      "options": [
+        "Regulating water absorption in the large intestine",
+        "Absorbing most dietary fat and fat-soluble vitamins",
+        "Transporting glucose directly to the liver",
+        "Neutralizing intestinal toxins"
+      ],
+      "answer": 1,
+      "explanation": "Intestinal lymphatics (lacteals) are responsible for most fat absorption and consequently absorption of fat-soluble vitamins including vitamin D [52]."
+    },
+    {
+      "q": "Obesity is a major risk factor for lymphoedema. What cardiovascular factor is increased in morbidly obese patients, leading to elevated risk for venous thromboembolism and chronic venous insufficiency?",
+      "options": [
+        "Pressure in the ilio-femoral vein",
+        "Plasma albumin levels",
+        "Systemic arterial pressure",
+        "Lymph flow rate in the thoracic duct"
+      ],
+      "answer": 0,
+      "explanation": "The pressure in the ilio-femoral vein in morbidly obese patients is significantly higher than in non-obese subjects [53]."
+    },
+    {
+      "q": "In primary lymphoedema, what is the term used to classify lymphoedema developing after the first year of life?",
+      "options": [
+        "Lymphoedema congenita",
+        "Lymphoedema tarda",
+        "Lymphoedema praecox",
+        "Late-onset primary lymphoedema"
+      ],
+      "answer": 3,
+      "explanation": "The term late-onset lymphoedema is used to describe a primary lymphoedema that develops after the first year of life (i.e. non-congenital lymphoedema) [19]. Historically, lymphoedema tarda meant onset after 35 years [54]."
+    },
+    {
+      "q": "What is the common term used for a collection of lymph fluid in a potential space without a distinct endothelial lining, usually occurring after surgery?",
+      "options": [
+        "Seroma",
+        "Lymph fistula",
+        "Lymphocele (lymphocyst)",
+        "Cystic hygroma"
+      ],
+      "answer": 2,
+      "explanation": "Lymphoceles (lymphocysts) occur when afferent lymph vessels are disrupted, and lymph fluid accumulates in a potential space without a distinct endothelial lining [55]. The wall of lymphoceles is ‘false’ [56]."
+    },
+    {
+      "q": "What is the main predisposing factor for lymphoedema in patients with neurological conditions like stroke or multiple sclerosis?",
+      "options": [
+        "Direct viral damage to lymph nodes",
+        "Increased muscle mass leading to obstruction",
+        "Restriction of movement, reducing lymph transport",
+        "Severe malnutrition and hypoproteinaemia"
+      ],
+      "answer": 2,
+      "explanation": "Lymph drainage... requires intermittent changes in local tissue pressure generated by movement and exercise... Consequently, immobility, by reducing initial lymphatic absorption and transport, reduces lymph flow to the collectors [41]."
+    },
+    {
+      "q": "Lipoedema is characterized by abnormal adipose deposition primarily affecting which parts of the body?",
+      "options": [
+        "The face and neck",
+        "The trunk and abdomen",
+        "The lower limbs and hips, often sparing the feet",
+        "The hands, leading to puffy hand syndrome"
+      ],
+      "answer": 2,
+      "explanation": "Affected individuals develop bilateral and symmetrical ‘fatty’ non-pitting swelling, usually confined to the legs and hips. The feet are spared, giving rise to an ‘cuffing’ or ‘bracelet’ effect at the ankles [57]."
+    },
+    {
+      "q": "What surgical procedure has shown promise in reducing limb volume in chronic lymphoedema, although it requires compliant patients to wear lifelong compression garments afterwards?",
+      "options": [
+        "Reduction (excisional) operations (e.g., Charles procedure)",
+        "Lymphovenous bypass (LVA)",
+        "Lymph node transfer surgery",
+        "Liposuction (suction lipectomy)"
+      ],
+      "answer": 3,
+      "explanation": "Liposuction creates significant volume reduction in therapy-resistant lymphoedema of the extremities, when combined with lifelong compression therapy [43]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

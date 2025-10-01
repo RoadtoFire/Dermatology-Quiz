@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Acquired Disorders of Dermal Connective Tissue Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "What term describes age-related skin fragility characterized by translucent, lax, and wrinkled skin with a tendency for easy bruising and stellate scars?",
+      "options": [
+        "Actinic elastosis",
+        "Poikiloderma of Civatte",
+        "Dermatoporosis",
+        "Acrodermatitis chronica atrophicans"
+      ],
+      "answer": 2,
+      "explanation": "The term ‘dermatoporosis’ has been coined to describe age-related skin fragility characterised by translucent, lax and wrinkled skin with a tendency to easy bruising and stellate scars [1]."
+    },
+    {
+      "q": "What environmental factor, besides UV exposure, is noted as a potent independent cause of wrinkling, leading to the characteristic 'cigarette face'?",
+      "options": [
+        "Dietary fat deficiency",
+        "Chronic wind exposure",
+        "Cigarette smoking",
+        "Systemic corticosteroid use"
+      ],
+      "answer": 2,
+      "explanation": "Cigarette smoking is also a potent independent cause of wrinkling [2]."
+    },
+    {
+      "q": "Histologically, Actinic Elastosis is defined by an accumulation of amorphous masses of degenerate elastic fibres primarily in which dermal layers?",
+      "options": [
+        "Deep reticular dermis only",
+        "Papillary and upper reticular dermis",
+        "Epidermis and basement membrane zone",
+        "Subcutaneous fat layer"
+      ],
+      "answer": 1,
+      "explanation": "Actinic elastosis... is characterised... histologically by a reduction in collagen and an accumulation of amorphous masses of degenerate elastic fibres in the papillary and upper reticular dermis [3]."
+    },
+    {
+      "q": "The very fine wrinkling known as 'crinkles,' which disappears when the skin is slightly stretched, is caused by the deterioration of which specific dermal structure?",
+      "options": [
+        "Fragmented collagen fibrils",
+        "Vertical subepidermal fine elastic fibres",
+        "Accumulation of ground substance",
+        "Horizontal furrows in the deep dermis"
+      ],
+      "answer": 1,
+      "explanation": "Crinkles... are caused by deterioration of elastin, especially the vertical subepidermal fine elastic fibres that keep the epidermis in tight apposition to the dermis [4]."
+    },
+    {
+      "q": "Corticosteroid-induced cutaneous atrophy is characterized by the depletion of which key dermal components?",
+      "options": [
+        "Melanocytes and Langerhans cells",
+        "Keratinocytes and basal cells",
+        "Glycosaminoglycans (e.g., hyaluronate) and collagen",
+        "Dendritic cells and mast cells"
+      ],
+      "answer": 2,
+      "explanation": "Steroids are known to inhibit the formation of glycosaminoglycans. Hyaluronate and the major cell surface hyaluronate receptor CD44 are depleted in atrophic skin [5]. Topical steroids also inhibit the activity of enzymes involved in collagen biosynthesis [5], and they have been shown to depress synthesis of types I and III collagen in vivo [6]."
+    },
+    {
+      "q": "In the later stages of striae formation, what is the appearance of the dermal collagen bundles?",
+      "options": [
+        "Thick, irregularly arranged bundles perpendicular to the surface",
+        "Thin eosinophilic bundles arranged parallel to the surface",
+        "Completely absent due to lysis",
+        "Homogeneous masses replacing the dermis"
+      ],
+      "answer": 1,
+      "explanation": "The dermal collagen is layered in thin eosinophilic bundles, orientated in straight lines parallel to the surface in the direction of the presumed stress [7]."
+    },
+    {
+      "q": "What clinical appearance characterizes Atrophoderma of Pasini and Pierini, which is considered an atrophic variant of morphoea?",
+      "options": [
+        "White, indurated plaques with a lilac border",
+        "Sharply depressed, bluish patches with a ‘cliff drop’ border",
+        "Multiple white papules resembling molluscum contagiosum",
+        "Linear erosions following Blaschko lines"
+      ],
+      "answer": 1,
+      "explanation": "This condition is probably an atrophic variant of morphoea... in which one or more patches of skin become bluish and sharply depressed, with no surrounding redness [8]. The lesions... are smooth, slate-coloured or violet-brown, and are slightly depressed with a ‘cliff drop’ border [9]."
+    },
+    {
+      "q": "Stellate pseudoscars, commonly seen on the forearms of elderly patients, are secondary to what immediate preceding event?",
+      "options": [
+        "Fungal infection",
+        "Acute sun burn reaction",
+        "Haemorrhage into the dermis",
+        "Intralesional steroid injection"
+      ],
+      "answer": 2,
+      "explanation": "Stellate pseudoscars... are secondary to mild trauma, and are usually preceded by haemorrhage into the dermis [10]."
+    },
+    {
+      "q": "Acrodermatitis chronica atrophicans (ACA), a late skin manifestation of Lyme borreliosis, is predominantly associated with which specific *Borrelia* species?",
+      "options": [
+        "Borrelia burgdorferi (sensu stricto)",
+        "Borrelia recurrentis",
+        "Borrelia afzelii",
+        "Borrelia mayonii"
+      ],
+      "answer": 2,
+      "explanation": "Borrelia afzelii is the predominant species associated with acrodermatitis chronica atrophicans [11]."
+    },
+    {
+      "q": "Atrophy that includes subcutaneous tissue or even deeper structures is specifically referred to as:",
+      "options": [
+        "Dermatoporosis",
+        "Anetoderma",
+        "Panatrophy",
+        "Lipodermatosclerosis"
+      ],
+      "answer": 2,
+      "explanation": "Atrophy that includes subcutaneous tissue or even deeper structures is referred to as panatrophy [12]."
+    },
+    {
+      "q": "Acquired cutis laxa has been reported following exposure in utero to which specific class of drug that disrupts elastic fibre formation?",
+      "options": [
+        "Glucocorticoids",
+        "Penicillamine",
+        "Retinoids",
+        "Alpha-1 antitrypsin inhibitors"
+      ],
+      "answer": 1,
+      "explanation": "Cutis laxa may be acquired... following exposure in utero to drugs such as penicillamine [13]. D-penicillamine disrupts elastic fibre formation and may cause cutis laxa [14]."
+    },
+    {
+      "q": "The basic abnormality in Anetoderma, regardless of whether it is primary or secondary, is considered to be focal:",
+      "options": [
+        "Collagen calcification",
+        "Acantholysis",
+        "Epidermal necrosis",
+        "Elastolysis"
+      ],
+      "answer": 3,
+      "explanation": "The histology of anetoderma suggests that the basic abnormality is focal elastolysis [15]. The fragmentation and disappearance of elastic tissue is the essential change [16]."
+    },
+    {
+      "q": "Primary anetoderma is strongly associated with which specific immunological condition?",
+      "options": [
+        "Systemic Sclerosis",
+        "Antiphospholipid syndrome",
+        "Rheumatoid arthritis",
+        "Coeliac disease"
+      ],
+      "answer": 1,
+      "explanation": "Recently, it has become apparent that ‘primary’ anetoderma is strongly associated with antiphospholipid antibodies, with or without a prothrombotic state [15, 17]."
+    },
+    {
+      "q": "What process, which involves the phagocytosis of elastic fibres by histiocytes or multinucleate giant cells, is shared by many conditions exhibiting localised elastolysis?",
+      "options": [
+        "Granuloma multiforme",
+        "Elastorrhexis",
+        "Elastophagocytosis",
+        "Transepidermal elimination"
+      ],
+      "answer": 2,
+      "explanation": "They share a similar pathological process, namely elastophagocytosis (the phagocytosis of elastic fibres by histiocytes and/or multinucleate giant cells) [18]."
+    },
+    {
+      "q": "Mid-dermal elastolysis typically presents with widespread wrinkling of the 'crinkle' type in young or middle-aged women. What descriptive appearance is often used for this wrinkling?",
+      "options": [
+        "Cobblestone appearance",
+        "Elephantiasis nostras",
+        "Hourglass shape",
+        "Cigarette paper-like fine wrinkling"
+      ],
+      "answer": 3,
+      "explanation": "Presentation is with well-circumscribed or net-like areas of crinkly skin (cigarette paper-like fine wrinkling) that are up to 1 cm or more wide [19, 20]."
+    },
+    {
+      "q": "Actinic granuloma, the commonest form of annular elastolytic giant cell granuloma (AEGCG), results from the phagocytosis of degenerate elastic fibres by multinucleate giant cells and histiocytes, leaving a central area devoid of elastic fibres. What is this process of elastic fiber removal called?",
+      "options": [
+        "Elastoclasis",
+        "Elastogenesis",
+        "Elastofibroma",
+        "Granulomatosis"
+      ],
+      "answer": 0,
+      "explanation": "The cellular infiltrate slowly expands outwards, leaving behind a central area from which elastic fibres have been removed by ‘elastoclasis’ [21]."
+    },
+    {
+      "q": "Fibromatosis is a benign fibrous tissue proliferation considered intermediate between benign fibroma and malignant fibrosarcoma. What characteristic separates fibromatoses from fibrosarcomas?",
+      "options": [
+        "They are highly vascularized",
+        "They frequently metastasize early",
+        "They do not metastasize but tend to infiltrate and recur locally",
+        "They only occur in pediatric patients"
+      ],
+      "answer": 2,
+      "explanation": "Fibromatosis is a benign fibrous tissue proliferation, which is intermediate between benign fibroma and metastasising fibrosarcoma. The lesions of fibromatosis tend to infiltrate and recur when removed, but they do not metastasise [22]."
+    },
+    {
+      "q": "Palmar fascial fibromatosis is more commonly known by what name?",
+      "options": [
+        "Ledderhose disease",
+        "Peyronie disease",
+        "Dupuytren contracture",
+        "Buschke–Ollendorff syndrome"
+      ],
+      "answer": 2,
+      "explanation": "Palmar fascial fibromatosis... Synonyms and inclusions: Dupuytren contracture [23]."
+    },
+    {
+      "q": "In the progression of Palmar Fascial Fibromatosis, what type of cell is the fibroblast converted into, leading to the characteristic contractures?",
+      "options": [
+        "Plasma cells",
+        "Myofibroblasts",
+        "Mast cells",
+        "Adipocytes"
+      ],
+      "answer": 1,
+      "explanation": "The contractures, which are a late complication, appear to follow the conversion of the fibroblasts to contractile myofibroblasts [24]."
+    },
+    {
+      "q": "Plantar fascial fibromatosis is typically known by which eponym?",
+      "options": [
+        "Gower panatrophy",
+        "Ledderhose disease",
+        "Nelson syndrome",
+        "Achenbach syndrome"
+      ],
+      "answer": 1,
+      "explanation": "Plantar fascial fibromatosis... Synonyms and inclusions: Ledderhose disease [25]."
+    },
+    {
+      "q": "What is the common clinical manifestation of Penile Fibromatosis (Peyronie disease) in the erect penis?",
+      "options": [
+        "Tense, vesicular bullae",
+        "Painful erections and curvature",
+        "A rigid, non-mobile plaque",
+        "Diffuse atrophy and hypopigmentation"
+      ],
+      "answer": 1,
+      "explanation": "The disease presents with painful erections and curvature of the erect penis due to a thickened subcutaneous plaque [26]."
+    },
+    {
+      "q": "Knuckle pads (Holoderma) most commonly occur over which finger joints?",
+      "options": [
+        "Distal interphalangeal joints",
+        "Metacarpophalangeal joints (knuckles)",
+        "Proximal interphalangeal joints",
+        "Carpal joints"
+      ],
+      "answer": 2,
+      "explanation": "The term is a misnomer as most lesions occur over the proximal interphalangeal rather than the metacarpophalangeal joints (knuckles) [27]."
+    },
+    {
+      "q": "Although rare, what is the commonest cause of fibrous nodules presenting in infancy?",
+      "options": [
+        "Juvenile hyaline fibromatosis",
+        "Infantile myofibromatosis",
+        "Fibrous digital nodules",
+        "Nodular fasciitis"
+      ],
+      "answer": 1,
+      "explanation": "Although rare, infantile myofibromatosis is the commonest cause of fibrous nodules presenting in infancy [28]."
+    },
+    {
+      "q": "Juvenile hyaline fibromatosis is characterized histologically by the deposition of amorphous hyaline material, which in later lesions is mainly composed of:",
+      "options": [
+        "Elastin",
+        "Hemosiderin",
+        "Chondroitin sulphate",
+        "Collagen Type I"
+      ],
+      "answer": 2,
+      "explanation": "In the early lesions, this consists of glycosaminoglycans, but in the later lesions the matrix is mainly composed of chondroitin sulphate [29]."
+    },
+    {
+      "q": "Nephrogenic systemic fibrosis (NSF) is strongly associated with renal impairment and exposure to what specific agent?",
+      "options": [
+        "High-dose systemic corticosteroids",
+        "ACE inhibitors",
+        "Gadolinium-based contrast agents",
+        "Intralesional triamcinolone"
+      ],
+      "answer": 2,
+      "explanation": "The condition is strongly associated with the prior administration of gadolinium-based magnetic resonance contrast agents, particularly in patients with severe renal disease [30]."
+    },
+    {
+      "q": "Gadolinium chelates in NSF stimulate which inflammatory process that leads to fibroblast growth and differentiation into myofibroblasts?",
+      "options": [
+        "T-cell mediated cytotoxic response",
+        "NLRP3 inflammasome-dependent inflammatory response",
+        "Type I hypersensitivity reaction",
+        "IgG deposition in dermal papillae"
+      ],
+      "answer": 1,
+      "explanation": "Gadolinium chelates stimulate an NLRP3 inflammasome-dependent inflammatory response, leading to fibroblast growth, synthesis and differentiation into myofibroblasts [30]."
+    },
+    {
+      "q": "Which systemic therapy is noted to induce diffuse scleroderma-like changes, often studied in association with pulmonary and cardiac toxicity?",
+      "options": [
+        "Phenytoin",
+        "Bleomycin",
+        "Minocycline",
+        "Diltiazem"
+      ],
+      "answer": 1,
+      "explanation": "Diffuse scleroderma-like changes have been reported following bleomycin therapy [31]."
+    },
+    {
+      "q": "Toxic oil syndrome, which caused widespread cutaneous sclerosis in Spain, was attributed to the ingestion of rapeseed oil mixed with what kind of substance?",
+      "options": [
+        "A metallic pigment (Mercury)",
+        "A fungicide (Thiram)",
+        "An aniline denaturant",
+        "High-dose L-Tryptophan"
+      ],
+      "answer": 2,
+      "explanation": "The syndrome was probably due to ingestion of imported rapeseed oil mixed with an aniline denaturant, designed to make the oil unfit for human consumption [32]."
+    },
+    {
+      "q": "The term Ainhum is applied to a specific type of constricting band resulting in the spontaneous amputation of which digit, primarily in adults?",
+      "options": [
+        "The index finger",
+        "The great toe",
+        "The fifth toe",
+        "The thumb"
+      ],
+      "answer": 2,
+      "explanation": "The term ainhum... is applied to a specific type in which a painful constriction of the fifth toe occurs in adults, with eventual spontaneous amputation [33]."
+    },
+    {
+      "q": "What characteristic differentiates a keloid from a hypertrophic scar?",
+      "options": [
+        "Keloids remain confined to the original injury defect.",
+        "Hypertrophic scars extend beyond the original boundaries.",
+        "Keloids extend beyond the original boundaries of the defect.",
+        "Hypertrophic scars do not contain collagen."
+      ],
+      "answer": 2,
+      "explanation": "A keloid is a benign, well-demarcated overgrowth of fibrotic tissue which extends beyond the original boundaries of a defect [34]. A hypertrophic scar is similar, but remains confined to the original defect [34]."
+    },
+    {
+      "q": "Which anatomical sites are especially vulnerable to keloid and hypertrophic scar formation due to constant stretching or trauma?",
+      "options": [
+        "Palms and soles",
+        "Earlobe, neck, shoulders, and upper trunk",
+        "Lower abdomen and thighs",
+        "Fingertips and periungual areas"
+      ],
+      "answer": 1,
+      "explanation": "Sites exposed to constant stretching, such as chin, neck, shoulders, upper trunk and lower legs, are especially vulnerable to keloid formation, along with the earlobes (especially after ear piercing) [35]."
+    },
+    {
+      "q": "In which ethnic groups are keloids or hypertrophic scars reported to occur in 4.5–16.0% of the population?",
+      "options": [
+        "Scandinavian and Northern European descent",
+        "African or Hispanic descent",
+        "Eastern European descent",
+        "South American indigenous descent"
+      ],
+      "answer": 1,
+      "explanation": "Keloids or hypertrophic scars occur in 4.5–16.0% of people of African or Hispanic descent [36]."
+    },
+    {
+      "q": "In mature keloids, the lesion transforms into an acellular core composed of thick, poorly vascularized bands of which type of collagen?",
+      "options": [
+        "Immature collagen",
+        "Type VII anchoring fibrils",
+        "Elastin fibres (Actinic)",
+        "Hyaline material"
+      ],
+      "answer": 0,
+      "explanation": "Later, the lesion matures into an acellular core, made up of thick, poorly vascularised bands of immature collagen with loss of the boundary between the papillary and reticular dermis [37]."
+    },
+    {
+      "q": "Intralesional corticosteroids (e.g., triamcinolone acetonide) are a first-line therapy for keloids primarily because they inhibit what cellular function?",
+      "options": [
+        "Elastase production",
+        "Myofibroblast migration",
+        "Fibroblast proliferation and collagen synthesis",
+        "Melanosome transfer"
+      ],
+      "answer": 2,
+      "explanation": "Intralesional corticosteroids (most commonly triamcinolone acetonide) inhibit fibroblast proliferation and collagen synthesis [38]."
+    },
+    {
+      "q": "What is the key process in perforating dermatoses, defined as the elimination of material from the dermis by extrusion through the epidermis to the skin surface?",
+      "options": [
+        "Koebner phenomenon",
+        "Elastoclasis",
+        "Transepidermal elimination (TEE)",
+        "Papular elastorrhexis"
+      ],
+      "answer": 2,
+      "explanation": "These are skin disorders in which material is eliminated from the dermis by extrusion through the epidermis to the skin surface by a process of transepidermal (transepithelial) elimination [39, 40]."
+    },
+    {
+      "q": "Acquired perforating dermatosis is strongly linked to which two underlying systemic conditions?",
+      "options": [
+        "Systemic lupus erythematosus and thyroid disease",
+        "Inflammatory bowel disease and HIV",
+        "Chronic kidney disease and longstanding diabetes",
+        "Marfan syndrome and Ehlers-Danlos syndrome"
+      ],
+      "answer": 2,
+      "explanation": "Acquired perforating dermatosis is strongly linked with longstanding diabetes... and chronic kidney disease, often in association with haemodialysis [41]."
+    },
+    {
+      "q": "In Elastosis perforans serpiginosa, the material extruded through the epidermis is derived from:",
+      "options": [
+        "Calcified collagen",
+        "Hyaline amyloid protein",
+        "Elastic fibres in the upper dermis",
+        "Necrotic inflammatory cells"
+      ],
+      "answer": 2,
+      "explanation": "This is a perforating dermatosis in which the material extruded through the epidermis is derived from elastic fibres in the upper dermis [42]."
+    },
+    {
+      "q": "Approximately 40% of EPS cases are associated with which type of underlying condition?",
+      "options": [
+        "Autoinflammatory syndromes",
+        "Heritable connective tissue disorders",
+        "Chronic viral infections",
+        "Neurodegenerative diseases"
+      ],
+      "answer": 1,
+      "explanation": "Some 40% of reported cases have been associated with heritable connective tissue disorders, such as PXE, Ehlers–Danlos syndrome, Marfan syndrome, osteogenesis imperfecta and acrogeria [43]."
+    },
+    {
+      "q": "What characteristic histological finding is noted in Adult Colloid Milium, usually presenting as yellowish papules on light-exposed skin?",
+      "options": [
+        "Fibrotic bundles arranged haphazardly",
+        "Subepidermal Grenz zone (uninvolved dermis)",
+        "Dense neutrophilic infiltrate",
+        "Intercellular IgG deposition"
+      ],
+      "answer": 1,
+      "explanation": "Homogeneous fissured masses of amorphous colloid occupy the upper dermis. There is characteristically a subepidermal uninvolved Grenz zone [44]."
+    },
+    {
+      "q": "Perforating pseudoxanthoma elasticum (Perforating PXE) is a localized acquired defect most commonly occurring in which anatomical area, particularly in obese, multiparous women?",
+      "options": [
+        "The neck flexures",
+        "The periumbilical area",
+        "The lateral aspects of the thighs",
+        "The palms and soles"
+      ],
+      "answer": 1,
+      "explanation": "These localized lesions usually occur in the periumbilical area in obese, multiparous black or Asian women [45]."
+    },
+    {
+      "q": "What is the defining characteristic of panatrophy of Gower?",
+      "options": [
+        "It is always preceded by severe systemic inflammation",
+        "It involves partial or total loss of subcutaneous fat without preceding scleroderma",
+        "It is restricted solely to muscle and bone atrophy",
+        "It is strictly unilateral (hemiatrophy)"
+      ],
+      "answer": 1,
+      "explanation": "Panatrophy of Gower: in this rare condition no scleroderma or other sclerotic process accompanies or follows the loss of subcutaneous tissue [46, 47]."
+    },
+    {
+      "q": "A reduction in the number of mast cells is markedly reduced in the dermis due to the administration of which substance?",
+      "options": [
+        "Dapsone",
+        "Topical corticosteroids",
+        "Vancomycin",
+        "Penicillamine"
+      ],
+      "answer": 1,
+      "explanation": "The fibroblasts become shrunken... but the number of mast cells is markedly reduced [5]."
+    },
+    {
+      "q": "What is the clinical finding in Elastotic nodules of the ear that sometimes suggests basal cell carcinoma (BCC)?",
+      "options": [
+        "Central ulceration",
+        "A pearly edge",
+        "Associated lymphadenopathy",
+        "Severe pruritus"
+      ],
+      "answer": 1,
+      "explanation": "Their significance is that they sometimes have a pearly edge, clinically suggesting basal cell carcinoma (BCC) [48]."
+    },
+    {
+      "q": "Actinic elastosis may be complicated by which specific dermal granulomatous reaction?",
+      "options": [
+        "Granuloma annulare",
+        "Actinic granuloma",
+        "Pyogenic granuloma",
+        "Granuloma multiforme"
+      ],
+      "answer": 1,
+      "explanation": "Actinic elastosis may also be complicated by actinic granuloma (see later in this chapter) [49]."
+    },
+    {
+      "q": "Which of the following is considered a severe complication of orbital involvement in Mucous Membrane Pemphigoid (MMP), mentioned in the original source material?",
+      "options": [
+        "Recurrent styes",
+        "Corneal thinning",
+        "Scarring leading to vision impairment/blindness",
+        "Temporary light sensitivity"
+      ],
+      "answer": 2,
+      "explanation": "Severe complications may arise... conjunctival lesions result in scarring with a high risk of vision impairment and, ultimately, blindness [50]."
+    },
+    {
+      "q": "What is the primary mechanical factor hypothesized to contribute to Collagenous and elastotic marginal plaques of the hands?",
+      "options": [
+        "Chronic friction",
+        "Heat exposure",
+        "Penetrating injuries",
+        "Systemic calcification"
+      ],
+      "answer": 0,
+      "explanation": "Chronic friction and photodamage have been proposed as aetiological factors [51, 52]."
+    },
+    {
+      "q": "In the management of actinic elastosis, which treatment regimen resulted in an 80% increase in dermal collagen after 10–12 months in a double-blind study?",
+      "options": [
+        "Topical isotretinoin cream",
+        "Topical clobetasol propionate",
+        "Topically applied tretinoin cream (0.1%)",
+        "Oral niacinamide supplementation"
+      ],
+      "answer": 2,
+      "explanation": "More impressive results have been obtained with topically applied tretinoin cream [53]. A double-blind study demonstrated... subsequent treatment with 0.1% tretinoin cream for 10–12 months resulted in an 80% increase in dermal collagen [48, 53]."
+    },
+    {
+      "q": "What pathological finding is responsible for the residual slate-brown color following a fixed drug eruption?",
+      "options": [
+        "Hemosiderin deposition",
+        "Dermal fibrosis",
+        "Pigmentary incontinence with melanophages in the upper dermis",
+        "Acantholysis"
+      ],
+      "answer": 2,
+      "explanation": "The slate-brown colour in fixed drug eruption is due to pigmentary incontinence with melanophages in the upper dermis [32]."
+    },
+    {
+      "q": "The rare condition Paroxysmal haematoma of the finger (Achenbach syndrome) is hypothesized to be caused by a localized acquired fragility of which tissue?",
+      "options": [
+        "Subcutaneous fat",
+        "Vascular connective tissue",
+        "Nerve sheath",
+        "Bone periosteum"
+      ],
+      "answer": 1,
+      "explanation": "The cause is unknown but has been hypothesised to be due to a localised acquired fragility of vascular connective tissue [54]."
+    },
+    {
+      "q": "Which syndrome is characterized by the association of blepharochalasis (eyelid laxity) with progressive enlargement of the upper lip?",
+      "options": [
+        "Ascher syndrome",
+        "Nelson syndrome",
+        "Blegvad–Haxthausen syndrome",
+        "Marshall syndrome"
+      ],
+      "answer": 0,
+      "explanation": "Ascher syndrome is the association of blepharochalasis with progressive enlargement of the upper lip due to hypertrophy and inflammation of the labial mucosa [55]."
+    },
+    {
+      "q": "In the context of localized benign fibrous nodules, the shagreen patch seen in tuberous sclerosis is an example of which lesion type?",
+      "options": [
+        "Nodular fasciitis",
+        "Dermatofibroma",
+        "Collagenoma (collagen naevus)",
+        "Fibrous digital nodule"
+      ],
+      "answer": 2,
+      "explanation": "Collagenoma (collagen naevus) is a form of connective tissue hamartoma... which may manifest as a single or localised group of fibrous dermal papules or plaques: the shagreen patch of tuberous sclerosus is an example [56]."
+    },
+    {
+      "q": "Which clinical variant of actinic elastosis is characterized by confluent plaques studded with comedones, most commonly seen in the periorbital skin?",
+      "options": [
+        "Cutis rhomboidalis nuchae",
+        "Elastotic nodules of the ear",
+        "Actinic comedonal plaque (Favre–Racouchot syndrome)",
+        "Colloid milium"
+      ],
+      "answer": 2,
+      "explanation": "Actinic comedonal plaque. (Synonyms Favre–Racouchot syndrome, nodular actinic elastosis with cysts and comedones.) Actinic elastosis may form into confluent plaques studded with comedones. This is most commonly seen in the periorbital skin [49]."
+    }
+  ]
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

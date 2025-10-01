@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Immunobullous Diseases Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "What is the hallmark pathological process in Pemphigus vulgaris (PV) and Pemphigus foliaceus (PF)?",
+      "options": [
+        "Basal cell vacuolization",
+        "Acantholysis",
+        "Subepidermal splitting",
+        "Apoptosis of dermal cells"
+      ],
+      "answer": 1,
+      "explanation": "The key pathological process in PV and PF is separation of keratinocytes from one another, a change known as acantholysis [1]."
+    },
+    {
+      "q": "In Pemphigus vulgaris (PV), autoantibodies primarily target which desmoglein, leading to severe oral mucosal blistering?",
+      "options": [
+        "Desmoglein 1",
+        "Desmocollin 1",
+        "Desmoglein 3",
+        "BP180"
+      ],
+      "answer": 2,
+      "explanation": "In PV, where anti-desmoglein-3 antibodies predominate, there is generally marked mucosal blistering [2]."
+    },
+    {
+      "q": "Pemphigus foliaceus (PF) is characterized by antibodies against Desmoglein 1 alone. What clinical presentation does this primarily lead to?",
+      "options": [
+        "Severe conjunctival scarring",
+        "Skin blistering without mucosal involvement",
+        "Predominant genital lesions",
+        "Tense bullae on a reddish base"
+      ],
+      "answer": 1,
+      "explanation": "Patients with PF, who have anti-desmoglein-1 antibodies alone, exhibit skin blistering without mucosal involvement [3]."
+    },
+    {
+      "q": "What is the most frequent initial presentation site for Pemphigus vulgaris (PV)?",
+      "options": [
+        "Scalp and upper back",
+        "Palms and soles",
+        "Oral mucosa",
+        "Larynx and trachea"
+      ],
+      "answer": 2,
+      "explanation": "PV presents with oral lesions in 50–70% of patients [4]."
+    },
+    {
+      "q": "Which finding, although not specific to Pemphigus, is observed when firm sliding pressure separates apparently normal epidermis from the dermis, producing an erosion?",
+      "options": [
+        "Auspitz sign",
+        "Koebner phenomenon",
+        "Nikolsky sign",
+        "Kaposi–Stemmer sign"
+      ],
+      "answer": 2,
+      "explanation": "Firm sliding pressure with a finger will separate normal-looking epidermis from dermis, producing an erosion—the Nikolsky sign—although this is not specific for pemphigus [5]."
+    },
+    {
+      "q": "Which class of drugs, historically the most common culprit, may induce pemphigus and often contains a thiol group (e.g., penicillamine)?",
+      "options": [
+        "Angiotensin converting enzyme inhibitors",
+        "Glucocorticoids",
+        "Phenol-containing drugs",
+        "Thiol-containing drugs"
+      ],
+      "answer": 3,
+      "explanation": "Most cases of drug-induced pemphigus have been in association with drugs containing a thiol group such as penicillamine [6]. Historically, penicillamine has been the most common culprit [7]."
+    },
+    {
+      "q": "What has international and European guidelines recently recommended as first-line treatment for moderate and severe Pemphigus vulgaris and foliaceus?",
+      "options": [
+        "Dapsone",
+        "Rituximab",
+        "Plasmapheresis",
+        "Methotrexate"
+      ],
+      "answer": 1,
+      "explanation": "International and European guidelines have recommended the use of rituximab as first line treatment in moderate and severe pemphigus vulgaris and foliaceous [8, 9]."
+    },
+    {
+      "q": "In Paraneoplastic Pemphigus (PAMS), direct immunofluorescence (IF) exhibits intercellular antibody deposition (like PV) along with linear labeling of which structure?",
+      "options": [
+        "Dermal papillae",
+        "Basal layer of keratinocytes",
+        "Hair follicle epithelium",
+        "Basement membrane zone (BMZ)"
+      ],
+      "answer": 3,
+      "explanation": "Direct IF of tissue from paraneoplastic pemphigus patients has features of pemphigus as well as basement membrane labelling [10, 11]."
+    },
+    {
+      "q": "Pemphigus vegetans, a rare variant of PV, is characterized by vegetating erosions, primarily found in which anatomical locations?",
+      "options": [
+        "Scalp and face",
+        "Flexures",
+        "Palms and soles",
+        "Pretibial area"
+      ],
+      "answer": 1,
+      "explanation": "Pemphigus vegetans is a rare variant of PV characterised by vegetating erosions, primarily in flexures [12]."
+    },
+    {
+      "q": "What is the predominant class of tissue-bound antibody found in Pemphigus, as demonstrated by direct and indirect immunofluorescence testing?",
+      "options": [
+        "IgA",
+        "IgM",
+        "IgG",
+        "IgE"
+      ],
+      "answer": 2,
+      "explanation": "The predominant class of tissue-bound pemphigus antibody in pemphigus is IgG [13]."
+    },
+    {
+      "q": "Which condition is characterized by a high frequency of IgA and IgG deposits at the DEJ, leading some to classify it as 'linear IgA/IgG bullous dermatosis'?",
+      "options": [
+        "Bullous Pemphigoid",
+        "Linear IgA Disease",
+        "Dermatitis Herpetiformis",
+        "Pemphigus Foliaceus"
+      ],
+      "answer": 1,
+      "explanation": "For patients with equal IgA and IgG deposits at the DEJ, the terms mixed immunobullous disease and linear IgA/IgG bullous dermatosis have been proposed [14-16]."
+    },
+    {
+      "q": "Which clinical finding differentiates subepidermal immunobullous diseases (pemphigoid group) from pemphigus?",
+      "options": [
+        "Positive Koebner phenomenon",
+        "Generalized pruritus",
+        "Positive Nikolsky sign",
+        "Negative Nikolsky sign"
+      ],
+      "answer": 3,
+      "explanation": "Subepidermal bullous diseases share some clinical characteristics, such as tense blisters and erosions and, in contrast to pemphigus, a negative Nikolsky sign, i.e. friction of non-lesional skin does not lead to intraepidermal disruption and visible erosion [17]."
+    },
+    {
+      "q": "Bullous Pemphigoid (BP) is predominantly a disease of the elderly, with the incidence significantly rising in individuals older than which age range?",
+      "options": [
+        "40–50 years",
+        "50–60 years",
+        "60–70 years",
+        "Over 80 years"
+      ],
+      "answer": 3,
+      "explanation": "The incidence significantly rises with age to 190–312/million/year in individuals older than 80 years of age [18]."
+    },
+    {
+      "q": "Which protein, found in the dermal–epidermal junction (DEJ), is recognized by autoantibodies in almost all Bullous Pemphigoid patients?",
+      "options": [
+        "Desmoglein 3",
+        "BP180 (Type XVII collagen)",
+        "Type VII collagen",
+        "Laminin 332"
+      ],
+      "answer": 1,
+      "explanation": "In nearly all BP patients, autoantibodies bind to BP180 (also termed type XVII collagen and BPAG2) [19, 20]."
+    },
+    {
+      "q": "Histopathology of a typical lesional biopsy in Bullous Pemphigoid (BP) reveals subepidermal splitting along with a dense inflammatory infiltrate rich in which cell type?",
+      "options": [
+        "Lymphocytes",
+        "Plasma cells",
+        "Neutrophils",
+        "Eosinophils"
+      ],
+      "answer": 3,
+      "explanation": "Light microscopy of lesional skin typically shows a subepidermal blister with a dense eosinophil-rich infiltrate within the papillary dermis and along the DEJ [21]."
+    },
+    {
+      "q": "Which systemic health issues are highly associated with BP, with between a third and half of all BP patients suffering from them?",
+      "options": [
+        "Inflammatory bowel disease and Type 1 diabetes",
+        "Rheumatoid arthritis and Scleroderma",
+        "Neurological and psychiatric disorders",
+        "Solid cancers and melanoma"
+      ],
+      "answer": 2,
+      "explanation": "Neurological and psychiatric disorders including cognitive impairment, Parkinson disease, stroke, epilepsy, multiple sclerosis, and uni- and bipolar disorders have been associated with BP. In fact, between a third and half of all BP patients suffer from neurological diseases [22]."
+    },
+    {
+      "q": "Direct immunofluorescence (IF) of perilesional skin in BP shows linear deposits of IgG and/or C3 along the DEJ. When viewed at high magnification in thin sections, what pattern is seen?",
+      "options": [
+        "Granular pattern",
+        "u-serrated pattern",
+        "n-serrated pattern",
+        "Mirror image pattern"
+      ],
+      "answer": 2,
+      "explanation": "At higher magnification and in thin sections (4 μm), IgG deposition appears serrated with arches closed at the top referred to as an ‘n-serrated’ pattern [23, 24]."
+    },
+    {
+      "q": "Which specific drug class has recently shown significant association with triggering BP, including vildagliptin?",
+      "options": [
+        "Tricyclic antidepressants",
+        "Non-steroidal anti-inflammatory drugs (NSAIDs)",
+        "Calcium channel blockers",
+        "Dipeptidyl peptidase 4 inhibitors (DPP4-inhibitors)"
+      ],
+      "answer": 3,
+      "explanation": "A recent meta-analysis reported significant associations with aldosterone antagonists, DPP-4 inhibitors (gliptins; most frequently vildagliptin), anticholinergics and dopaminergic medication [25, 26]."
+    },
+    {
+      "q": "For localized and mild Bullous Pemphigoid, what is the initial management approach based on controlled randomized trials and guidelines?",
+      "options": [
+        "Oral prednisolone 1.0 mg/kg/day",
+        "Very potent topical corticosteroids (e.g., 0.05% clobetasol propionate)",
+        "IVIG monthly pulses",
+        "Azathioprine monotherapy"
+      ],
+      "answer": 1,
+      "explanation": "Very potent topical corticosteroids (0.05% clobetasol propionate ointment) should be considered in all patients. For localised BP, the lesional application of very potent topical corticosteroids is often sufficient [27]. One study showed topical clobetasol propionate 0.05% ointment was as effective and safe as oral prednisolone 0.5mg/day for moderate BP [28, 29]."
+    },
+    {
+      "q": "Serum levels of which specific antibody type in BP have been shown to correlate with disease activity?",
+      "options": [
+        "Anti-BP230 IgE",
+        "Anti-BP180 NC16A IgG",
+        "Anti-Desmoglein 1 IgG",
+        "Anti-Type VII collagen IgA"
+      ],
+      "answer": 1,
+      "explanation": "Serum levels of BP180 NC16A-specific IgG antibodies correlate with the disease activity in BP patients [19]."
+    },
+    {
+      "q": "What is the defining characteristic of Mucous Membrane Pemphigoid (MMP) in its nomenclature and classification, according to international consensus?",
+      "options": [
+        "Healing lesions resulting in milia formation",
+        "Exclusive IgA deposition at the DEJ",
+        "Predominant mucosal involvement",
+        "Autoantibodies against BP230 only"
+      ],
+      "answer": 2,
+      "explanation": "An international consensus conference defined mucous membrane pemphigoid (MMP) as an immunobullous disease with autoantibodies against components of the DEJ and predominant mucosal involvement [30, 31]."
+    },
+    {
+      "q": "Which target antigen in MMP is associated with a significantly higher risk of malignancy, recommending a tumor search in affected patients?",
+      "options": [
+        "BP180 C-terminus",
+        "Laminin 332",
+        "Type VII collagen",
+        "Alpha-6 beta-4 integrin"
+      ],
+      "answer": 1,
+      "explanation": "Reactivity with laminin 332 was shown to be associated with a malignancy in 25–30% of patients... The S3 EADV guideline recommends a tumour search in every MMP patient with laminin 332-specific serum IgG [32]."
+    },
+    {
+      "q": "What is the most frequently affected site in Mucous Membrane Pemphigoid, occurring in 85% of patients?",
+      "options": [
+        "Conjunctivae",
+        "Oral cavity",
+        "Nasopharynx",
+        "Anogenital area"
+      ],
+      "answer": 1,
+      "explanation": "MMP most frequently affects the oral cavity (in 85% of patients) followed by conjunctivae (65%) [33]."
+    },
+    {
+      "q": "What severe, irreversible complication may result from conjunctival lesions in MMP?",
+      "options": [
+        "Spontaneous remission",
+        "Scarring leading to vision impairment and blindness",
+        "Rapid healing without sequelae",
+        "Development of pterygium"
+      ],
+      "answer": 1,
+      "explanation": "Severe complications may arise... conjunctival lesions result in scarring with a high risk of vision impairment and, ultimately, blindness [34, 35]."
+    },
+    {
+      "q": "Which clinical parameter is an objective measure of disease activity in ocular MMP, requiring monitoring by an experienced ophthalmologist?",
+      "options": [
+        "Intraocular pressure",
+        "Visual acuity score",
+        "Measurement of the fornix depth",
+        "Limbic hyperaemia index"
+      ],
+      "answer": 2,
+      "explanation": "Measurement of the fornix depth... is an objective clinical parameter for disease activity [35-37]."
+    },
+    {
+      "q": "What is the primary defining feature of Linear IgA Disease (LAD)?",
+      "options": [
+        "Granular IgA deposition in dermal papillae",
+        "Exclusive or predominant binding of IgA along the DEJ",
+        "Linear IgG deposition along the DEJ",
+        "Targeting of desmoglein 3"
+      ],
+      "answer": 1,
+      "explanation": "This pemphigoid disease is defined by its main immunopathological feature, the exclusive or predominant binding of IgA along the DEJ [38]."
+    },
+    {
+      "q": "Which descriptive term is used for the annular pattern of tense blisters/vesicles seen along the edges of lesions in LAD?",
+      "options": [
+        "Nikolsky phenomenon",
+        "Targetoid erythema",
+        "Crown of jewels or string of pearls sign",
+        "Cobblestone appearance"
+      ],
+      "answer": 2,
+      "explanation": "Blisters and vesicles frequently arise in an annular pattern with blistering along the edge of lesions forming the so-called ‘string of pearls’, ‘crown of jewels’, or ‘cluster of jewels’ sign [39, 40]."
+    },
+    {
+      "q": "LAD is the most frequent autoimmune blistering disease in which population group?",
+      "options": [
+        "Adults over 60 years old",
+        "Ashkenazi Jews",
+        "Post-partum women",
+        "Infants and children"
+      ],
+      "answer": 3,
+      "explanation": "Linear IgA disease (LAD) is the most frequent autoimmune blistering disease in infants and children [38, 41]."
+    },
+    {
+      "q": "Which drug is the most frequent trigger for drug-induced LAD, implicated in 50–60% of reported cases?",
+      "options": [
+        "Penicillin",
+        "Phenytoin",
+        "Vancomycin",
+        "Non-steroidal anti-inflammatory drugs (NSAIDs)"
+      ],
+      "answer": 2,
+      "explanation": "LAD can be triggered by various drugs, most frequently vancomycin (in 50–60% of reported cases) [42, 43]."
+    },
+    {
+      "q": "What is generally regarded as the first-line systemic treatment for Linear IgA Disease (LAD), often combined with topical corticosteroids?",
+      "options": [
+        "Cyclophosphamide",
+        "Prednisolone 1.0 mg/kg/day",
+        "Dapsone",
+        "Rituximab"
+      ],
+      "answer": 2,
+      "explanation": "Dapsone 1.0–1.5mg/kg/day in combination with potent topical corticosteroids is regarded as first line treatment [44, 45]."
+    },
+    {
+      "q": "Epidermolysis bullosa acquisita (EBA) is defined by autoantibodies against which component of the dermal-epidermal junction?",
+      "options": [
+        "BP180 NC16A domain",
+        "Type VII collagen",
+        "Desmoglein 1",
+        "Laminin $\beta$4"
+      ],
+      "answer": 1,
+      "explanation": "EBA is a clinically heterogeneous subepidermal AIBD defined by autoantibodies against type VII collagen [46]."
+    },
+    {
+      "q": "The classical mechanobullous variant of EBA clinically resembles which hereditary skin condition, characterized by skin fragility and scarring in trauma-prone areas?",
+      "options": [
+        "Epidermolysis bullosa simplex",
+        "Hereditary dystrophic epidermolysis bullosa",
+        "Junctional epidermolysis bullosa",
+        "Porphyria cutanea tarda (mild variant)"
+      ],
+      "answer": 1,
+      "explanation": "The classical mechanobullous phenotype mimics hereditary dystrophic epidermolysis bullosa when it is severe and porphyria cutanea tarda when it is mild [47, 48]."
+    },
+    {
+      "q": "In EBA, serration pattern analysis of the direct IF microscopy reveals a characteristic pattern unique to type VII collagen reactivity. What is this pattern called?",
+      "options": [
+        "n-serrated pattern",
+        "u-serrated pattern",
+        "Granular fibrillar pattern",
+        "Row of tombstones"
+      ],
+      "answer": 1,
+      "explanation": "By a 400-fold magnification the linear binding shows a u-serrated pattern with a grass-like appearance of Ig deposits [49, 50]."
+    },
+    {
+      "q": "What percentage of EBA patients may have an association with inflammatory bowel disease, particularly Crohn disease, based on reports from the USA and France?",
+      "options": [
+        "1–5%",
+        "16–25%",
+        "50–60%",
+        "Over 80%"
+      ],
+      "answer": 1,
+      "explanation": "Two case series from the USA and France revealed an association with inflammatory bowel disease, in particular Crohn disease, in 25% and 16% of patients, respectively [51]."
+    },
+    {
+      "q": "Diagnosis of EBA is often complicated because circulating autoantibodies against type VII collagen are detected in approximately what fraction of patients?",
+      "options": [
+        "Virtually all (95%)",
+        "About half (50%)",
+        "Less than 10%",
+        "Three quarters (75%)"
+      ],
+      "answer": 1,
+      "explanation": "The present diagnostic hallmark is direct IF microscopy including pattern analysis. Pattern analysis... is a major step in the diagnosis of EBA, since serum autoantibodies can be detected in only about half of the patients [52-54]."
+    },
+    {
+      "q": "Anti-p200 pemphigoid is often mistaken for EBA because its serum autoantibodies bind to which location on the 1M NaCl-split skin?",
+      "options": [
+        "The epidermal side (roof)",
+        "The dermal side (floor)",
+        "Both epidermal and dermal side",
+        "The hair follicle"
+      ],
+      "answer": 1,
+      "explanation": "Serum autoantibodies in anti-p200 pemphigoid label the dermal side of the artificial blister by indirect IF microscopy on salt-split skin and thus EBA could mistakenly be diagnosed [55, 56]."
+    },
+    {
+      "q": "Bullous Systemic Lupus Erythematosus (BSLE) is characterized by a rapid and excellent clinical response to which specific medication, one of its defining features?",
+      "options": [
+        "High-dose systemic corticosteroids",
+        "Rituximab",
+        "Dapsone",
+        "Mycophenolate mofetil"
+      ],
+      "answer": 2,
+      "explanation": "Bullous lesions usually rapidly respond to dapsone [57, 58]."
+    },
+    {
+      "q": "The pathology in Dermatitis Herpetiformis (DH) results from an IgA dominant autoimmune response to which specific antigen(s)?",
+      "options": [
+        "Desmogleins 1 and 3",
+        "BP180 and BP230",
+        "Epidermal transglutaminase 3 (TG3) and Tissue transglutaminase 2 (TG2)",
+        "Type IV and Type VII collagen"
+      ],
+      "answer": 2,
+      "explanation": "The principal target is tissue-type transglutaminase 2 (TG2) whereas in DH there is increasing evidence that epidermal transglutaminase 3 (TG3) may be the dominant autoantigen [59]."
+    },
+    {
+      "q": "What is the diagnostic finding on direct immunofluorescence (IF) of perilesional skin for Dermatitis Herpetiformis (DH)?",
+      "options": [
+        "Linear IgG deposition along the DEJ",
+        "Granular IgA deposition in the dermal papillae",
+        "Intercellular IgG deposition in the epidermis",
+        "Granular IgM deposition in the stratum corneum"
+      ],
+      "answer": 1,
+      "explanation": "The diagnostic finding is that of deposition of IgA in the papillary dermis [60]."
+    },
+    {
+      "q": "In Lichen Planus Pemphigoides (LPP), blisters are often **outside** the lichen planus lesions. In which condition are blisters confined *to* the lichen planus lesions?",
+      "options": [
+        "Bullous lichen planus",
+        "Bullous pemphigoid",
+        "Lichen planus chronicus",
+        "Cicatricial pemphigoid"
+      ],
+      "answer": 0,
+      "explanation": "In contrast, in bullous lichen planus, blisters are confined to lichen planus lesions [61]."
+    },
+    {
+      "q": "Bullous Systemic Lupus Erythematosus (BSLE) Type I is characterized by autoantibodies against the same antigen as EBA. What is the IF serration pattern seen in this condition?",
+      "options": [
+        "n-serrated pattern",
+        "Linear homogeneous band",
+        "u-serrated pattern",
+        "Reticular pattern"
+      ],
+      "answer": 2,
+      "explanation": "In the major BSLE form (type I), a u-serrated staining pattern is seen [50, 62]."
+    },
+    {
+      "q": "Cicatricial pemphigoid is currently defined only as the rare clinical variant of a pemphigoid disease where mucous membranes are not predominantly affected and skin lesions heal with what characteristic feature?",
+      "options": [
+        "Hyperpigmentation",
+        "Scaling and crusting",
+        "Urticarial plaques",
+        "Scarring"
+      ],
+      "answer": 3,
+      "explanation": "The term cicatricial pemphigoid is currently only used for the rare clinical variant of a pemphigoid disease in which mucous membranes are not predominantly affected and skin lesions heal with scarring [63, 64]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

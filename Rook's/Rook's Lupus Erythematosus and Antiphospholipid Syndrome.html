@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Lupus Erythematosus and Antiphospholipid Syndrome Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+    [
+    {
+      "q": "What percentage of patients with Systemic Lupus Erythematosus (SLE) experience cutaneous disease during their illness course?",
+      "options": [
+        "20%",
+        "50%",
+        "80%",
+        "95%"
+      ],
+      "answer": 2,
+      "explanation": "Cutaneous disease is the second most frequently affected organ in SLE and occurs in 80% of patients during their disease course [1]."
+    },
+    {
+      "q": "Which histological finding characterizes all specific cutaneous manifestations of Lupus Erythematosus (CLE), including chronic, subacute, and acute forms?",
+      "options": [
+        "Dermal mucinosis",
+        "Neutrophilic infiltrate",
+        "Interface dermatitis",
+        "Follicular plugging"
+      ],
+      "answer": 2,
+      "explanation": "The specific cutaneous manifestations of SLE, all characterised by the histological presence of interface dermatitis, can be subclassified into chronic, subacute and acute cutaneous lupus erythematosus (CLE) [1]. The histological hallmark of cutaneous lupus is interface dermatitis [2]."
+    },
+    {
+      "q": "Discoid Lupus Erythematosus (DLE) comprises what approximate percentage of all Cutaneous Lupus Erythematosus (CLE) cases?",
+      "options": [
+        "20%",
+        "50%",
+        "60%",
+        "80%"
+      ],
+      "answer": 3,
+      "explanation": "DLE is the most common subtype of cutaneous lupus, comprising 80% of all CLE cases [3]."
+    },
+    {
+      "q": "Which feature is typically absent in the histological picture of Lupus Tumidus, differentiating it from classic forms of cutaneous lupus?",
+      "options": [
+        "Dermal mucinosis",
+        "Lymphocytic infiltration",
+        "Interface change",
+        "Perivascular infiltrate"
+      ],
+      "answer": 2,
+      "explanation": "In general, the histological hallmark of cutaneous lupus is interface dermatitis, with lymphocytic infiltration, but interface change is absent in lupus tumidus [2]."
+    },
+    {
+      "q": "The cutaneous inflammation in Discoid Lupus Erythematosus (DLE) is characterized by a Th1-biased inflammation induced primarily by which cytokine types?",
+      "options": [
+        "TNF-$\alpha$ and IL-6",
+        "Interferons (IFN) – Type I and Type III",
+        "IL-10 and TGF-$\beta$",
+        "IL-4 and IL-5"
+      ],
+      "answer": 1,
+      "explanation": "Cutaneous inflammation in DLE is a process in which interferons (IFNs) – type I and type III – induce Th1-biased inflammation [4]."
+    },
+    {
+      "q": "What is the most frequent systemic finding noted in patients with DLE seen at Chapel Allerton Hospital in the UK?",
+      "options": [
+        "Joint pains",
+        "Raynaud phenomenon",
+        "Chilblains",
+        "Fever"
+      ],
+      "answer": 2,
+      "explanation": "In 120 patients with DLE seen at Chapel Allerton Hospital, Leeds, UK, 22% had chilblains [5]."
+    },
+    {
+      "q": "Which clinical sign, associated with horny plugs occupying dilated pilosebaceous canals, can be seen in localised DLE and sometimes in localised pemphigus foliaceus?",
+      "options": [
+        "Nikolsky sign",
+        "Auspitz sign",
+        "Koebner phenomenon",
+        "Tin-tack sign"
+      ],
+      "answer": 3,
+      "explanation": "There is adherent scale in many cases, and when this is removed its undersurface shows horny plugs that have occupied dilated pilosebaceous canals. This so-called ‘tin-tack’ sign can sometimes also be seen in localised pemphigus foliaceus [6]."
+    },
+    {
+      "q": "Which anatomical structure is the most common site for permanent scarring alopecia in DLE?",
+      "options": [
+        "The face (cheeks)",
+        "The eyebrows",
+        "The scalp",
+        "The trunk"
+      ],
+      "answer": 2,
+      "explanation": "The face and scalp are most commonly affected... Alopecia occurs in the scalp lesions in approximately one-third of patients, and is usually permanent [6]."
+    },
+    {
+      "q": "The localized cribriform scarring in DLE, particularly on the face, is characterized by wide follicular pits that mainly occur in which specific area of the ear?",
+      "options": [
+        "The earlobe (lobule)",
+        "The antihelix",
+        "The concha or triangular fossa",
+        "The external auditory meatus"
+      ],
+      "answer": 2,
+      "explanation": "Localised cribriform scarring occurs, particularly on the face. Wide follicular pits occur mainly in the concha or triangular fossa of the ear in up to one-third of cases of DLE [7]."
+    },
+    {
+      "q": "What percentage of patients with DLE will exhibit lesions on the face that resemble rosacea, which usually lack pustules?",
+      "options": [
+        "3.5%",
+        "7.5%",
+        "15.0%",
+        "25.0%"
+      ],
+      "answer": 1,
+      "explanation": "In approximately 7.5% of patients, the lesions on the face resemble rosacea [7]."
+    },
+    {
+      "q": "What is the dermoscopic feature of non-scalp DLE that may also be found in Basal Cell Carcinoma (BCC)?",
+      "options": [
+        "Follicular red dots",
+        "Arborising vessels",
+        "Blue-grey dots",
+        "Speckled brown pigmentation"
+      ],
+      "answer": 1,
+      "explanation": "Dermoscopic features of non-scalp DLE include follicular keratotic plugs, white perifollicular halo, white scale, speckled brown pigmentation, white structureless areas and arborising vessels [8]."
+    },
+    {
+      "q": "The risk of a patient with DLE developing overt SLE is small, ranging from 1.3% to about 6.5%. In which form of DLE is this risk higher?",
+      "options": [
+        "Localized DLE confined to the head and neck",
+        "Disseminated DLE",
+        "Tumid LE",
+        "Hypertrophic DLE"
+      ],
+      "answer": 1,
+      "explanation": "The risk is higher in patients with disseminated DLE (22%) than in DLE confined to the head and neck (1.2%) [9, 10]."
+    },
+    {
+      "q": "Chilblain lupus is a subtype of chronic CLE, characterized by lesions primarily involving which anatomical sites?",
+      "options": [
+        "The trunk and back",
+        "The face and scalp",
+        "The hands and feet (fingers and toes)",
+        "The elbows and knees"
+      ],
+      "answer": 2,
+      "explanation": "Chilblain lupus is a subtype of chronic CLE characterised by painful or pruritic red to violaceous papules and plaques involving the hands and feet, primarily the fingers and toes [11]."
+    },
+    {
+      "q": "Familial chilblain lupus is associated with autosomal dominant, heterozygous mutations in which genes encoding intracellular nucleases or interferon regulators?",
+      "options": [
+        "PTCH1, BRAF, and p53",
+        "TREX1, SAMHD1, and STING",
+        "COL1A1, PDGFB, and FN1",
+        "TNF-$\alpha$, IL-1, and IL-6"
+      ],
+      "answer": 1,
+      "explanation": "Familial chilblain lupus has been described as the result of autosomal dominant, heterozygous mutations in TREX1, SAMHD1 and STING (protein stimulator of interferon) genes [12]."
+    },
+    {
+      "q": "Lupus erythematosus profundus (panniculitis) is an unusual clinical variant of LE characterized by inflammation primarily occurring in which tissue layer?",
+      "options": [
+        "Superficial epidermis",
+        "Basal layer of keratinocytes",
+        "Deeper portions of the corium (fat)",
+        "Dermal-epidermal junction"
+      ],
+      "answer": 2,
+      "explanation": "Lupus panniculitis is an unusual clinical variety of LE in which the cutaneous infiltrate occurs primarily (but not always exclusively) in deeper portions of the corium [13]."
+    },
+    {
+      "q": "Lupus erythematosus profundus is disproportionately likely to affect which patient demographic?",
+      "options": [
+        "Elderly men (over 70)",
+        "Middle-aged women (85%)",
+        "Children of both sexes",
+        "Young adult men who smoke"
+      ],
+      "answer": 1,
+      "explanation": "It disproportionately affects middle-aged women (85%) [14, 15]."
+    },
+    {
+      "q": "What is the recommended first-line systemic treatment for active lupus panniculitis (profundus)?",
+      "options": [
+        "Intralesional steroids",
+        "Antimalarial medications",
+        "Cyclosporin",
+        "Rituximab"
+      ],
+      "answer": 1,
+      "explanation": "Treatment is effective if started early and targeted during the active phase of the disease. Antimalarial medications are first line [16-18]."
+    },
+    {
+      "q": "Which characteristic differentiates Tumid Lupus Erythematosus (TLE) from DLE in terms of long-term outcome?",
+      "options": [
+        "TLE commonly develops severe ulceration.",
+        "TLE resolves without scarring, atrophy or hypopigmentation.",
+        "TLE rarely responds to topical steroids.",
+        "TLE involves prominent follicular plugging."
+      ],
+      "answer": 1,
+      "explanation": "Typically, there is no scarring, follicular plugging or dyspigmentation [19]. Lesions resolve without scarring, atrophy or hypopigmentation [19-21]."
+    },
+    {
+      "q": "What is the initial systemic treatment recommended for DLE patients with severe, extensive, or scarring disease, which is rapidly tapered as slower agents take effect?",
+      "options": [
+        "Oral thalidomide",
+        "Oral prednisolone (0.5 mg/kg)",
+        "Methotrexate",
+        "Intravenous immunoglobulins (IVIg)"
+      ],
+      "answer": 1,
+      "explanation": "For patients with severe, extensive or scarring disease... oral prednisolone is often the most helpful initial treatment. A dosage of 0.5 mg/kg, rapidly tapered over 6 weeks, is quickly effective [22]."
+    },
+    {
+      "q": "When prescribing hydroxychloroquine for ongoing systemic therapy in DLE, what dosage limitation must be adhered to due to the risk of eye toxicity?",
+      "options": [
+        "10 mg/kg total body weight/day",
+        "5 mg/kg real body weight/day",
+        "4 mg/kg real body weight/day",
+        "200 mg every other day"
+      ],
+      "answer": 1,
+      "explanation": "Hydroxychloroquine is used first by most prescribers because side effects, particularly eye toxicity, are less likely provided that the dosage limitations of 5 mg/kg real body weight are adhered to [23-25]."
+    },
+    {
+      "q": "Which systemic drug is noted for having a high initial response rate (80–90%) for DLE but is reserved for third-line due to risks of polyneuropathy and teratogenicity?",
+      "options": [
+        "Methotrexate",
+        "Thalidomide",
+        "Azathioprine",
+        "Ciclosporin"
+      ],
+      "answer": 1,
+      "explanation": "Oral thalidomide... If used as initial therapy, response rates of 80–90% may be achieved [26-28]. Short courses are preferable because of the risk of polyneuropathy and its teratogenic effects [26]."
+    },
+    {
+      "q": "Subacute Cutaneous Lupus Erythematosus (SCLE) is almost universally associated with autoantibodies against which antigen?",
+      "options": [
+        "Anti-dsDNA",
+        "Anti-Sm",
+        "Ro/SS-A",
+        "Histone"
+      ],
+      "answer": 2,
+      "explanation": "Antibodies to the Ro/SS-A antigen are an almost universal finding in this subset of lupus [29]. Anti-Ro/SS-A antibodies are found in approximately 80% of patients [30]."
+    },
+    {
+      "q": "In SCLE, which organ involvement is characterized as mild and infrequent, occurring in only 1.1% of patients in a recent study?",
+      "options": [
+        "Joint involvement (arthralgia/arthritis)",
+        "Fever/Malaise",
+        "Central nervous system involvement",
+        "Renal disease (lupus nephritis)"
+      ],
+      "answer": 3,
+      "explanation": "Fever, malaise and central nervous system involvement occur, but renal disease is mild and infrequent. A recent study suggests that only 1.1% of patients develop lupus nephritis [3, 31]."
+    },
+    {
+      "q": "Which drug class, commonly used to treat conditions like hypertension, has shown a recent rise in association with drug-induced SCLE?",
+      "options": [
+        "Penicillins",
+        "Proton pump inhibitors (PPIs)",
+        "Amiodarone",
+        "Adrenergic $\beta$-blockers"
+      ],
+      "answer": 1,
+      "explanation": "Over the last decade, there has been a rise in the association of proton pump inhibitors, statins, non-steroidal anti-inflammatory drugs (NSAIDs), immunomodulators and immune checkpoint inhibitors with SCLE [32-34]."
+    },
+    {
+      "q": "What is the predominant morphological presentation of SCLE, accounting for two-thirds of patients?",
+      "options": [
+        "Annular polycyclic lesions",
+        "Psoriasiform/papulosquamous eruption",
+        "Hypertrophic verrucous lesions",
+        "Ulcerative vasculitis"
+      ],
+      "answer": 1,
+      "explanation": "This subset presents with either a non-scarring papulosquamous eruption (two-thirds of patients) or annular polycyclic lesions (one-third of patients) [35, 36]."
+    },
+    {
+      "q": "In Systemic Lupus Erythematosus (SLE), which finding is considered the strongest overall predictor of morbidity and mortality?",
+      "options": [
+        "Severe skin disease",
+        "Joint pain and arthritis",
+        "Kidney disease (Lupus Nephritis)",
+        "Chronic pulmonary disease"
+      ],
+      "answer": 2,
+      "explanation": "Kidney disease is noted in up to 50% of patients with SLE and is the strongest overall predictor of morbidity and mortality [37, 38]."
+    },
+    {
+      "q": "The histological hallmark of SLE in internal organs, such as the heart valves, is the aggregation of homogeneous material staining blue with haematoxylin, referred to as what?",
+      "options": [
+        "Wire-loop lesions",
+        "Libman–Sacks vegetations",
+        "Haematoxylin bodies",
+        "Birbeck granules"
+      ],
+      "answer": 2,
+      "explanation": "The basophilic (haematoxylin) bodies are aggregates of homogeneous material staining blue with haematoxylin [39]."
+    },
+    {
+      "q": "What is the characteristic feature of acute cutaneous lupus erythematosus (ACLE) that helps distinguish the facial rash from non-lupus-specific rashes?",
+      "options": [
+        "Prominent follicular plugging",
+        "Target lesions with central clearing",
+        "Typically sparing the naso-labial folds",
+        "Always associated with systemic fever"
+      ],
+      "answer": 2,
+      "explanation": "In localised ACLE, a butterfly blush or discrete maculopapular eruption... is frequently found, typically sparing the naso-labial folds [20]."
+    },
+    {
+      "q": "Which anatomical joints are characteristically spared by the rash in generalized LE and DLE, distinguishing it from Dermatomyositis?",
+      "options": [
+        "Elbows and shoulders",
+        "Hips and knees",
+        "Distal interphalangeal, proximal interphalangeal, and metacarpo-phalangeal joints",
+        "Wrists and ankles"
+      ],
+      "answer": 2,
+      "explanation": "The rash in generalised LE and the generalised form of DLE usually spares the distal interphalangeal, proximal interphalangeal and metacarpo-phalangeal joints, an important distinguishing feature from dermatomyositis [40]."
+    },
+    {
+      "q": "What is the most common non-specific skin manifestation of SLE, occurring in more than 60% of cases?",
+      "options": [
+        "Chronic urticaria",
+        "Non-scarring alopecia (telogen effluvium)",
+        "Livedo reticularis",
+        "Oral ulceration"
+      ],
+      "answer": 1,
+      "explanation": "The most common non-specific skin manifestation of SLE is the diffuse non-scarring alopecia known as telogen effluvium, which occurs in more than 60% of cases [17, 41]."
+    },
+    {
+      "q": "Cutaneous vasculitis in SLE most commonly affects small vessels, presenting as leukocytoclastic vasculitis (LCV) with which specific cutaneous feature?",
+      "options": [
+        "Non-blanching macules",
+        "Palpable petechiae or purpura in dependent areas",
+        "Subcutaneous nodules over joints",
+        "Reticulate livedo pattern"
+      ],
+      "answer": 1,
+      "explanation": "Vasculitis in the context of SLE most commonly affects the skin, and usually presents as a small-vessel leukocytoclastic vasculitis (LCV) with palpable petechiae or purpura in dependent areas [42-44]."
+    },
+    {
+      "q": "Livedo racemosa, distinguished from livedo reticularis by a 'broken net' type pattern, is thought to signify what underlying pathology in SLE patients?",
+      "options": [
+        "Mild cutaneous inflammation",
+        "Increased melanin deposition",
+        "Severe disease due to vessel thrombi and calcification",
+        "Transient vasospasm"
+      ],
+      "answer": 2,
+      "explanation": "Livedo racemosa is distinguished from livedo reticularis based on a ‘broken net’ type pattern and is thought to be a sign of more severe disease due to the presence of cholesterol and fibrin thrombi and calcification in the vessels [45, 46]."
+    },
+    {
+      "q": "Bullous SLE (BSLE) is defined by autoantibodies against which component of the dermal-epidermal junction?",
+      "options": [
+        "Desmoglein 1",
+        "BP180 (Type XVII collagen)",
+        "Type VII collagen",
+        "Laminin 332"
+      ],
+      "answer": 2,
+      "explanation": "Evidence of antibodies to type VII collagen can be demonstrated by indirect immunofluorescence (IDIF) or DIF on salt split skin [47]."
+    },
+    {
+      "q": "What is the recommended first-line systemic treatment for Bullous SLE (BSLE) due to its dramatic and rapid response?",
+      "options": [
+        "Oral prednisone alone",
+        "Dapsone either alone or with prednisone",
+        "Rituximab",
+        "Mycophenolate mofetil"
+      ],
+      "answer": 1,
+      "explanation": "Dapsone either alone or in combination with prednisone is the treatment of choice. The response may be dramatic with cessation of new bullae within 1–2 days [24]."
+    },
+    {
+      "q": "Oral ulcers associated with SLE are usually non-painful and commonly affect which specific anatomical site?",
+      "options": [
+        "The buccal mucosa",
+        "The hard palate",
+        "The gingiva",
+        "The tongue margins"
+      ],
+      "answer": 1,
+      "explanation": "LE ulcers are usually non-painful and commonly affect the hard palate [25]."
+    },
+    {
+      "q": "The Lupus Band Test (LBT), now only of historical interest, demonstrated the presence of which molecules in the skin's dermal–epidermal junction (DEJ) in SLE patients?",
+      "options": [
+        "Haematoxylin bodies and fibrin",
+        "Immunoglobulins and complement",
+        "Antihistone antibodies and lipids",
+        "Melanosomes and collagen fibres"
+      ],
+      "answer": 1,
+      "explanation": "Immunoglobulins, predominantly IgG, but less frequently IgM and IgA, together with complement (C1, C3) can be demonstrated at the dermal–epidermal junction by immunofluorescence techniques. Such deposits were first described in skin lesions [11, 48, 49]."
+    },
+    {
+      "q": "Which type of Lupus Nephritis (ISN Class), characterized by global thickening of glomerular capillary walls, is associated with an increased risk of renal vein thrombosis and nephrotic syndrome?",
+      "options": [
+        "Class I (Minimal mesangial)",
+        "Class III (Focal proliferative)",
+        "Class IV (Diffuse proliferative)",
+        "Class V (Membranous)"
+      ],
+      "answer": 3,
+      "explanation": "Membranous nephritis (class V) displays a global thickening of the glomerular capillary walls and is associated with an increased risk of renal vein thrombosis and nephrotic syndrome [37]."
+    },
+    {
+      "q": "Deficiencies in which early component of the classic complement system invariably result in the development of SLE-like disease in 93% of affected individuals?",
+      "options": [
+        "C2",
+        "C3",
+        "C4",
+        "C1q"
+      ],
+      "answer": 3,
+      "explanation": "Deficiencies of C1q result in SLE-like disease in 93% of individuals [50, 51]."
+    },
+    {
+      "q": "Which antibody titre level often correlates with disease activity and the presence of lupus nephritis, making it useful for monitoring SLE progression?",
+      "options": [
+        "Antinuclear factor (ANA)",
+        "Anti-dsDNA antibody",
+        "Anti-Sm antibody",
+        "Rheumatoid factor"
+      ],
+      "answer": 1,
+      "explanation": "The use of serial immunofluorescent ANA testing in SLE patients with known positive ANA is not clinically useful for disease monitoring, however changes in anti-dsDNA antibody titres sometimes correlate with disease activity and lupus nephritis and can be useful in monitoring disease activity [52]."
+    },
+    {
+      "q": "What is the term for the severe deformity of the hands with ulnar deviation seen in SLE patients, caused by tenosynovitis rather than synovial inflammation?",
+      "options": [
+        "Rhupus",
+        "Jaccoud arthropathy",
+        "Lupus panatrophy",
+        "Elephantiasis"
+      ],
+      "answer": 1,
+      "explanation": "Jaccoud arthropathy, severe deformity of the hands with ulnar deviation and swan-neck configuration... occurred in 13%... The progressive rheumatoid arthritis-like deformities in this syndrome are due to tenosynovitis rather than synovial inflammation as seen in rheumatoid arthritis [53-55]."
+    },
+    {
+      "q": "The presence of Antiphospholipid Antibodies (APAbs) in the setting of vascular thrombosis or recurrent pregnancy complications defines which syndrome?",
+      "options": [
+        "Neonatal Lupus Erythematosus (NLE)",
+        "Catastrophic Antiphospholipid Syndrome (CAPS)",
+        "Sneddon Syndrome",
+        "Antiphospholipid Antibody Syndrome (APLS)"
+      ],
+      "answer": 3,
+      "explanation": "The antiphospholipid antibody syndrome (APLS) is an autoimmune disease with clinical features of thrombosis (venous, arterial and microvascular) and pregnancy complications, which include recurrent fetal loss, preterm delivery and placental insufficiency [56, 57]."
+    },
+    {
+      "q": "What APA profile confers the greatest thrombotic risk in APLS patients?",
+      "options": [
+        "Single positivity for anticardiolipin antibodies",
+        "Positivity for lupus anticoagulant only",
+        "Triple positive (lupus anticoagulant, anticardiolipin, and anti-B2GPI)",
+        "Low titre IgG anti-B2GPI"
+      ],
+      "answer": 2,
+      "explanation": "The positivity of all three tests (lupus anticoagulant, anticardiolipin and anti-B2GPI) – also referred to as ‘triple positive’ APLS – confers the greatest thrombotic risk [9, 58]."
+    },
+    {
+      "q": "Neonatal Lupus Erythematosus (NLE) skin lesions may be transient. However, the associated Congenital Heart Block (CHB) is permanent, requiring a permanent pacemaker in approximately what percentage of affected infants?",
+      "options": [
+        "10%",
+        "25%",
+        "50%",
+        "90%"
+      ],
+      "answer": 2,
+      "explanation": "The heart block, seen in roughly 2% of children born of mothers with anti-Ro antibody, is permanent and requires a permanent pacemaker in roughly 50% [59]."
+    },
+    {
+      "q": "What is the recommended minimum serum level for 25-hydroxy vitamin D (25(OH)D) that SLE patients should achieve?",
+      "options": [
+        "10 ng/mL (25 mmol/L)",
+        "30 ng/mL (75 mmol/L)",
+        "50 ng/mL (125 mmol/L)",
+        "75 ng/mL (187.5 mmol/L)"
+      ],
+      "answer": 1,
+      "explanation": "It is important to monitor serum 25-hydroxy vitamin D (25(OH)D) at baseline and treat appropriately to ensure that a recommended minimum serum level of 30 ng/mL (75 mmol/L) is achieved [60]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+

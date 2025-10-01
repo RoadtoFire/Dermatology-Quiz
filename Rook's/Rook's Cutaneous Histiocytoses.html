@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 900px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    #progressBar {
+      height: 25px;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background-color: #007bff;
+      text-align: center;
+      line-height: 25px;
+      color: white;
+      transition: width 0.4s;
+    }
+    .question {
+      background: white;
+      border-left: 6px solid #007bff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+    .question p {
+      font-weight: bold;
+    }
+    .option-label {
+      display: block;
+      background: #f4f7fa;
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-label:hover {
+      background: #e8f0fe;
+    }
+    .option-label.correct {
+      background-color: #d4edda !important;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+    .option-label.incorrect {
+      background-color: #f8d7da !important;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+    .explanation {
+      margin-top: 10px;
+      font-style: italic;
+      padding-left: 10px;
+      border-left: 3px solid #ccc;
+      display: none;
+    }
+    #score {
+      text-align: center;
+      font-size: 1.5em;
+      color: #003366;
+      margin-top: 30px;
+    }
+    .retry-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rook's Cutaneous Histiocytoses Quiz</h1>
+  <div id="progressBar">
+    <div id="progressFill">0%</div>
+  </div>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="retry-btn" onclick="restartQuiz()" style="display:none;">Retake Quiz</button>
+
+  <script>
+    const questions = 
+        [
+    {
+      "q": "Histiocytes are broadly divided into two functionally distinct cell populations: the ‘professional’ phagocyte and the antigen-presenting cell (APC). Which cell is the primary example of the APC group in the skin?",
+      "options": [
+        "Monocyte precursor",
+        "Neutrophil–macrophage colony-forming unit (NM-CFU)",
+        "Resident tissue macrophage",
+        "Langerhans cell (LC)"
+      ],
+      "answer": 3,
+      "explanation": "Histiocytes can be broadly divided into two functionally distinct cell populations: the ‘professional’ phagocyte and the antigen-presenting cell (APC) of which the Langerhans cell (LC) is the primary example [1]."
+    },
+    {
+      "q": "In the 2016 WHO classification system for histiocytic disorders, disorders that commonly harbour mutations in the MAPK pathway are grouped together as which classification group?",
+      "options": [
+        "The R group",
+        "The H group",
+        "The M group",
+        "The L group"
+      ],
+      "answer": 3,
+      "explanation": "The 2016 World Health Organization (WHO) classification system classifies disorders that commonly harbour mutations in the MAPK pathway together as the L group [2]."
+    },
+    {
+      "q": "What is the defining characteristic of Langerhans cell histiocytosis (LCH)?",
+      "options": [
+        "Excess accumulation of CD68+ macrophages",
+        "Proliferation of CD1a+ Langerhans cells (LCs)",
+        "Widespread infiltration of histiocytes showing haemophagocytosis",
+        "Diffuse melanosis caused by LCs"
+      ],
+      "answer": 1,
+      "explanation": "Langerhans cell histiocytosis (LCH) is a proliferative disease characterised by excess accumulation of CD1a+ LCs in various sites, leading to tissue damage [3]."
+    },
+    {
+      "q": "What is the estimated prevalence of Langerhans cell histiocytosis (LCH) in children under 15 years of age?",
+      "options": [
+        "1 in 5,000",
+        "1 in 50,000",
+        "1 in 500,000",
+        "1 in 1 million"
+      ],
+      "answer": 1,
+      "explanation": "LCH is a rare disease affecting 2–5 children per million per year with an estimated prevalence of 1:50,000 in children under 15 years of age [4]."
+    },
+    {
+      "q": "In paediatric single system (SS) Langerhans cell histiocytosis (LCH), which organ system is most commonly affected?",
+      "options": [
+        "Skin",
+        "Lung",
+        "Bone",
+        "Lymph node"
+      ],
+      "answer": 2,
+      "explanation": "Single system (SS) disease accounts for 70% of paediatric LCH, with bone being the most commonly affected organ [5]."
+    },
+    {
+      "q": "Which intracellular structure represents the structural hallmark of Langerhans cells (LCs) and LCH cells?",
+      "options": [
+        "Phagocytic vacuoles",
+        "Neurofibrillary tangles",
+        "Birbeck granules",
+        "Touton giant cells"
+      ],
+      "answer": 2,
+      "explanation": "Langerin is associated with the formation of tennis-racket-shaped intracellular organelles known as Birbeck granules, which represent the structural hallmark of LCs [6]."
+    },
+    {
+      "q": "Which morphology is typical of the nuclei found in pathological Langerhans cell histiocytosis (LCH) cells?",
+      "options": [
+        "Lobulated, coffee bean or boat shaped",
+        "Spindle-shaped with wavy contours",
+        "Small, compact, and darkly staining",
+        "Vesicular and ovoid"
+      ],
+      "answer": 0,
+      "explanation": "Their nucleus is lobulated, coffee bean or boat shaped, but the most typical LCH nuclei have complex angular and elaborate folds [7]."
+    },
+    {
+      "q": "Which specific genetic mutation is found in approximately 57% of Langerhans cell histiocytosis (LCH) cases?",
+      "options": [
+        "MAP2K1 mutation",
+        "BRAF V600E mutation",
+        "PTCH1 mutation",
+        "CSF1R mutation"
+      ],
+      "answer": 1,
+      "explanation": "The identification of the BRAF V600E mutation in 57% of LCH cases tested, in addition to the demonstration of RAS pathway activation in all of the cases, suggests a common mechanism [8]."
+    },
+    {
+      "q": "The presence of which LCH genotype was associated with a twofold increased risk of disease reactivation?",
+      "options": [
+        "MAP2K1 mutation",
+        "Wild-type BRAF",
+        "BRAF V600E mutation",
+        "FAM73A-BRAF fusion"
+      ],
+      "answer": 2,
+      "explanation": "The BRAF V600E mutation... conferred a twofold increased risk of reactivation (P= 0.04) [8]. In a large French cohort, the presence of BRAF V600E was associated with a higher 5-year reactivation rate (42.8% vs 28.1%; P = 0.006) [9]."
+    },
+    {
+      "q": "What is the most frequent site of disease presentation for single system (SS) bone LCH?",
+      "options": [
+        "Vertebral body",
+        "Long bones of the hands and feet",
+        "Skull vault",
+        "Pelvis"
+      ],
+      "answer": 2,
+      "explanation": "SS bone LCH is the most common form of LCH... The skull vault is the most frequent site of disease; however, any bone can be involved except for the hands and feet [10]."
+    },
+    {
+      "q": "What is the most characteristic cutaneous lesion of LCH in children?",
+      "options": [
+        "Haemorrhagic plaques on the palms and soles",
+        "Ulcerated lesions in the axilla and groin",
+        "Papulosquamous lesions with greasy scales resembling seborrhoeic dermatitis",
+        "Target lesions on the trunk"
+      ],
+      "answer": 2,
+      "explanation": "The most characteristic cutaneous lesion of LCH in children consists of papulosquamous lesions with greasy scales, affecting the scalp, resembling seborrhoeic dermatitis [11]."
+    },
+    {
+      "q": "Which clinical variant of LCH was previously known as Letterer–Siwe disease?",
+      "options": [
+        "Skin-only LCH (CSHRH)",
+        "LCH as part of disseminated disease",
+        "LCH as part of low-risk multisystem disease",
+        "SS unifocal bone LCH"
+      ],
+      "answer": 1,
+      "explanation": "This variant [Skin involvement as part of disseminated disease] was previously known as Letterer–Siwe disease and represents the most extensive and severe form of LCH [12]."
+    },
+    {
+      "q": "In multisystem (MS) LCH, involvement of which organs defines the 'high risk' designation (risk of death)?",
+      "options": [
+        "Skin, lung, and thyroid",
+        "Central nervous system (CNS) and pituitary",
+        "Haematopoietic system, liver, and spleen",
+        "Bone and lymph nodes"
+      ],
+      "answer": 2,
+      "explanation": "The ‘risk’ designation is limited to involvement of the haematopoietic system, liver and spleen [11]."
+    },
+    {
+      "q": "Which long-term sequela is the commonest consequence for patients surviving LCH?",
+      "options": [
+        "Blindness",
+        "Growth retardation",
+        "Diabetes insipidus (DI)",
+        "Chronic kidney disease"
+      ],
+      "answer": 2,
+      "explanation": "The problem for these subgroups is the propensity for reactivations and for the development of significant long-term sequelae, of which DI is the commonest and CNS disease the most serious [13]."
+    },
+    {
+      "q": "What is the recommended first-line systemic treatment for skin involvement as part of low-risk multisystem LCH (MS-LCH)?",
+      "options": [
+        "Topical imiquimod",
+        "Cladribine monotherapy",
+        "Vinblastine/prednisolone combination",
+        "Haematopoietic stem cell transplantation (HSCT)"
+      ],
+      "answer": 2,
+      "explanation": "For skin involvement as part of MS-LCH, management usually consists of systemic chemotherapy. The most commonly used protocol is the combination of vinblastine and prednisolone as per the standard arm of the LCH-II and LCH-III protocols of the Histiocyte Society [14, 15]."
+    },
+    {
+      "q": "In adults with skin-only LCH, what is the recommended first-line topical treatment?",
+      "options": [
+        "Topical tacrolimus or sirolimus",
+        "Intralesional or high-potency corticosteroids",
+        "Narrow-band UVB delivered by Excimer laser",
+        "Surgical excision (hemivulvectomy)"
+      ],
+      "answer": 1,
+      "explanation": "First line topical therapy usually consists of high-potency corticosteroids or intralesional steroids [16]."
+    },
+    {
+      "q": "In patients with MS-LCH, prolonging the maintenance period of therapy to 12 months was found to reduce what rate compared with a 6-month maintenance period?",
+      "options": [
+        "Mortality rate",
+        "Risk of diabetes insipidus",
+        "Rate of reactivation",
+        "Rate of CNS disease"
+      ],
+      "answer": 2,
+      "explanation": "In patients with MS-LCH, a 12-month maintenance period reduces the rate of reactivation compared with a 6-month maintenance period [17]."
+    },
+    {
+      "q": "What is the reason targeted kinase inhibitors, despite their efficacy, are not utilized as first- or second-line therapy for high-risk MS-LCH?",
+      "options": [
+        "They carry high immediate toxicity.",
+        "They are expensive and difficult to administer.",
+        "They only work on superficial skin lesions.",
+        "The majority of patients relapse when the drug is stopped."
+      ],
+      "answer": 3,
+      "explanation": "Recent clinical experience suggests that these targeted inhibitors work rapidly and well to control refractory skin disease but are not utilised as first or second line therapy because of uncertainty whether they can ever be safely stopped [18]."
+    },
+    {
+      "q": "Haemophagocytic lymphohistiocytosis (HLH) is defined as a hyperinflammatory condition resulting from uncontrolled ineffective immune response, characterized by the involvement of which two primary cell types?",
+      "options": [
+        "Lymphocytes and mature histiocytes",
+        "Epithelioid cells and foamy macrophages",
+        "Plasma cells and neutrophils",
+        "LCs and endothelial cells"
+      ],
+      "answer": 0,
+      "explanation": "HLH is a rare histiocytosis characterised by widespread infiltration of multiple organs by lymphocytes and mature histiocytes showing prominent phagocytosis [19]."
+    },
+    {
+      "q": "What is the single most defining cytological feature of Haemophagocytic Lymphohistiocytosis (HLH) in involved tissues?",
+      "options": [
+        "Lymphocyte depletion of the thymus",
+        "Atypical mitotic figures",
+        "Active phagocytosis of blood cells by histiocytes",
+        "Touton giant cell formation"
+      ],
+      "answer": 2,
+      "explanation": "The histiocytes exhibit active phagocytosis, especially of erythrocytes but also of leukocytes and occasionally platelets (haemophagocytosis) [20]."
+    },
+    {
+      "q": "What is the commonest infectious trigger associated with secondary Haemophagocytic Lymphohistiocytosis (HLH)?",
+      "options": [
+        "Human Immunodeficiency Virus (HIV)",
+        "Epstein–Barr virus (EBV)",
+        "Cytomegalovirus (CMV)",
+        "Staphylococcus aureus"
+      ],
+      "answer": 1,
+      "explanation": "A number of infections, Epstein–Barr virus (EBV) being the commonest, have been shown to be associated with secondary HLH [19, 20]."
+    },
+    {
+      "q": "In HLH, serum ferritin levels above which threshold are considered more suggestive of the diagnosis?",
+      "options": [
+        "500 $\mu$g/mL",
+        "2400 units/mL",
+        "5,000 $\mu$g/mL",
+        "10,000 $\mu$g/mL"
+      ],
+      "answer": 3,
+      "explanation": "Hyperferritinaemia $\geq 500 \mu$g/mL is found in the majority of patients, but serum ferritin levels above $10,000 \mu$g/mL are more suggestive of HLH [21]."
+    },
+    {
+      "q": "Mutations in which specific gene account for 20–40% of Familial Haemophagocytic Lymphohistiocytosis (FHL) cases?",
+      "options": [
+        "RAB27a",
+        "MUNC13-4",
+        "PRF1 (perforin)",
+        "STXBP2"
+      ],
+      "answer": 2,
+      "explanation": "Recent genetic studies have revealed that perforin gene mutations (PRF1) account for 20–40% of FHL cases [22, 23]."
+    },
+    {
+      "q": "What is the standard of care treatment regimen for HLH according to the HLH-94 protocol?",
+      "options": [
+        "Rituximab and Methotrexate",
+        "Etoposide and corticosteroids",
+        "Emapalumab monotherapy",
+        "Cyclophosphamide and Thalidomide"
+      ],
+      "answer": 1,
+      "explanation": "Major improvements in survival were only observed when the combination of etoposide with corticosteroids was introduced into HLH therapy [24]. The HLH-94 treatment protocol consists of an induction phase with etoposide and corticosteroids for 8 weeks [24]."
+    },
+    {
+      "q": "What is the only curative treatment modality currently available for primary Haemophagocytic Lymphohistiocytosis (HLH)?",
+      "options": [
+        "Cytokine-directed therapy (e.g., Emapalumab)",
+        "Targeted JAK/STAT inhibition (e.g., Ruxolitinib)",
+        "High-dose dexamethasone alone",
+        "Haematopoietic stem cell transplantation (HSCT)"
+      ],
+      "answer": 3,
+      "explanation": "Allogeneic HSCT remains the only cure to date for primary HLH [25]."
+    },
+    {
+      "q": "Juvenile xanthogranuloma (JXG) is the commonest disorder of which specific group of histiocytoses?",
+      "options": [
+        "Langerhans cell histiocytoses (LCH)",
+        "Malignant histiocytoses",
+        "Non-LCH, non-HLH histiocytic disorders",
+        "Haemophagocytic lymphohistiocytoses (HLH)"
+      ],
+      "answer": 2,
+      "explanation": "JXG is the commonest of the non-LCH, non-HLH histiocytic disorders [26]."
+    },
+    {
+      "q": "Which distinctive cell type, characterized by a wreath of nuclei around a homogeneous eosinophilic center, is seen in 85% of Juvenile Xanthogranuloma (JXG) cases?",
+      "options": [
+        "Hansemann cells",
+        "Touton giant cells",
+        "Osteoclast-like giant cells",
+        "Sezary cells"
+      ],
+      "answer": 1,
+      "explanation": "Touton giant cells, seen in 85% of JXG cases, can be distinguished by the characteristic wreath of nuclei around a homogeneous eosinophilic centre and prominent xanthomatisation in the periphery [27]."
+    },
+    {
+      "q": "Juvenile xanthogranuloma (JXG) cells typically stain positively for which two macrophage/dermal dendrocyte markers?",
+      "options": [
+        "S100 and CD1a",
+        "Langerin (CD207) and CD13",
+        "Factor XIIIa and CD68",
+        "Alpha-1 antitrypsin and Vimentin"
+      ],
+      "answer": 2,
+      "explanation": "JXG is characterised by a dense infiltrate of small histiocytes in the dermis, which stain positively for factor XIIIa, CD68, CD163, CD14 and fascin. Stains for S100 and CD1a are negative [27]."
+    },
+    {
+      "q": "The association of Juvenile Xanthogranuloma (JXG) with which genetic disorder significantly increases the risk of developing myeloid leukaemia?",
+      "options": [
+        "Neurofibromatosis type 1 (NF1)",
+        "Tuberous Sclerosis",
+        "Naevoid BCC syndrome",
+        "Cowden disease"
+      ],
+      "answer": 0,
+      "explanation": "JXG has been associated with neurofibromatosis type 1 (NF1) and juvenile myelomonocytic leukaemia (JMML) [27]. Patients with JXG and NF1 have a significantly higher risk of developing myeloid leukaemia than normal [27]."
+    },
+    {
+      "q": "What is the most common presentation site for cutaneous lesions of Juvenile Xanthogranuloma (JXG)?",
+      "options": [
+        "Upper back and shoulders",
+        "Palms and soles",
+        "Face, head and neck",
+        "Groin and axillae"
+      ],
+      "answer": 2,
+      "explanation": "Clinically, cutaneous lesions are the most common presentation of JXG, which presents with single to multiple papules or nodules with a predilection for the face, head and neck [28]."
+    },
+    {
+      "q": "Ocular Juvenile Xanthogranuloma (JXG) frequently presents with redness, irritation, and photophobia, which may ultimately lead to which serious complication?",
+      "options": [
+        "Spontaneous systemic resolution",
+        "Glaucoma and blindness",
+        "Development of a pterygium",
+        "Microphthalmia"
+      ],
+      "answer": 1,
+      "explanation": "Eye involvement... commonly presents with redness, irritation and photophobia, which may lead to acute hyphaema, glaucoma and blindness [29]."
+    },
+    {
+      "q": "What is the defining clinical characteristic of Benign Cephalic Histiocytosis (BCH)?",
+      "options": [
+        "Lesions restricted to the lips and oral mucosa",
+        "Multiple xanthomatous nodules that progress to systemic disease",
+        "Asymptomatic red to brown papules developing on the cheeks and spreading to the forehead/neck",
+        "Deep subcutaneous nodules found on the trunk and limbs"
+      ],
+      "answer": 2,
+      "explanation": "Asymptomatic, red to brown macules/papules/nodules develop on the cheeks and spread to the forehead, earlobes and neck [30]. BCH is a rare, self-limiting histiocytic disorder [31]."
+    },
+    {
+      "q": "Generalised Eruptive Histiocytosis (GEH) is characterized by the rapid appearance of a crop of asymptomatic, symmetrical small, red-brown papules, typically sparing which anatomical sites?",
+      "options": [
+        "The face and arms",
+        "The trunk and scalp",
+        "The flexures",
+        "The proximal extremities"
+      ],
+      "answer": 2,
+      "explanation": "It is characterised by asymptomatic, symmetrical papules on the face, trunk and arms, usually sparing the flexures [32, 33]."
+    },
+    {
+      "q": "Progressive Nodular Histiocytosis (PNH) is complicated by which specific systemic condition in about 40–50% of patients?",
+      "options": [
+        "Secondary acute myeloblastic leukaemia",
+        "Diabetes insipidus (DI)",
+        "Cardiorespiratory failure",
+        "Severe destructive polyarthritis"
+      ],
+      "answer": 1,
+      "explanation": "About 40–50% of the patients have mucosal lesions... About 50% of patients are complicated with diabetes insipidus [34]."
+    },
+    {
+      "q": "What is the primary radiological feature used to diagnose Erdheim–Chester disease (ECD)?",
+      "options": [
+        "Diffuse soft tissue infiltration",
+        "Lytic lesions in flat bones only",
+        "Osteosclerosis in long bones",
+        "Central nervous system cysts"
+      ],
+      "answer": 2,
+      "explanation": "Diagnosis is made on the basis of radiological features of osteosclerosis in addition to the classic histology [35]. Bilateral symmetrical long bone involvement is nearly always present [35]."
+    },
+    {
+      "q": "Which targeted molecular therapy was approved by the FDA in 2017 for BRAF V600-mutant Erdheim–Chester disease (ECD)?",
+      "options": [
+        "Imatinib",
+        "Interferon-$\alpha$",
+        "Vemurafenib",
+        "Cladribine"
+      ],
+      "answer": 2,
+      "explanation": "Vemurafenib was approved for BRAF V600-mutant ECD by the FDA in November 2017 based on the results of the phase 2 VE-BASKET trial [36, 37]."
+    },
+    {
+      "q": "What are the characteristic cutaneous lesions of Multicentric Reticulohistiocytosis (MRH)?",
+      "options": [
+        "Vesicles confined to the oral mucosa",
+        "Firm brown or yellow papules and plaques predominantly affecting extensor surfaces",
+        "Bluish depressed patches with a 'cliff drop' border",
+        "Widespread fine wrinkling on the trunk"
+      ],
+      "answer": 1,
+      "explanation": "The classic skin lesions are firm brown or yellow papules and plaques, which predominantly affect extensor surfaces, particularly on the hands and forearms [38]."
+    },
+    {
+      "q": "The histological hallmark of Sinus Histiocytosis with Massive Lymphadenopathy (Rosai–Dorfman Disease, RDD) is the presence of emperipolesis. What does emperipolesis involve?",
+      "options": [
+        "Phagocytosis of intact lymphocytes by histiocytes",
+        "Deposition of hyaline material (mucin) in the stroma",
+        "Fusion of melanocytic and histiocytic cells",
+        "Calcification of elastic fibers"
+      ],
+      "answer": 0,
+      "explanation": "A hallmark of SHML is the presence of emperipolesis (phagocytosis of intact leukocytes, particularly lymphocytes) in histiocytes that express S100 [39]."
+    },
+    {
+      "q": "What is the most common extranodal site involved in Sinus Histiocytosis with Massive Lymphadenopathy (RDD)?",
+      "options": [
+        "Central Nervous System (CNS)",
+        "Bone",
+        "Gastrointestinal tract",
+        "Skin"
+      ],
+      "answer": 3,
+      "explanation": "Extranodal involvement is described in 43% of patients and skin represents the most common extranodal site [40]. Skin is the most common extranodal site and is found in isolation in 50% of patients [41]."
+    },
+    {
+      "q": "Which condition is characterized by a pathological finding of Michaelis–Gutmann bodies within large histiocytic cells?",
+      "options": [
+        "Necrobiotic xanthogranuloma (NXG)",
+        "Malakoplakia",
+        "Familial sea-blue histiocytosis",
+        "Histiocytic sarcoma"
+      ],
+      "answer": 1,
+      "explanation": "Histologically, sheets of large histiocytic cells... are present in the skin... They also contain one or more round basophilic inclusion bodies (Michaelis–Gutmann bodies). Michaelis–Gutmann bodies are considered pathognomonic for this disease [42]."
+    },
+    {
+      "q": "Necrobiotic Xanthogranuloma (NXG) is strongly associated with which underlying haematological condition, present in 80–90% of cases?",
+      "options": [
+        "Chronic myelomonocytic leukaemia (CMML)",
+        "Monoclonal gammopathy (MGUS/Myeloma)",
+        "Hodgkin lymphoma",
+        "Severe aplastic anaemia"
+      ],
+      "answer": 1,
+      "explanation": "Approximately 80–90% of patients have an underlying monoclonal gammopathy, among whom IgG-$\kappa$ is the most frequent monoclonal gammopathy of unknown significance (MGUS) (65%), followed by IgG-$\lambda$ (35%) and, much less commonly, IgA [43]."
+    },
+    {
+      "q": "Patients with which malignant histiocytosis have been shown to have an increased rate of death in ages >54 years compared to LCH patients?",
+      "options": [
+        "Histiocytic sarcoma (HS)",
+        "True histiocytic lymphoma",
+        "Malignant histiocytosis (MH)",
+        "Erdheim–Chester disease (ECD)"
+      ],
+      "answer": 2,
+      "explanation": "Death rates from Malignant Histiocytosis (MH) were significantly greater in ages >54 years (P value <0.00001) [44]."
+    }
+  ];
+
+  let score = 0;
+    let answered = [];
+
+    function renderQuiz() {
+      score = 0;
+      answered = Array(questions.length).fill(false);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerText = "";
+      document.querySelector(".retry-btn").style.display = "none";
+      updateProgress();
+
+      questions.forEach((q, i) => {
+        const container = document.createElement("div");
+        container.className = "question";
+        container.innerHTML = `<p>${i + 1}. ${q.q}</p>`;
+
+        q.options.forEach((opt, j) => {
+          const id = `q${i}a${j}`;
+          container.innerHTML += `
+            <input type="radio" name="q${i}" id="${id}" value="${j}" style="display:none;">
+            <label for="${id}" class="option-label" onclick="checkAnswer(${i}, ${j}, ${q.answer}, this)">${opt}</label>
+          `;
+        });
+
+        container.innerHTML += `<div class="explanation" id="explain${i}">${q.explanation}</div>`;
+        document.getElementById("quiz").appendChild(container);
+      });
+    }
+
+    function checkAnswer(qIndex, selected, correct, labelEl) {
+      if (answered[qIndex]) return;
+      answered[qIndex] = true;
+
+      const labels = document.querySelectorAll(`input[name="q${qIndex}"] + label`);
+      labels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correct) label.classList.add("correct");
+        else if (idx === selected) label.classList.add("incorrect");
+      });
+
+      if (selected === correct) score++;
+
+      document.getElementById(`explain${qIndex}`).style.display = "block";
+      updateProgress();
+
+      if (answered.every(a => a)) {
+        document.getElementById("score").innerText = `You got ${score} out of ${questions.length} correct (${Math.round((score / questions.length) * 100)}%)`;
+        document.querySelector(".retry-btn").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const completed = answered.filter(Boolean).length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${percent}%`;
+      fill.innerText = `${percent}%`;
+    }
+
+    function restartQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
